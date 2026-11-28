@@ -18,6 +18,12 @@
 
 New interface in 0.42: one lanes map for 1 to 4 ACEs, a print window that shows the U1's plans side by side, and warnings when a colour will not print as in your project. / Nouvelle interface en 0.42 : une carte des voies pour 1 à 4 ACE, une fenêtre qui montre les plans de la U1 côte à côte, et un avertissement quand une couleur ne sortira pas comme dans le projet.
 
+**New in 0.52:** several U1s in one panel (a chip per U1, a progress card for each other U1 that prints, its camera one click away), the U1 to print on chosen in the print window, and a setup window at start for your U1s, the language and every option. / **Nouveau en 0.52 :** plusieurs U1 dans un seul panneau (une puce par U1, une carte d'avancement pour chaque autre U1 qui imprime, sa caméra à un clic), la U1 choisie dans la fenêtre d'impression, et une fenêtre de réglages au départ pour tes U1, la langue et toutes les options.
+
+<p align="center"><img src="presentation/readme/several_u1_0.52.jpg" alt="Two U1s in one panel" width="760"></p>
+<p align="center"><img src="presentation/readme/print_on_0.52.jpg" alt="Choose the U1 when you print" width="760"></p>
+<p align="center"><img src="presentation/readme/setup_0.52.jpg" alt="Setup window" width="760"></p>
+
 **New in 0.51:** a progress bar of the print in the panel (your plan's colours, every spool swap, the time left, Pause and Stop), a loading bar while the file goes to the U1, and the interface in German and Chinese. / **Nouveau en 0.51 :** une barre de progression de l'impression dans le panneau (couleurs du plan, chaque échange de bobine, temps restant, Pause et Arrêter), une barre de chargement pendant l'envoi à la U1, et l'interface en allemand et en chinois.
 
 <p align="center"><img src="presentation/readme/progress_0.51.jpg" alt="Print progress in the panel" width="760"></p>
@@ -121,7 +127,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 - **Print start**: bed mesh limited to the printed area, flow (PA) calibration per head, stored PA per spool with “Calibrate before”, soft travel to the purge line, time-lapse. With multiACE 1.90.2 and newer, bed and flow calibration and time-lapse are sent to the U1 right before the print starts, like multiACE's own Preflight.
 - **U1 time estimate** (multiACE 1.90), **put in the multiACE queue** (multiACE 1.90 Print Hub), **send to the U1 without printing**. **Print** sends the prepared file straight to the U1's Moonraker, like multiACE's own web Preflight.
 - **Filaments 5 and up** (multiACE 1.90 virtual tools): the “Before slicing” card shows multiACE's *Slicer filament → MMU / Slot* table and whether each slot holds the right colour.
-- Also in the panel: **before slicing** (nozzles fitted on the U1 and what to set in Orca), **ACE guard** (restarts drying and feed after an ACE USB dropout), **U1 camera and screen**, **compact mode**, **⚙ Options**, **U1 address box**, and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
+- Also in the panel: **before slicing** (nozzles fitted on the U1 and what to set in Orca), **ACE guard** (restarts drying and feed after an ACE USB dropout), **U1 camera and screen**, **compact mode**, **⚙ Options**, the **setup window** (your U1s, the language and every option), and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
 
 Full presentation (before the 0.42 interface): [EN slides](presentation/multiACE_Bridge_slides_EN.pdf), [diaporama FR](presentation/multiACE_Bridge_diaporama_FR.pdf), guides in [docs/](docs/). French screenshots: [presentation/images](presentation/images) (20 to 27 for 0.42, 28 to 31 for 0.43, 32 for 0.44).
 Interface in French, English, German or Chinese (⚙ Options → Language; Auto follows Windows). / Interface en français, anglais, allemand ou chinois.
@@ -130,7 +136,7 @@ Interface in French, English, German or Chinese (⚙ Options → Language; Auto 
 
 **Orca Cloud:** [plugin page](https://cloud.orcaslicer.com/app/plugins/shared-plugins/3e04fba9-887d-4edf-b77a-e38a4bd4fc3d), or in OrcaSlicer: File → Plugins → Browse plugins → *multiACE Bridge* → Subscribe → Activate.
 
-**Manual:** download `multiace_bridge_any.py`, then Orca → File → Plugins → *Install local plugin* → restart Orca → allow network access to your U1.
+**Manual:** download `multiace_bridge_any.py`, then Orca → File → Plugins → *Install local plugin* → restart Orca → allow network access to your U1s.
 
 Requirements: OrcaSlicer 2.5, Snapmaker U1 with **multiACE 1.27b or newer** installed (tested on 1.27b, multiACE+ 1.90 and 1.91 with the paxx12 Extended firmware; the remote screen needs Extended with “Remote Screen” enabled). Tested with 2 ACE Pro on a USB hub; feedback welcome with an ACE 2 Pro (auto-dry).
 
@@ -140,7 +146,7 @@ Open an [issue](../../issues/new/choose) with your plugin, Orca and multiACE ver
 
 ## Privacy
 
-The plugin only talks to the U1 address you enter, on your local network. The only code it runs is the Preflight served by your own U1, checked before running; it never changes your export.
+The plugin only talks to the U1 addresses you enter, on your local network. The only code it runs is the Preflight served by your own U1, checked before running; it never changes your export.
 
 ## ⚠️ Disclaimer / Avertissement
 
