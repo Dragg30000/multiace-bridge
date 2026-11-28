@@ -5,81 +5,94 @@
 
 > ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90 and 1.91** (older versions: export goes to multiACE's own Preflight).
 
-Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.47: the print window follows the U1 when spools change, shows the grams with the purge, lets you look at the U1 (touchscreen, cameras, light, multiACE panel) and warns when two filaments share a colour.
+Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.52: several U1s in one panel (each with its progress, Pause, Stop and camera), the U1 chosen when you print, and a setup window at start.
 
-![01_cover.jpg](https://api.orcaslicer.com/api/v1/bundles/media/38d09c9e-0fa6-4ff8-9550-1b971cdb28a8/content){align=center}
+![01_cover.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
 
 ### Live panel: the lanes map
 
 - **The same map for 1 to 4 ACEs**: the 4 heads on top, one row per ACE. A solid line is the spool loaded in the head, a dotted line a queued load, an orange diamond a path not calibrated in multiACE.
+- **Several U1s** (up to 8): a chip per U1 switches the U1 shown; every other U1 that prints gets its own card with Pause, Stop and its camera.
+- **Print progress**: your plan's colours, a mark for every spool swap, the next swap and the time left, with Pause and Stop (Stop asks twice). One click hides it.
 - **Click a spool or a head** to load, swap, unload, calibrate the flow (PA) or edit it. Actions run one after another in a queue, with auto homing when needed.
 - **Spool editor**, even without RFID, linked to the multiACE spool table; PA stored per spool.
-- **Several spools of the same colour**: a spool already in another lane can be picked again; a matching entry is created for this lane, with its stored PA.
+- **Several spools of the same colour**: a spool in another lane can be picked again, with its stored PA.
 - **💧 Humidity, 🌡 temperature and drying** in each ACE's row, **from 1 h to 7 days**: beyond 10 h, in 10 h cycles that the plugin restarts while OrcaSlicer is open.
-- **Auto-dry with an ACE 2 Pro** (shown only when one is connected): it dries by itself above one humidity level and stops below another. An ACE Pro, which has no humidity sensor, can follow it and run on after it. multiACE does the drying on the U1, even with OrcaSlicer closed.
+- **Auto-dry with an ACE 2 Pro**: it dries by itself above one humidity level and stops below another; an ACE Pro can follow it. multiACE does it on the U1, even with OrcaSlicer closed.
 
-![13_lanes_map.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3c963622-651d-4d77-91f4-4c0e25f8e334/content){align=center}
+![28_several_u1.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3e4420db-6fb7-4d28-a03d-2d1b0e276df8/content){align=center}
 
-![20_spool_copy.jpg](https://api.orcaslicer.com/api/v1/bundles/media/30709573-be66-41ac-a04d-36370f97bbc7/content){align=center}
+![26_progress.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3da59405-d689-4591-aa44-188151f03ced/content){align=center}
 
-![21_long_drying.jpg](https://api.orcaslicer.com/api/v1/bundles/media/394d219b-1ae1-4437-9699-a28b015da7c1/content){align=center}
+![13_lanes_map.jpg](https://api.orcaslicer.com/api/v1/bundles/media/32029c2b-a703-487d-b6d3-18fb976b92c9/content){align=center}
 
-![24_auto_dry.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3a60b500-5c76-48df-9f5b-f3394d097ed9/content){align=center}
+![20_spool_copy.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f29128e-ed84-433b-9884-19b448e30db7/content){align=center}
+
+![21_long_drying.jpg](https://api.orcaslicer.com/api/v1/bundles/media/31484b16-2755-4d18-8c12-b62f3d1ecce1/content){align=center}
+
+![24_auto_dry.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3a92d0b6-91e6-4275-a370-c5304a79c033/content){align=center}
 
 ### Export with your U1's own multiACE Preflight
 
-On export, the plugin runs **the Preflight code served by your U1** (your multiACE version) after checks. The U1 decides, the plugin shows it, applies your choices and checks. No assignment logic of its own, your export is never modified; if anything doesn't match, the original G-code goes to multiACE's Preflight.
+On export, the plugin runs **the Preflight code served by your U1** (your multiACE version). The U1 decides, the plugin shows it and applies your choices: no assignment logic of its own, your export is never modified.
 
 - **The U1's plans side by side** (as sliced / optimized / per layer): time, swaps, purge, and one bar per head along the print, where each colour change is a spool swap.
 
-![14_print_window.jpg](https://api.orcaslicer.com/api/v1/bundles/media/38eed66c-ed7c-458a-91e3-3e7418716329/content){align=center}
+![14_print_window.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3c9ca2ac-f69c-4ed8-8c2b-0349630e4530/content){align=center}
 
-- **Preview in your spool colours**: the G-code thumbnail is repainted with the colours of the spools of the plan shown, a bit more vivid than Orca's thumbnail, and follows your choices. Click it for the project colours. An approximation: the image is repainted, not rendered again.
+- **Preview in your spool colours**: the G-code thumbnail repainted with the spools of the plan shown (an approximation). Click it for the project colours.
 - **Filament left, purge included**: grams per colour and per spool ("23 g / 500 g"), and a warning when a spool runs short, from the weight in the multiACE spool table.
-- **Same colour twice**: a **!** on the preview when two filaments of the project share a colour.
 
-![22_preview_filament.jpg](https://api.orcaslicer.com/api/v1/bundles/media/36cf6731-5fca-479a-ae27-cd7fd91bf516/content){align=center}
+![22_preview_filament.jpg](https://api.orcaslicer.com/api/v1/bundles/media/391c1c0d-549e-48e5-9a2b-10373b9e8f77/content){align=center}
 
-- **Printer settings**, read from the U1 and saved on it in one click, like on its screen: Air-Print Detection and Quad Replenish (multiACE), U1 auto-refill, light off when done, spaghetti and bed-object detection with their sensitivity (low/high). Settings the U1 doesn't know aren't shown.
+- **Printer settings**, read from the U1 and saved on it in one click: Air-Print Detection and Quad Replenish (multiACE), U1 auto-refill, light off when done, spaghetti and bed-object detection (low/high sensitivity).
 
-![23_printer_settings.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3314fb54-fd81-4ab7-a90e-34a02991e541/content){align=center}
+![23_printer_settings.jpg](https://api.orcaslicer.com/api/v1/bundles/media/33be29d8-1a10-4968-9c3f-063831d87128/content){align=center}
 
 - **Unload at the end**: no head, all of them, or one head fed by an ACE, for this print only. Right after the print, multiACE unloads them like the panel's Unload button and sends the filament back to the ACE.
 
-![25_unload_at_end.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f0020da-b77d-47ac-a880-d2c997033527/content){align=center}
+![25_unload_at_end.jpg](https://api.orcaslicer.com/api/v1/bundles/media/32ee0bb3-dc41-4051-bc8b-172a006cb875/content){align=center}
 
-- **The window follows the U1**: spools changed on the U1 are picked up within seconds and the plans recomputed; your choices stay.
+- **Print on**: the U1 of the printer selected in Orca, or another one in one click (plans computed again with its spools).
+- **The window follows the U1**: spools changed on the U1 are picked up and the plans recomputed.
 - **Look at the U1** from the window: touchscreen, cameras with the light switch, multiACE panel.
+- **Loading bar** after Start the print: the U1's code preparing the file, then the upload in MB.
 
 - **Place step by step**: when the optimized plan moves spools, one move at a time with an arrow on the map and a **"Done"** button. If the spool feeds a loaded head, **"Unload Tn"** is right there. Printing waits until everything is in place.
 
-![15_step_by_step.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f1a6d85-04c2-4cf6-a58a-b0b03323a57e/content){align=center}
+![15_step_by_step.jpg](https://api.orcaslicer.com/api/v1/bundles/media/30c00ea5-eced-4a77-8305-5829ed4e9f62/content){align=center}
 
-- **Colours that differ from your project**: the window tells you which filament will print in which colour, on each plan, on the map and next to the print button. Nothing is blocked. One click to the optimized plan when it gives the right colours; otherwise it tells you what to fetch and where to put it.
+- **Colours that differ from your project**: the window tells you which filament will print in which colour, on each plan and on the map. Nothing is blocked: one click to the optimized plan when it gives the right colours, otherwise what to fetch and where to put it.
 
-![16_colour_warning.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3a219415-bbf9-44fe-8ca7-853461606eb9/content){align=center}
+![16_colour_warning.jpg](https://api.orcaslicer.com/api/v1/bundles/media/352bd423-94c3-4eb6-91f2-a0ee6de6dc08/content){align=center}
 
-![17_what_to_place.jpg](https://api.orcaslicer.com/api/v1/bundles/media/34aeac57-10db-4865-81ad-3e330cfd728e/content){align=center}
+![17_what_to_place.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ae05cd0-2d60-47af-bc38-861a379b8465/content){align=center}
 
-- **Empty head at start**: the U1's start sequence can stop on an empty head (error 523) before multiACE loads it, so the window offers **"Load Tn from ACE x, lane y"**.
+- **Empty head at start**: the window offers **"Load Tn from ACE x, lane y"**, so the U1 doesn't stop on error 523.
 
-![18_empty_head.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3b63cf64-f7c3-45c7-b926-61fb145433be/content){align=center}
+![18_empty_head.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3a1a0ee9-2aa4-4b22-9385-44c086831908/content){align=center}
 
-- **Head mode** (one ACE per head, 4-to-1 combiner, side feeders), and multi mode with colour copies, a hand-fed head or background swaps (ACE 2 Pro): one column per head, the U1's plans *As loaded*, *Optimized*, *Per layer* and *Less mixing*, and the swaps run in the background. Proposed plans come with the moves to make. The file is rewritten by the U1 code, byte-identical to multiACE's web Preflight. Not tried yet on a real U1 in head mode: if in doubt, use **"Open in multiACE Preflight"**.
+- **Head mode** (one ACE per head, side feeders) and multi mode with colour copies, a hand-fed head or background swaps: one column per head, the U1's plans *As loaded*, *Optimized*, *Per layer* and *Less mixing*, with the moves to make. The file is rewritten by the U1 code, like multiACE's web Preflight.
 
-![19_head_mode.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3d384f9c-91aa-4ffa-8fd7-5ea4dfdb489a/content){align=center}
+![19_head_mode.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f3ed336-0757-4302-8906-85b7c2dad295/content){align=center}
 
-- **High flow / Standard nozzle warning**, **force a spool** per filament (applied as is by the U1), **print start options** (bed mesh on the printed area, PA head by head, soft travel to the purge line, time-lapse), **U1 time estimate**, **multiACE queue** (Print Hub), **send without printing**.
+- **Nozzle warning** (High flow / Standard), **force a spool** per filament, **print start options** (bed mesh on the printed area, PA per head, time-lapse), **U1 time estimate**, **multiACE queue**, **send without printing**.
 - **Launch animation**: Mange-3MF eats your G-code when the print starts.
 
-![12_lancement.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3024a1f6-a2db-4ff0-80ad-159fa7567eeb/content){align=center}
+![12_lancement.jpg](https://api.orcaslicer.com/api/v1/bundles/media/33c4e595-1f66-4ded-9b84-3c7648090b79/content){align=center}
 
 ### Also in the panel
 
-- **"Before slicing" assistant**: reads the nozzles fitted on the U1 and tells you what to set in Orca (Standard / High Flow). With 5 filaments or more (multiACE+ 1.90 virtual tools), shows where each one goes and whether the right colour is loaded.
+- **"Before slicing" assistant**: the nozzles fitted on the U1 and what to set in Orca; with 5 filaments or more, where each one goes and whether the right colour is loaded.
 - **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted.
-- **U1 camera and touchscreen** in the panel, **compact mode**, **⚙ Options**, a **U1 address** box when the printer can't be found, and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
-- **English or French interface** (⚙ Options → Language; Auto follows Windows).
+- **U1 camera and touchscreen** in the panel, **compact mode**, **⚙ Options** and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
+- **Setup window** at first launch: your U1s with a connection test, the language and every option; it comes back only for new options.
+
+![29_setup.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f98d585-dd61-4d56-aa1a-5009386e6da3/content){align=center}
+
+- **Interface in English, French, German or Chinese** (⚙ Options → Language; Auto follows Windows).
+
+![27_languages.jpg](https://api.orcaslicer.com/api/v1/bundles/media/361b0185-f23c-4af9-9c8d-06e44e5551d4/content){align=center}
 
 ### Requirements
 
@@ -89,12 +102,12 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ### Privacy
 
-Talks **only to your U1 on your local network**. Only runs the Preflight served by your own U1, after checks.
+Talks **only to your U1s on your local network**. Only runs the Preflight served by your own U1, after checks.
 
 ### ⚠️ Disclaimer / Avertissement
 
 Beta, provided **as is, without any warranty** (GPL-3.0). **Use at your own risk**: the author cannot be held liable for any damage to the printer, ACEs, spools or prints. Always check before starting a print.
-Bêta fournie **telle quelle, sans garantie**. **À vos risques et périls** : l'auteur ne peut être tenu responsable d'aucun dommage.
+Bêta fournie **telle quelle, sans garantie**. **À vos risques et périls.**
 
 ### Bugs & feedback
 
@@ -110,4 +123,4 @@ The plugin is free. If it helps you, a tip is welcome: **https://ko-fi.com/dragg
 And please support **multiACE by decay71** too, it does all the real work: https://github.com/decay71/multiACE
 Le plugin est gratuit : un pourboire sur Ko-fi fait plaisir, et pensez aussi à soutenir multiACE de decay71.
 
-*Interface in English or French.* — Dragg with his friend Claude
+— Dragg with his friend Claude
