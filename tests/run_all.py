@@ -18,6 +18,12 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("ecran_test")
     if "function curArrows(" in _src:       # 0.54.1 : une flèche pour chaque geste, gestes listés dans le guide
         tests.append("fleches_test")
+    if "function gAnim(" in _src:           # 0.55.0 : l'étape « Placer » du guide joue les gestes sur la carte
+        tests.append("gestes_test")
+    if "def bed_down(" in _src:             # 0.55.0 : « Descendre le plateau » dans le panneau
+        tests.append("plateau_test")
+    if "def _strips_reload(" in _src:       # 0.55.0 : bande de la barre de progression gardée au redémarrage
+        tests.append("bande_test")
 except OSError:
     pass
 bad = []

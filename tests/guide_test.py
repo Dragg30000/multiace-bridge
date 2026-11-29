@@ -148,8 +148,14 @@ with sync_playwright() as p:
     pg.click("#gpro"); pg.wait_for_timeout(100)
     check(posts(pg)[-1] == {"a": "view", "v": "pro"} and pg.locator(".pr[data-plan]").count() == 2 and pg.locator(".gd").count() == 0,
           "« Mode avancé » : fenêtre d'avant")
-    pg.click("#mo"); pg.wait_for_timeout(60)
-    check(pg.locator("#gguide").count() == 1, "menu ⋯ : « Mode guidé »")
+    if "'<button id=\"gguide\">Mode guidé</button>':'')+lkBtn()" in open(FILE, encoding="utf-8").read():
+        # 0.55.0 : « Mode guidé » dans la barre du bas, plus dans le menu ⋯
+        check(pg.locator(".bar .acts > #gguide").count() == 1 and pg.inner_text(".bar .acts > #gguide") == "Mode guidé", "barre : « Mode guidé »")
+        pg.click("#mo"); pg.wait_for_timeout(60)
+        check(pg.locator(".more #gguide").count() == 0, "menu ⋯ : plus de « Mode guidé » (il est dans la barre)")
+    else:
+        pg.click("#mo"); pg.wait_for_timeout(60)
+        check(pg.locator("#gguide").count() == 1, "menu ⋯ : « Mode guidé »")
     pg.click("#gguide"); pg.wait_for_timeout(100)
     check(posts(pg)[-1] == {"a": "view", "v": "guide"} and pg.locator(".gsteps").count() == 1, "retour au mode guidé")
     check(not errs, "aucune erreur JS : %s" % errs)

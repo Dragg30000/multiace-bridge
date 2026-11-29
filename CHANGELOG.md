@@ -4,6 +4,25 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.55.0 (29/11/2026)
+- **Les gestes joués sur la carte.** Dans la fenêtre guidée, à l'étape « Placer », la carte joue les gestes l'un après l'autre avant de commencer : la flèche se trace, la bobine glisse le long de la flèche jusqu'à sa voie (sa voie de départ s'efface), une nouvelle bobine descend dans sa voie, celle à sortir part le long de la flèche orange. Le geste joué est surligné dans la liste ; pour finir, « Après les gestes » montre les bobines du plan.
+  - Elle se joue en arrivant à l'étape, et de nouveau quand on y revient ou que les gestes à faire changent ; « Pause », « Reprendre », « Revoir les gestes ».
+  - En mode tête, la carte (plus large, avec les chargeurs latéraux) est au-dessus de la liste.
+  - Si le système demande moins d'animations, rien ne bouge seul : « Voir les gestes » les montre un par un.
+  - Le placement pas à pas ne change pas, avec « Décharger Tn » quand une tête est chargée depuis la voie à vider.
+- **« Mode guidé » dans la barre.** Dans la fenêtre avancée, « Mode guidé » est un bouton de la barre du bas (il n'est plus dans le menu ⋯).
+- **« Regarder la U1 » : juste l'œil**, dans toutes les barres ; la bulle dit ce qu'il ouvre.
+- **« Descendre le plateau »** dans le panneau, sous « Calibration du plateau » : de 10 mm, de 50 mm ou tout en bas (par défaut), deux clics pour confirmer, puis la file d'attente.
+  - Le plugin lit la hauteur du plateau et sa course sur la U1 : jamais vers le haut, jamais à moins de 5 mm du bas, à la vitesse des mouvements en Z de multiACE.
+  - Jamais de homing automatique pour ce bouton, même avec l'option cochée : sur la U1, le homing fait remonter le plateau jusqu'au capteur de la tête, et une pièce posée dessus pourrait toucher la buse. Si la U1 ne connaît pas la hauteur du plateau, un message le dit, avec « Faire le homing puis reprendre ».
+  - Refusé pendant une impression ou une pause.
+- **La barre de progression garde ses couleurs quand on relance OrcaSlicer.** La bande des couleurs et des échanges d'une impression envoyée revient au retour dans OrcaSlicer (avant : une barre générique). Elle est gardée à côté des réglages : elle reste aussi après une mise à jour du plugin.
+- **Nouvelle icône** de l'onglet « multiACE » d'OrcaSlicer : le nouveau logo (l'ACE, le pont de filament et Munch).
+- **Munch-3MF.** L'animation de lancement porte le nom de la mascotte, Munch-3MF (avant Mange-3MF), comme le plugin de conversion des 3MF.
+- Nouvelle vidéo de démo dans le README : de « Guidé ou Avancé » jusqu'à Munch-3MF qui mange le G-code (en anglais, et en français dans `presentation`).
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 42 suites OK avec le code de multiACE 1.91 (nouvelles : gestes_test, qui vérifie aussi « Décharger Tn » dans le placement pas à pas ; plateau_test, avec une fausse U1 ; bande_test, deux copies du plugin et un redémarrage). Pas encore essayée dans OrcaSlicer ; « Descendre le plateau » n'a pas encore bougé de vrai plateau.
+
 ## 0.54.1 (29/11/2026)
 - **Mode guidé.** À l'ouverture de la fenêtre d'impression, une question : **Guidé** ou **Avancé**. Guidé pose une question à la fois, avec Retour / Suivant et les étapes cliquables en haut :
   1. Tes bobines (quand multiACE propose les deux portées) : les garder où elles sont, ou pouvoir en déplacer et en ajouter ;

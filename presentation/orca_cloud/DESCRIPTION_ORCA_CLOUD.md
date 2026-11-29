@@ -5,7 +5,7 @@
 
 > ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91 and 1.94** (older versions: export goes to multiACE's own Preflight).
 
-Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.54: a guided print window, an arrow on the map for every move with "Back one move", Options in their own window, and one box per head to unload at the end.
+Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.55: the guided window plays the moves on the map before you start, and a Lower the bed button. In 0.54: a guided print window, an arrow on the map for every move with "Back one move", Options in their own window, and one box per head to unload at the end.
 
 ![01_cover.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
 
@@ -36,7 +36,7 @@ Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel insi
 
 On export, the plugin runs **the Preflight code served by your U1** (your multiACE version). The U1 decides, the plugin shows it and applies your choices: no assignment logic of its own, your export is never modified.
 
-- **Guided or Advanced**: each print starts with this question, or remembers your choice. Guided asks one question at a time, in plain words: the plan, its spools, placing them, the options. Advanced is the full window.
+- **Guided or Advanced**: each print starts with this question, or remembers your choice. Guided asks one question at a time, in plain words: the plan, its spools, placing them (the map plays the moves first), the options. Advanced is the full window.
 
 ![30_guided.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ed13103-4a26-4587-a65c-3a4a27597815/content){align=center}
 
@@ -57,7 +57,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 - **Print on**: the U1 of the printer selected in Orca, or another one in one click (plans computed again with its spools).
 - **The window follows the U1**: spools changed on the U1 are picked up and the plans recomputed.
-- **Look at the U1** from the window: touchscreen, cameras with the light switch, multiACE panel.
+- **Look at the U1** (the eye in the bar) from the window: touchscreen, cameras with the light switch, multiACE panel.
 - **Loading bar** after Start the print: the U1's code preparing the file, then the upload in MB.
 
 - **Place step by step**: one move at a time with a **"Done"** button; arrows on the map show the spool that goes in and, in orange, the one to take out. **"Back one move"** undoes the last one. If the spool feeds a loaded head, **"Unload Tn"** is right there.
@@ -77,7 +77,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 ![19_head_mode.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f3ed336-0757-4302-8906-85b7c2dad295/content){align=center}
 
 - **Nozzle warning** (High flow / Standard), **force a spool** per filament, **print start options** (bed mesh on the printed area, PA per head, time-lapse), **U1 time estimate**, **multiACE queue**, **send without printing**.
-- **Launch animation**: Mange-3MF eats your G-code when the print starts.
+- **Launch animation**: Munch-3MF eats your G-code when the print starts.
 
 ![12_lancement.jpg](https://api.orcaslicer.com/api/v1/bundles/media/33c4e595-1f66-4ded-9b84-3c7648090b79/content){align=center}
 
