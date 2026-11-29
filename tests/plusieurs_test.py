@@ -395,12 +395,12 @@ with sync_playwright() as pw:
         check(len(more) == 1 and more[0][0] == HB and "Bureau" in more[0][1] and "12 %" in more[0][1] and "paused" in more[0][2],
               lang + " : carte de Bureau (en pause, 12 %%) : %s" % more)
         pg.evaluate("window.__p.length=0"); pg.click("#progMore [data-pg=resume]"); pg.wait_for_timeout(80)
-        check(pg.evaluate("window.__p") == [{"command": "print_ctl", "verb": "resume", "host": HB}], lang + " : Reprendre sur la carte de Bureau : pour Bureau")
+        check(pg.evaluate("window.__p.filter(m=>m.command!=='refresh')") == [{"command": "print_ctl", "verb": "resume", "host": HB}], lang + " : Reprendre sur la carte de Bureau : pour Bureau")
         pg.evaluate("window.__p.length=0"); pg.click("#progMore [data-pg=cancel]"); pg.wait_for_timeout(80)
-        check(pg.evaluate("window.__p") == [] and pg.inner_text("#progMore [data-pg=cancel]") == ("Confirmer l’arrêt" if fr else "Confirm stop"),
+        check(pg.evaluate("window.__p.filter(m=>m.command!=='refresh')") == [] and pg.inner_text("#progMore [data-pg=cancel]") == ("Confirmer l’arrêt" if fr else "Confirm stop"),
               lang + " : Arrêter : un premier clic arme")
         pg.click("#progMore [data-pg=cancel]"); pg.wait_for_timeout(80)
-        check(pg.evaluate("window.__p") == [{"command": "print_ctl", "verb": "cancel", "host": HB}], lang + " : deuxième clic : arrêt de Bureau")
+        check(pg.evaluate("window.__p.filter(m=>m.command!=='refresh')") == [{"command": "print_ctl", "verb": "cancel", "host": HB}], lang + " : deuxième clic : arrêt de Bureau")
         # caméra de Bureau depuis sa puce
         B["snaps"] = 0; pg.click("#fleet [data-fcam]"); pg.wait_for_timeout(2600)
         cam = pg.evaluate("()=>{var i=document.querySelector('#progMore .fu .fci');return i?[i.naturalWidth,i.src]:null}")
@@ -418,7 +418,7 @@ with sync_playwright() as pw:
               lang + " : Bureau injoignable : puce rouge, pas de carte : %s" % chips)
         # changer de U1
         pg.evaluate("window.__p.length=0"); pg.click("#fleet [data-u1='%s']" % HB); pg.wait_for_timeout(80)
-        check(pg.evaluate("window.__p") == [{"command": "use_u1", "host": HB}] and pg.inner_text("#pname") == "Bureau", lang + " : clic sur Bureau : U1 affichée changée")
+        check(pg.evaluate("window.__p.filter(m=>m.command!=='refresh')") == [{"command": "use_u1", "host": HB}] and pg.inner_text("#pname") == "Bureau", lang + " : clic sur Bureau : U1 affichée changée")
         send({"command": "state", "state": ST0, "prog": PROG_A, "host": HA, "u1s": U1S, "printer": "Atelier"}); pg.wait_for_timeout(80)
         check(pg.inner_text("#pname") == "Bureau", lang + " : un état d'Atelier arrivé en retard est ignoré")
         check(not errs, lang + " : aucune erreur JS : %s" % errs)
@@ -432,7 +432,7 @@ with sync_playwright() as pw:
               and pg2.evaluate("document.querySelector('#progTop .pgh').innerText.replace(/\\s+/g,' ')").startswith("Impression en cours" if fr else "Printing")
               and not e2, lang + " : une seule U1 : pas de puces, carte comme avant")
         # fenêtre d'impression : « Imprimer sur »
-        d["u1s"] = U1S; d["u1h"] = HA; d["u1n"] = "Atelier"
+        d["u1s"] = U1S; d["u1h"] = HA; d["u1n"] = "Atelier"; d["view"] = "pro"     # fenêtre avancée (0.54.0)
         pg3 = br.new_page(viewport={"width": 1220, "height": 900}); e3 = []; pg3.on("pageerror", lambda e: e3.append(str(e)))
         pg3.goto(page(mb.U1_PAGE, "plus_u1_" + lang, d)); pg3.wait_for_timeout(300)
         tg = pg3.evaluate("()=>[].map.call(document.querySelectorAll('.tgt [data-tgt]'),b=>[b.getAttribute('data-tgt'),b.innerText,b.getAttribute('aria-checked')])")
@@ -479,9 +479,12 @@ with sync_playwright() as pw:
         pg5.click("[data-o=auto_home]"); pg5.select_option("#cam", "bottom")
         pg5.evaluate("window.__p.length=0"); pg5.click("#save"); pg5.wait_for_timeout(80)
         sv = pg5.evaluate("window.__p")
-        check(sv == [{"a": "save", "u1s": [{"host": HA, "name": "Atelier", "was": HA}, {"host": HB, "name": "Bureau", "was": ""}],
-                      "opts": {"u1_code": True, "auto_pipeline": True, "progress": True, "ace_guard": True, "auto_home": True, "auto_panel": True},
-                      "camera": "bottom", "screen": "top", "lang": lang}], lang + " : Enregistrer : %s" % sv)
+        exp = {"a": "save", "u1s": [{"host": HA, "name": "Atelier", "was": HA}, {"host": HB, "name": "Bureau", "was": ""}],
+               "opts": {"u1_code": True, "auto_pipeline": True, "progress": True, "ace_guard": True, "auto_home": True, "auto_panel": True},
+               "camera": "bottom", "screen": "top", "lang": lang}
+        if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
+            exp["print_view"] = "ask"
+        check(sv == [exp], lang + " : Enregistrer : %s" % sv)
         pg5.screenshot(path="/home/claude/prive/test/shots/v052_depart_%s.png" % lang, full_page=True)
         pg5.evaluate("window.__p.length=0"); pg5.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "saved", "ok": True}); pg5.wait_for_timeout(900)
         check(pg5.evaluate("window.__p") == [{"a": "close"}] and pg5.inner_text("#note") == ("Enregistré." if fr else "Saved."), lang + " : enregistré, puis fermée")

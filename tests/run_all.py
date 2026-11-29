@@ -6,6 +6,20 @@ here = os.path.dirname(os.path.abspath(__file__))
 tests = ["security_test", "harness", "home_test", "pipeline_test", "stable_test", "cleanup_test",
          "guard_test", "guard_live_test", "prep_test", "u1nozzle_test", "cam_test", "u1code_test", "host_test", "u1full_test", "v037_test",
          "refonte_ui_test", "refonte_window_test", "couleurs_test", "conseil_test", "depart_test", "head_test", "copie_test", "dry_test", "envoi_test", "autodry_test", "decharge_test", "vue_test", "marque_test", "portee_test", "matiere_test", "progres_test", "chargement_test", "langues_test", "plusieurs_test"]
+try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans la version qui l'a
+    _src = open(os.path.join(os.path.dirname(here), "multiace_bridge_any.py"), encoding="utf-8").read()
+    if 'mode="options"' in _src:
+        tests.append("options_test")
+    if "def _undo_last(self)" in _src:      # 0.53.0 : « Revenir en arrière » dans le placement des bobines
+        tests.append("retour_test")
+    if "function gHTML(" in _src:           # 0.54.0 : fenêtre d'impression en mode guidé
+        tests.append("guide_test")
+    if "def fit_window(" in _src:           # 0.54.0 : fenêtres à la taille de l'écran, « Fais défiler »
+        tests.append("ecran_test")
+    if "function curArrows(" in _src:       # 0.54.1 : une flèche pour chaque geste, gestes listés dans le guide
+        tests.append("fleches_test")
+except OSError:
+    pass
 bad = []
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
 for t in tests:

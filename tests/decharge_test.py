@@ -20,7 +20,8 @@ def check(c_, m):
 # ---------------------------------------------------------------- 1. choix, lignes du fichier
 CH, HL = mb.end_unload_choice, mb.end_unload_heads
 check(CH("all") == "all" and [CH(h) for h in range(4)] == [0, 1, 2, 3], "choix gardé : toutes, ou une tête")
-check(all(CH(x) is None for x in (None, "", 4, -1, True, False, "2", 1.5, [1], {})), "aucune tête ou choix illisible : rien")
+CB = "endBoxes" in mb.U1_PAGE      # 0.53.0 : une liste de têtes est un choix (plusieurs cases cochées)
+check(all(CH(x) is None for x in (None, "", 4, -1, True, False, "2", 1.5, {}) + (() if CB else ([1],))), "aucune tête ou choix illisible : rien")
 check(HL([0]) == [0] and HL([3, 1]) == [1, 3] and HL([0, 1, 2, 3]) == [0, 1, 2, 3], "liste des têtes : vérifiée et triée")
 check(all(HL(x) is None for x in (None, [], [4], [-1], [True], [False], [1, 1], [0, 1, 2, 3, 0], "0", "all", 2, [1.0], [[1]], {},
                                  (1,), [None], ["1"])), "liste illisible : rien")
@@ -209,8 +210,80 @@ exec(open("/home/claude/prive/test/head_scenario.py").read(), HS)
 d_head = HS["run"](HS["LIVE_H2"], HS["head_ctx"](), HS["LOAD_H2"])
 check(bool((d_head.get("report") or {}).get("head_mode")), "mode tête : rapport de la U1")
 
+CB = "endBoxes" in mb.U1_PAGE      # 0.53.0 : une case par tête au lieu de la liste
 d = copy.deepcopy(d_cas2)
-for lang in ("fr", "en"):
+for lang in ("fr", "en") if CB else ():
+    mb._LANG["v"] = lang
+    fr = lang == "fr"
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
+        pg = br.new_page(viewport={"width": 1220, "height": 1500})
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        boxes = lambda: pg.eval_on_selector_all(".fin .eu", "o=>o.map(x=>[+x.dataset.h,x.checked])")
+        def sent_up():
+            pg.click("#mo"); pg.wait_for_timeout(80); pg.click("#up"); pg.wait_for_timeout(150)
+            m = [x for x in pg.evaluate("window.__p") if x.get("a") == "upload"]
+            return (m[-1].get("unload"), m[-1].get("unload_heads")) if m else ("?", "?")
+        pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+        bx = boxes(); heads = [h for h, _c in bx]
+        rows = plan_rows(d)
+        ace_h = sorted({h for h, pin, slot in rows if slot and not pin})
+        check(len(heads) >= 3 and heads == ace_h and not any(c for _h, c in bx), lang + " : une case par tête du plan alimentée par un ACE %s, aucune cochée" % heads)
+        check([x.inner_text() for x in pg.query_selector_all(".fin .cb span")] == ["T%d" % (h + 1) for h in heads], lang + " : cases T1…T4")
+        check(pg.inner_text(".endu small") == HINT[lang] and pg.inner_text(".fin h2") == ("À la fin" if fr else "At the end")
+              and pg.inner_text(".endu .eul") == ("Décharger" if fr else "Unload"), lang + " : textes")
+        for h in heads[:2]:
+            pg.click('.fin .cb:has(input[data-h="%d"])' % h)
+        pg.click("#mo"); pg.wait_for_timeout(100)
+        check([c for _h, c in boxes()] == [True, True] + [False] * (len(heads) - 2), lang + " : deux têtes cochées, gardées quand la fenêtre se redessine")
+        pg.click("#mo"); pg.wait_for_timeout(60)
+        got = sent_up()
+        check(got == (heads[:2], heads[:2]), lang + " : deux têtes -> %s" % (got,))
+        if SHOTS and fr:
+            box = pg.locator(".fin").bounding_box()
+            pg.screenshot(path=SHOTS + "/decharger_fin_fr.png", clip={"x": box["x"] - 8, "y": box["y"] - 8,
+                                                                       "width": box["width"] + 16, "height": box["height"] + 16})
+        pg.screenshot(path="/home/claude/prive/test/shots/v053_fin_%s.png" % lang, full_page=True)
+        pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+        for h in heads:
+            pg.click('.fin .cb:has(input[data-h="%d"])' % h)
+        got = sent_up()
+        check(got == ("all", heads), lang + " : toutes cochées -> « all » gardé, liste envoyée %s" % (got,))
+        pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+        pg.click('.fin .cb:has(input[data-h="%d"])' % heads[-1])
+        got = sent_up()
+        check(got == (heads[-1], [heads[-1]]), lang + " : une tête -> T%d (%s)" % (heads[-1] + 1, got))
+        pg.goto(url(d, "decharge0_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+        check(sent_up() == (None, None), lang + " : aucune case -> rien demandé")
+        for keep, want in (("all", heads), (heads[1], [heads[1]]), ([heads[0], heads[-1]], [heads[0], heads[-1]]), (9, []), ([9, 8], [])):
+            d2 = copy.deepcopy(d)
+            d2["prefs"] = dict(d2.get("prefs") or {}, unload=keep)
+            pg.goto(url(d2, "decharge2_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+            check([h for h, c in boxes() if c] == want, lang + " : choix gardé %r -> cases %s" % (keep, want))
+        d1 = copy.deepcopy(d_cas1)
+        pg.goto(url(d1, "decharge1_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+        o1 = [h for h, _c in boxes()]
+        rows1 = pg.inner_text(".start")
+        check(o1 and len(o1) < 4 and all(("T%d" % (v + 1)) in rows1 for v in o1),
+              lang + " : autre projet, seulement ses têtes : %s" % ["T%d" % (v + 1) for v in o1])
+        # mode tête : chargeurs latéraux exclus
+        pg.goto(url(copy.deepcopy(d_head), "decharge_tete_" + lang, en=not fr))
+        pg.wait_for_function("document.querySelector('.fin .eu') || document.querySelector('.start')", timeout=8000)
+        rh = plan_rows(d_head)
+        pins = sorted({h for h, pin, _s in rh if pin})
+        oh = [h for h, _c in boxes()]
+        check(pins and not set(oh) & set(pins) and oh == sorted({h for h, pin, s in rh if s and not pin}),
+              lang + " : mode tête, chargeurs latéraux %s non proposés, têtes ACE %s" % (["T%d" % (h + 1) for h in pins],
+                                                                                 ["T%d" % (h + 1) for h in oh]))
+        check(not errs, lang + " : pas d'erreur JS %s" % errs)
+        br.close()
+if CB:
+    W.on_message({"a": "upload", "plan": plan, "bed": True, "unload": [3, 1], "unload_heads": [1, 3]}); time.sleep(0.15)
+    check(W.prefs.get("unload") == [1, 3] and mb.end_unload_choice([2]) == 2 and mb.end_unload_choice([2, 2]) is None
+          and mb.end_unload_choice([]) is None and mb.end_unload_choice([0, 7]) is None, "choix gardé : plusieurs têtes (liste), une seule (nombre)")
+d = copy.deepcopy(d_cas2)
+for lang in ("fr", "en") if not CB else ():
     mb._LANG["v"] = lang
     fr = lang == "fr"
     with sync_playwright() as pw:

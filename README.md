@@ -18,6 +18,12 @@
 
 New interface in 0.42: one lanes map for 1 to 4 ACEs, a print window that shows the U1's plans side by side, and warnings when a colour will not print as in your project. / Nouvelle interface en 0.42 : une carte des voies pour 1 à 4 ACE, une fenêtre qui montre les plans de la U1 côte à côte, et un avertissement quand une couleur ne sortira pas comme dans le projet.
 
+**New in 0.54:** a guided print window (Guided or Advanced at each print, or remembered; one question at a time: the plan, the spools, placing them, the options), an arrow on the map for every move with “Back one move”, the panel's Options in their own window, and one box per head to unload at the end. / **Nouveau en 0.54 :** une fenêtre d'impression guidée (Guidé ou Avancé à chaque impression, ou retenu ; une question à la fois : le plan, les bobines, leur placement, les options), une flèche sur la carte pour chaque geste avec « Revenir en arrière », les options du panneau dans leur fenêtre, et une case par tête pour décharger à la fin.
+
+<p align="center"><img src="presentation/readme/guided_0.54.jpg" alt="A guided print window" width="760"></p>
+<p align="center"><img src="presentation/readme/place_0.54.jpg" alt="One move at a time, with arrows" width="760"></p>
+<p align="center"><img src="presentation/readme/options_0.54.jpg" alt="Options in their own window" width="760"></p>
+
 **New in 0.52:** several U1s in one panel (a chip per U1, a progress card for each other U1 that prints, its camera one click away), the U1 to print on chosen in the print window, and a setup window at start for your U1s, the language and every option. / **Nouveau en 0.52 :** plusieurs U1 dans un seul panneau (une puce par U1, une carte d'avancement pour chaque autre U1 qui imprime, sa caméra à un clic), la U1 choisie dans la fenêtre d'impression, et une fenêtre de réglages au départ pour tes U1, la langue et toutes les options.
 
 <p align="center"><img src="presentation/readme/several_u1_0.52.jpg" alt="Two U1s in one panel" width="760"></p>
@@ -66,7 +72,7 @@ New interface in 0.42: one lanes map for 1 to 4 ACEs, a print window that shows 
 
 <p align="center"><img src="presentation/readme/unload_at_end.png" width="560"></p>
 
-- **Unload at the end**: no head (default), all of them, or one head. Only the heads of the plan shown that are fed by an ACE are offered. Right after the file's `PRINT_END`, the plugin adds multiACE's unload (`ACE_UNLOAD_HEAD`, like the **Unload** button in the panel): XY homing if needed, heating, filament sent back to the ACE, heater off. A head that is already empty is skipped, and the send message says which heads will be unloaded. (The U1's own "unload at the end" setting does nothing for a print started by multiACE: the U1 only learns which heads a print uses from its own start screen.)
+- **Unload at the end**: one box per head; tick the heads to unload (none by default), one, two or all. Only the heads of the plan shown that are fed by an ACE are offered. Right after the file's `PRINT_END`, the plugin adds multiACE's unload (`ACE_UNLOAD_HEAD`, like the **Unload** button in the panel): XY homing if needed, heating, filament sent back to the ACE, heater off. A head that is already empty is skipped, and the send message says which heads will be unloaded. (The U1's own "unload at the end" setting does nothing for a print started by multiACE: the U1 only learns which heads a print uses from its own start screen.)
 
 - **The window follows the U1**: while it is open, the plugin reads the spools again every 3 s. When one is placed, removed or changed on the U1, the U1 code recomputes the window, which says so. Your choices that still apply stay: plan, ticks, forced spools still in place. Not while sending or placing step by step; it stops once the print is started or the window closed.
 - **Look at the U1**, a button in the window (also while placing step by step): the U1 touchscreen (click to touch, drag to scroll; Extended firmware with “Remote Screen”), its camera, or one tab per camera when multiACE lists several (multiACE 1.90+), with the light switch, and a button that opens the multiACE panel in its own window. Esc or a click outside closes it.
@@ -98,8 +104,9 @@ multiACE does the drying (its `ACE_SET_AUTO_DRY`, already in 1.90), on the U1 it
 
 On export, the plugin runs **the Preflight code served by your U1** (your multiACE version) inside Orca, after checks: the U1 decides, the plugin shows, applies your choices and checks. If anything doesn't match, nothing is run and the original G-code goes to multiACE's Preflight instead. The plugin has no assignment logic of its own and never changes your export.
 
+- **Guided or Advanced**: each print starts with this question, unless you tick “Remember this choice” (also in Options → Print window). Guided asks one question at a time, in plain words: your spools (loaded spools or all lanes), the plan, the spools of the plan, placing them, the options; every step is clickable and “Advanced mode” is one click away. Advanced is the full window described here.
 - **U1 plans side by side** (as sliced / optimized / per layer): time, swaps, purge, and one bar per head along the print, where each colour change is a spool swap.
-- **Optimized plan with spools to move**: the U1 code proposes a layout. Follow it **step by step**, one move at a time with an arrow on the map and a **“Done”** button (colour, material and spool entry follow the spool). If the spool feeds a loaded head, an **“Unload Tn”** button is right there. Printing waits until everything is in place. The U1's layout is also asked for when a head has no spool of the right material in its lane.
+- **Optimized plan with spools to move**: the U1 code proposes a layout. Follow it **step by step**, one move at a time with a **“Done”** button (colour, material and spool entry follow the spool). The map shows the move in progress with arrows: the spool that goes in (from its lane, from a side feeder, or a new spool), and in orange the spool to take out. **“Back one move”** undoes the last “Done”: the U1 gets the slot's label and spool table entry back. If the spool feeds a loaded head, an **“Unload Tn”** button is right there. Printing waits until everything is in place. The U1's layout is also asked for when a head has no spool of the right material in its lane.
 
 <p align="center"><img src="presentation/readme/placement.png" width="760"></p>
 
@@ -127,7 +134,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 - **Print start**: bed mesh limited to the printed area, flow (PA) calibration per head, stored PA per spool with “Calibrate before”, soft travel to the purge line, time-lapse. With multiACE 1.90.2 and newer, bed and flow calibration and time-lapse are sent to the U1 right before the print starts, like multiACE's own Preflight.
 - **U1 time estimate** (multiACE 1.90), **put in the multiACE queue** (multiACE 1.90 Print Hub), **send to the U1 without printing**. **Print** sends the prepared file straight to the U1's Moonraker, like multiACE's own web Preflight.
 - **Filaments 5 and up** (multiACE 1.90 virtual tools): the “Before slicing” card shows multiACE's *Slicer filament → MMU / Slot* table and whether each slot holds the right colour.
-- Also in the panel: **before slicing** (nozzles fitted on the U1 and what to set in Orca), **ACE guard** (restarts drying and feed after an ACE USB dropout), **U1 camera and screen**, **compact mode**, **⚙ Options**, the **setup window** (your U1s, the language and every option), and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
+- Also in the panel: **before slicing** (nozzles fitted on the U1 and what to set in Orca), **ACE guard** (restarts drying and feed after an ACE USB dropout), **U1 camera and screen**, **compact mode**, **Options** in their own window (your U1s, the language and every option, also shown as the **setup window** at first launch), and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
 
 Full presentation (before the 0.42 interface): [EN slides](presentation/multiACE_Bridge_slides_EN.pdf), [diaporama FR](presentation/multiACE_Bridge_diaporama_FR.pdf), guides in [docs/](docs/). French screenshots: [presentation/images](presentation/images) (20 to 27 for 0.42, 28 to 31 for 0.43, 32 for 0.44).
 Interface in French, English, German or Chinese (⚙ Options → Language; Auto follows Windows). / Interface en français, anglais, allemand ou chinois.
@@ -138,7 +145,7 @@ Interface in French, English, German or Chinese (⚙ Options → Language; Auto 
 
 **Manual:** download `multiace_bridge_any.py`, then Orca → File → Plugins → *Install local plugin* → restart Orca → allow network access to your U1s.
 
-Requirements: OrcaSlicer 2.5, Snapmaker U1 with **multiACE 1.27b or newer** installed (tested on 1.27b, multiACE+ 1.90 and 1.91 with the paxx12 Extended firmware; the remote screen needs Extended with “Remote Screen” enabled). Tested with 2 ACE Pro on a USB hub; feedback welcome with an ACE 2 Pro (auto-dry).
+Requirements: OrcaSlicer 2.5, Snapmaker U1 with **multiACE 1.27b or newer** installed (tested on 1.27b, multiACE+ 1.90, 1.91 and 1.94 with the paxx12 Extended firmware; the remote screen needs Extended with “Remote Screen” enabled). Tested with 2 ACE Pro on a USB hub; feedback welcome with an ACE 2 Pro (auto-dry).
 
 ## Bugs & feedback
 
