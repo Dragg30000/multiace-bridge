@@ -365,7 +365,12 @@ with sync_playwright() as pw:
             check(False, lang + " : plan optimisé sans placement (scénario changé ?)")
         # -- « Regarder la U1 »
         pg.goto(url(dd, "vue6_" + lang, en=not fr)); pg.wait_for_selector("#lk", timeout=8000)
-        check(pg.inner_text("#lk").strip() == ("Regarder la U1" if fr else "Look at the U1"), lang + " : bouton « Regarder la U1 »")
+        if 'id="lk" aria-label="Regarder la U1"' in open("/home/claude/prive/multiace_bridge_any.py", encoding="utf-8").read():
+            # 0.55.0 : l'œil seul, son nom pour les lecteurs d'écran et dans la bulle
+            check(pg.inner_text("#lk").strip() == "" and pg.get_attribute("#lk", "aria-label") == ("Regarder la U1" if fr else "Look at the U1")
+                  and pg.get_attribute("#lk", "title").startswith("Regarder la U1 :" if fr else "Look at the U1:"), lang + " : bouton « Regarder la U1 » (l'œil seul)")
+        else:
+            check(pg.inner_text("#lk").strip() == ("Regarder la U1" if fr else "Look at the U1"), lang + " : bouton « Regarder la U1 »")
         pg.click("#lk"); pg.wait_for_selector("#lvov", timeout=3000)
         tabs = pg.eval_on_selector_all("#lvt button", "a=>a.map(x=>[x.textContent,x.className])")
         check([t[0] for t in tabs] == (["Écran", "Caméra"] if fr else ["Screen", "Camera"])

@@ -9,7 +9,7 @@
 
 <p align="center"><img src="presentation/banner.png" alt="multiACE Bridge" width="820"></p>
 
-<p align="center"><a href="presentation/multiACE_Bridge_demo.mp4"><img src="presentation/multiACE_Bridge_demo.gif" alt="multiACE Bridge demo" width="480"></a><br><sub>▶️ <a href="presentation/multiACE_Bridge_demo.mp4">Full-quality video (MP4)</a>, previous interface</sub></p>
+<p align="center"><a href="presentation/multiACE_Bridge_demo.mp4"><img src="presentation/multiACE_Bridge_demo.gif" alt="multiACE Bridge demo: from Guided or Advanced to the print" width="760"></a><br><sub>▶️ <a href="presentation/multiACE_Bridge_demo.mp4">Full-quality video (MP4)</a> / <a href="presentation/multiACE_Bridge_demo_FR.mp4">Vidéo en français (MP4)</a></sub></p>
 
 <p align="center"><a href="https://ko-fi.com/dragg"><img src="https://img.shields.io/badge/Ko--fi-Support%20Dragg-ff5e5b?logo=ko-fi&logoColor=white" alt="Support Dragg on Ko-fi"></a></p>
 <p align="center"><sub>The plugin is free. If it helps you, a tip on Ko-fi is welcome — and please support <a href="https://github.com/decay71/multiACE">multiACE by decay71</a> too, it does all the real work.<br>Le plugin est gratuit. S'il vous rend service, un pourboire sur Ko-fi fait plaisir — et pensez aussi à soutenir multiACE de decay71.</sub></p>
@@ -17,6 +17,8 @@
 ## Features / Fonctions
 
 New interface in 0.42: one lanes map for 1 to 4 ACEs, a print window that shows the U1's plans side by side, and warnings when a colour will not print as in your project. / Nouvelle interface en 0.42 : une carte des voies pour 1 à 4 ACE, une fenêtre qui montre les plans de la U1 côte à côte, et un avertissement quand une couleur ne sortira pas comme dans le projet.
+
+**New in 0.55:** in the guided window, the “Place” step plays the moves on the map one after another before you start (the arrow draws itself, the spool slides to its lane, the one to take out leaves along the orange arrow), a “Guided mode” button in the bar of the advanced window, “Look at the U1” as a simple eye, a “Lower the bed” button in the panel (by 10 mm, by 50 mm or to the bottom; it never homes on its own), the colour band of the progress bar kept when you restart OrcaSlicer, and the new logo on the OrcaSlicer tab. / **Nouveau en 0.55 :** dans la fenêtre guidée, l'étape « Placer » joue les gestes sur la carte l'un après l'autre avant de commencer (la flèche se trace, la bobine glisse jusqu'à sa voie, celle à sortir part le long de la flèche orange), un bouton « Mode guidé » dans la barre de la fenêtre avancée, « Regarder la U1 » en simple œil, un bouton « Descendre le plateau » dans le panneau (de 10 mm, de 50 mm ou tout en bas ; jamais de homing tout seul), la bande des couleurs de la barre de progression gardée quand on relance OrcaSlicer, et le nouveau logo sur l'onglet d'OrcaSlicer.
 
 **New in 0.54:** a guided print window (Guided or Advanced at each print, or remembered; one question at a time: the plan, the spools, placing them, the options), an arrow on the map for every move with “Back one move”, the panel's Options in their own window, and one box per head to unload at the end. / **Nouveau en 0.54 :** une fenêtre d'impression guidée (Guidé ou Avancé à chaque impression, ou retenu ; une question à la fois : le plan, les bobines, leur placement, les options), une flèche sur la carte pour chaque geste avec « Revenir en arrière », les options du panneau dans leur fenêtre, et une case par tête pour décharger à la fin.
 
