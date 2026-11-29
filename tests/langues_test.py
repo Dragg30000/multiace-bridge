@@ -87,6 +87,10 @@ with sync_playwright() as pw:
         check(pg.evaluate("document.documentElement.lang") == lang and not errs, "%s : panneau sans erreur (%s)" % (lang, errs[:2]))
         want = {"de": ["Druck läuft", "Optionen", "Automatisches Homing bei Bedarf", "Bettkalibrierung"],
                 "zh": ["正在打印", "选项", "需要时自动归零", "热床校准", "暂停"]}[lang]
+        if 'mode:"options"' in mb.PANEL:     # 0.53.0 : la carte d'options ne s'ouvre plus (fenêtre Options : options_test)
+            want = [w for w in want if w not in ("Optionen", "Automatisches Homing bei Bedarf", "选项", "需要时自动归零")]
+            check(pg.get_attribute("#opt", "title") == {"de": "Optionen: deine U1, die Sprache und alle Optionen", "zh": "选项：你的 U1、语言和所有选项"}[lang],
+                  "%s : infobulle du bouton Options traduite : %s" % (lang, pg.get_attribute("#opt", "title")))
         check(all(w in body for w in want), "%s : textes du panneau traduits : %s" % (lang, [w for w in want if w not in body]))
         left = sorted(set(FRENCH.findall(body)))
         check(not left, "%s : plus de mots français dans le panneau : %s" % (lang, left))

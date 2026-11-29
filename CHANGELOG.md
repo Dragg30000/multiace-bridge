@@ -4,6 +4,24 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.54.1 (29/11/2026)
+- **Mode guidé.** À l'ouverture de la fenêtre d'impression, une question : **Guidé** ou **Avancé**. Guidé pose une question à la fois, avec Retour / Suivant et les étapes cliquables en haut :
+  1. Tes bobines (quand multiACE propose les deux portées) : les garder où elles sont, ou pouvoir en déplacer et en ajouter ;
+  2. Le plan : une carte par plan avec sa phrase, la durée, les échanges et la purge ; le plus rapide est signalé ; un plan impossible est grisé avec la raison ;
+  3. Les bobines du plan : la carte des têtes, ce qu'il y a à faire, « Modifier les bobines ». Après une bobine modifiée, les chiffres sont recalculés, avec « Avant tes choix » pour comparer ;
+  4. Placer (s'il y a des bobines à bouger) : les gestes dans l'ordre, puis « Placer pas à pas » ;
+  5. Options : au départ, à la fin, réglages de l'imprimante (repliés), et les boutons d'envoi.
+  - Une phrase explique chaque étape, pour une première fois. **Avancé** est la fenêtre d'avant, inchangée.
+  - Case « Se souvenir de ce choix » ; sans elle, la question revient à chaque impression. Le choix se change aussi dans les Options (« Fenêtre d'impression »), avec « Mode avancé » en haut du guide et « Mode guidé » dans le menu ⋯.
+- **Une flèche pour chaque geste.** Dans le placement pas à pas, la carte montre le geste en cours : flèche d'une voie à l'autre pour une bobine déplacée (comme avant), flèche verte qui descend dans « pose-la ici » pour une nouvelle bobine, flèche orange pour une bobine à sortir ; depuis un chargeur latéral, la flèche part du chargeur.
+- **Revenir en arrière.** À côté de « C'est fait », **Revenir en arrière** annule le dernier geste coché, puis le précédent. La U1 reprend ce que ce geste avait changé : l'étiquette du slot (couleur, matière, marque) et la bobine de la table multiACE. Rien à remettre pour une bobine RFID ; refusé pendant une impression.
+- **Options dans leur fenêtre.** Le bouton Options du panneau ouvre une fenêtre à part : la langue, tes U1 (avec **Tester**), toutes les options et l'état de l'étape Preflight du profil. « Enregistrer » applique tout de suite. Au premier lancement, la même fenêtre s'appelle « Réglages de départ ».
+- **Déchargement à la fin : une case par tête.** On coche les têtes à décharger après l'impression : une, deux, trois ou toutes. Le choix est gardé pour la fois suivante.
+- **Fenêtres à la taille de l'écran.** Sous Windows, la fenêtre d'impression, les Options et les fenêtres multiACE sont réduites sur un petit écran (échelle d'affichage comprise) et restent redimensionnables. Ascenseur plus visible ; quand la page dépasse, « ↓ Fais défiler pour voir la suite » au-dessus de la barre du bas.
+- Les textes de la 0.54 sont en français, en anglais, en allemand et en chinois.
+- Les 0.53.0 et 0.54.0 n'ont pas été publiées seules : leurs nouveautés sont dans cette version.
+- Tests : 39 suites OK avec le code de multiACE 1.91. Nouvelles : options_test, retour_test, guide_test, ecran_test et fleches_test. Mode guidé ouvert dans OrcaSlicer avec une U1 (multiACE 1.94) ; le retour arrière et les flèches n'ont pas encore servi sur une vraie U1.
+
 ## 0.52.0 (28/11/2026)
 - **Plusieurs U1.** Le plugin gère jusqu'à 8 U1, avec les noms que tu leur donnes.
   - Panneau : une puce par U1 en haut (état, avancement, « en pause » ou « hors ligne ») ; un clic change la U1 affichée (bobines, têtes, actions, caméra, écran). Chaque autre U1 qui imprime a sa carte : nom, avancement, bande des couleurs, **Pause** / **Reprendre** et **Arrêter** pour elle seule. Un bouton caméra sur la puce et sur la carte de chaque autre U1 affiche sa caméra dans sa carte, sans changer de U1 affichée. Les autres U1 sont relues en parallèle, au plus toutes les 3,5 s.

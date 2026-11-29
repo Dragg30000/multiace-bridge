@@ -10,7 +10,7 @@ def ok(c, m):
     if not c: sys.exit(1)
 from playwright.sync_api import sync_playwright
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
-ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0"),
+ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1"),
    "version " + mb.VERSION)
 _head = open("/home/claude/prive/multiace_bridge_any.py").read(1000)
 _nm = [l for l in _head.splitlines() if l.startswith("# name = ")][0]
@@ -88,10 +88,14 @@ with sync_playwright() as p:
     ok(_re.search(r"50\s*°C", pg.inner_text('.tray[data-ace="1"] .gut')) and pg.locator('button[data-act=stopdry][data-ace="1"]').count() == 1, "séchage en cours affiché avec Arrêter")
     # options
     ok(pg.is_checked("#ah") and not pg.is_visible("#ah"), "options repliées par défaut")
-    pg.click("#opt"); pg.click("#ah")
-    pr = [m for m in P(pg) if m["command"] == "prefs_set"]
-    ok(pr and pr[-1] == {"command": "prefs_set", "auto_home": False}, "homing auto : %s" % pr[-1:])
-    pg.click("#optX")
+    if 'mode:"options"' in mb.PANEL:     # 0.53.0 : Options ouvre la fenêtre flottante (options_test), la carte ne s'ouvre plus
+        n0 = len(P(pg)); pg.click("#opt"); pg.wait_for_timeout(80)
+        ok(P(pg)[n0:] == [{"command": "setup_open", "mode": "options"}] and not pg.is_visible("#ah"), "Options -> fenêtre Options : %s" % P(pg)[n0:])
+    else:
+        pg.click("#opt"); pg.click("#ah")
+        pr = [m for m in P(pg) if m["command"] == "prefs_set"]
+        ok(pr and pr[-1] == {"command": "prefs_set", "auto_home": False}, "homing auto : %s" % pr[-1:])
+        pg.click("#optX")
     # plateau
     send({"command": "queue", "paused": False, "items": []})
     pg.select_option("#bt", "60"); pg.click('button[data-act=calbed]'); pg.click('button[data-act=calbed]')

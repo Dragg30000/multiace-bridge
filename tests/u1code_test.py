@@ -3,6 +3,8 @@ import sys, types, tempfile, importlib.util, json, http.server, threading, os, g
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object), slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object), base=object, plugin=lambda c: c, host=types.SimpleNamespace(plugin=types.SimpleNamespace(storage=lambda: S)))
 sp = importlib.util.spec_from_file_location("mb", "/home/claude/prive/multiace_bridge_any.py"); mb = importlib.util.module_from_spec(sp); sp.loader.exec_module(mb)
+if "print_view_keep" in mb.load_settings():      # 0.54.1 : fenêtre d'impression avancée dans ces scénarios (mode guidé : guide_test)
+    _st = mb.load_settings(); _st["print_view_keep"] = "pro"; mb.save_settings(_st)
 ROOT = "/home/claude/src/multiACE/multiace"
 SRC = {"postprocess": open(ROOT + "/tools/post_process_virtual_toolheads.py").read(),
        "core": open(ROOT + "/web/backend/preflight_core.py").read(),
