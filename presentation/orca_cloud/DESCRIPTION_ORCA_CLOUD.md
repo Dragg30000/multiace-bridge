@@ -3,9 +3,9 @@
 > **multiACE is decay71's project**: his code does all the real work. This plugin is only an interface to it inside OrcaSlicer. All credit goes to him and the multiACE contributors.
 > **multiACE est le projet de decay71** : c'est son code qui fait tout le travail. Ce plugin n'en est qu'une interface dans OrcaSlicer.
 
-> ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90 and 1.91** (older versions: export goes to multiACE's own Preflight).
+> ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91 and 1.94** (older versions: export goes to multiACE's own Preflight).
 
-Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.52: several U1s in one panel (each with its progress, Pause, Stop and camera), the U1 chosen when you print, and a setup window at start.
+Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.54: a guided print window, an arrow on the map for every move with "Back one move", Options in their own window, and one box per head to unload at the end.
 
 ![01_cover.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
 
@@ -36,6 +36,10 @@ Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel insi
 
 On export, the plugin runs **the Preflight code served by your U1** (your multiACE version). The U1 decides, the plugin shows it and applies your choices: no assignment logic of its own, your export is never modified.
 
+- **Guided or Advanced**: each print starts with this question, or remembers your choice. Guided asks one question at a time, in plain words: the plan, its spools, placing them, the options. Advanced is the full window.
+
+![30_guided.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ed13103-4a26-4587-a65c-3a4a27597815/content){align=center}
+
 - **The U1's plans side by side** (as sliced / optimized / per layer): time, swaps, purge, and one bar per head along the print, where each colour change is a spool swap.
 
 ![14_print_window.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3c9ca2ac-f69c-4ed8-8c2b-0349630e4530/content){align=center}
@@ -49,24 +53,20 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ![23_printer_settings.jpg](https://api.orcaslicer.com/api/v1/bundles/media/33be29d8-1a10-4968-9c3f-063831d87128/content){align=center}
 
-- **Unload at the end**: no head, all of them, or one head fed by an ACE, for this print only. Right after the print, multiACE unloads them like the panel's Unload button and sends the filament back to the ACE.
-
-![25_unload_at_end.jpg](https://api.orcaslicer.com/api/v1/bundles/media/32ee0bb3-dc41-4051-bc8b-172a006cb875/content){align=center}
+- **Unload at the end**: one box per head fed by an ACE, tick the ones you want, for this print only. Right after the print, multiACE unloads them like the panel's Unload button.
 
 - **Print on**: the U1 of the printer selected in Orca, or another one in one click (plans computed again with its spools).
 - **The window follows the U1**: spools changed on the U1 are picked up and the plans recomputed.
 - **Look at the U1** from the window: touchscreen, cameras with the light switch, multiACE panel.
 - **Loading bar** after Start the print: the U1's code preparing the file, then the upload in MB.
 
-- **Place step by step**: when the optimized plan moves spools, one move at a time with an arrow on the map and a **"Done"** button. If the spool feeds a loaded head, **"Unload Tn"** is right there. Printing waits until everything is in place.
+- **Place step by step**: one move at a time with a **"Done"** button; arrows on the map show the spool that goes in and, in orange, the one to take out. **"Back one move"** undoes the last one. If the spool feeds a loaded head, **"Unload Tn"** is right there.
 
-![15_step_by_step.jpg](https://api.orcaslicer.com/api/v1/bundles/media/30c00ea5-eced-4a77-8305-5829ed4e9f62/content){align=center}
+![31_place.jpg](https://api.orcaslicer.com/api/v1/bundles/media/35ece011-21b2-4d3d-86b4-dd4d701bd9a0/content){align=center}
 
 - **Colours that differ from your project**: the window tells you which filament will print in which colour, on each plan and on the map. Nothing is blocked: one click to the optimized plan when it gives the right colours, otherwise what to fetch and where to put it.
 
 ![16_colour_warning.jpg](https://api.orcaslicer.com/api/v1/bundles/media/352bd423-94c3-4eb6-91f2-a0ee6de6dc08/content){align=center}
-
-![17_what_to_place.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ae05cd0-2d60-47af-bc38-861a379b8465/content){align=center}
 
 - **Empty head at start**: the window offers **"Load Tn from ACE x, lane y"**, so the U1 doesn't stop on error 523.
 
@@ -85,19 +85,19 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 - **"Before slicing" assistant**: the nozzles fitted on the U1 and what to set in Orca; with 5 filaments or more, where each one goes and whether the right colour is loaded.
 - **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted.
-- **U1 camera and touchscreen** in the panel, **compact mode**, **⚙ Options** and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
-- **Setup window** at first launch: your U1s with a connection test, the language and every option; it comes back only for new options.
+- **U1 camera and touchscreen** in the panel, **compact mode** and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
+- **Options in their own window**: your U1s with a connection test, the language, every option and how the print window opens. At first launch it opens by itself.
 
-![29_setup.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f98d585-dd61-4d56-aa1a-5009386e6da3/content){align=center}
+![32_options.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3b8bd532-99f8-4bd1-b7b3-582ceaad37ad/content){align=center}
 
-- **Interface in English, French, German or Chinese** (⚙ Options → Language; Auto follows Windows).
+- **Interface in English, French, German or Chinese** (Options → Language; Auto follows Windows).
 
 ![27_languages.jpg](https://api.orcaslicer.com/api/v1/bundles/media/361b0185-f23c-4af9-9c8d-06e44e5551d4/content){align=center}
 
 ### Requirements
 
 - OrcaSlicer **2.5**
-- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90 and 1.91 with the paxx12 Extended firmware; the remote screen needs Extended with "Remote Screen" enabled)
+- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91 and 1.94 with the paxx12 Extended firmware; the remote screen needs Extended with "Remote Screen" enabled)
 - Tested with 2 ACE Pro on a USB hub. Feedback welcome with 3–4 ACEs, an ACE 2 Pro (auto-dry), head mode or other nozzle setups.
 
 ### Privacy
