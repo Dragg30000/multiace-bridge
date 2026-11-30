@@ -5,7 +5,7 @@
 
 > ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91 and 1.94** (older versions: export goes to multiACE's own Preflight).
 
-Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.55: the guided window plays the moves on the map before you start, and a Lower the bed button. In 0.54: a guided print window, an arrow on the map for every move with "Back one move", Options in their own window, and one box per head to unload at the end.
+Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel inside OrcaSlicer: no more juggling between Orca, Fluidd and the multiACE web UI. New in 0.57: your last prints in the panel, printed again in two clicks without re-exporting, once the spools are checked. In 0.55: the map plays the moves before you start, and Lower the bed.
 
 ![01_cover.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
 
@@ -14,21 +14,19 @@ Control a **Snapmaker U1 running multiACE** (1 to 4 ACE Pro) from one panel insi
 - **The same map for 1 to 4 ACEs**: the 4 heads on top, one row per ACE. A solid line is the spool loaded in the head, a dotted line a queued load, an orange diamond a path not calibrated in multiACE.
 - **Several U1s** (up to 8): a chip per U1 switches the U1 shown; every other U1 that prints gets its own card with Pause, Stop and its camera.
 - **Print progress**: your plan's colours, a mark for every spool swap, the next swap and the time left, with Pause and Stop (Stop asks twice). One click hides it.
+- **Recent prints**: the last G-codes on the U1 with their thumbnail and colours. **Reprint** sends the file already on the U1 as it is (no re-export, no Preflight), once the spools are checked against its last print: which to put back, and where they are now. **See all**: every file on the U1, multiACE's favorites, search.
 - **Click a spool or a head** to load, swap, unload, calibrate the flow (PA) or edit it. Actions run one after another in a queue, with auto homing when needed.
-- **Spool editor**, even without RFID, linked to the multiACE spool table; PA stored per spool.
-- **Several spools of the same colour**: a spool in another lane can be picked again, with its stored PA.
-- **💧 Humidity, 🌡 temperature and drying** in each ACE's row, **from 1 h to 7 days**: beyond 10 h, in 10 h cycles that the plugin restarts while OrcaSlicer is open.
+- **Spool editor**, even without RFID, linked to the multiACE spool table; PA stored per spool; a spool in another lane can be picked again.
+- **💧 Humidity, 🌡 temperature and drying** in each ACE's row, **from 1 h to 7 days**: beyond 10 h, in 10 h cycles that the plugin restarts (PC on, not asleep, OrcaSlicer open).
 - **Auto-dry with an ACE 2 Pro**: it dries by itself above one humidity level and stops below another; an ACE Pro can follow it. multiACE does it on the U1, even with OrcaSlicer closed.
 
 ![28_several_u1.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3e4420db-6fb7-4d28-a03d-2d1b0e276df8/content){align=center}
 
 ![26_progress.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3da59405-d689-4591-aa44-188151f03ced/content){align=center}
 
+![33_reprint.jpg](LIEN_33){align=center}
+
 ![13_lanes_map.jpg](https://api.orcaslicer.com/api/v1/bundles/media/32029c2b-a703-487d-b6d3-18fb976b92c9/content){align=center}
-
-![20_spool_copy.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3f29128e-ed84-433b-9884-19b448e30db7/content){align=center}
-
-![21_long_drying.jpg](https://api.orcaslicer.com/api/v1/bundles/media/31484b16-2755-4d18-8c12-b62f3d1ecce1/content){align=center}
 
 ![24_auto_dry.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3a92d0b6-91e6-4275-a370-c5304a79c033/content){align=center}
 
@@ -84,15 +82,13 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 ### Also in the panel
 
 - **"Before slicing" assistant**: the nozzles fitted on the U1 and what to set in Orca; with 5 filaments or more, where each one goes and whether the right colour is loaded.
-- **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted.
+- **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted (PC on, not asleep, OrcaSlicer open).
 - **U1 camera and touchscreen** in the panel, **compact mode** and the **pipeline step added to your U1 process preset** automatically (save the preset to keep it).
 - **Options in their own window**: your U1s with a connection test, the language, every option and how the print window opens. At first launch it opens by itself.
 
 ![32_options.jpg](https://api.orcaslicer.com/api/v1/bundles/media/3b8bd532-99f8-4bd1-b7b3-582ceaad37ad/content){align=center}
 
 - **Interface in English, French, German or Chinese** (Options → Language; Auto follows Windows).
-
-![27_languages.jpg](https://api.orcaslicer.com/api/v1/bundles/media/361b0185-f23c-4af9-9c8d-06e44e5551d4/content){align=center}
 
 ### Requirements
 

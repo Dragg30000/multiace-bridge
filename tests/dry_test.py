@@ -222,12 +222,15 @@ for lang in ("fr", "en"):
               "dry": {"0": plan}, "printer": "U1"}); pg.wait_for_timeout(250)
         gut = pg.locator('.tray[data-ace="0"] .gut').inner_text()
         tip = pg.locator('.tray[data-ace="0"] .gut .drying').get_attribute("title")
+        PCN = "tant que le PC reste allumé" in P.PANEL      # 0.57.1 : rappel « PC allumé » (rappel_pc.py)
         if lang == "fr":
             check("FR : reste total du plan", "50 °C" in gut and "2 j 14 h" in gut and "Arrêter" in gut)
-            check("FR : info-bulle", tip.startswith("Durée choisie : 3 jours.") and "tant qu’OrcaSlicer est ouvert" in tip)
+            check("FR : info-bulle", tip.startswith("Durée choisie : 3 jours.") and (
+                "tant que le PC reste allumé (pas en veille) avec OrcaSlicer ouvert" in tip if PCN else "tant qu’OrcaSlicer est ouvert" in tip))
         else:
             check("EN : total left", "2 d 14 h" in gut and "Stop" in gut and "Arrêter" not in gut)
-            check("EN : tooltip", tip.startswith("Chosen time: 3 days.") and "while OrcaSlicer is open" in tip)
+            check("EN : tooltip", tip.startswith("Chosen time: 3 days.") and (
+                "as long as the PC stays on (not asleep) with OrcaSlicer open" in tip if PCN else "while OrcaSlicer is open" in tip))
         w = pg.locator('.tray[data-ace="0"] .dprog i').get_attribute("style")
         check(lang + " : barre du plan (14 %)", "width:14%" in w.replace(" ", ""))
         pg.locator('.tray[data-ace="0"] button[data-act="stopdry"]').click()
@@ -248,7 +251,7 @@ for lang in ("fr", "en"):
               if lang == "fr" else ["1 h", "2 h", "4 h", "6 h", "8 h", "12 h", "1 day", "2 days", "3 days", "5 days", "7 days"]))
         check(lang + " : pas de note à 4 h", pg.locator('.tray[data-ace="1"] .dnote').count() == 0)
         pg.select_option('select[data-dd="1"]', "4320"); pg.wait_for_timeout(150)
-        note = pg.locator('.tray[data-ace="1"] .dnote').inner_text()
+        note = pg.locator('.tray[data-ace="1"] .dnote').first.inner_text()      # 0.57.0 : suivie du rappel « PC allumé »
         check(lang + " : note au-delà de 10 h", note.startswith("Plus de 10 h") if lang == "fr" else note.startswith("Over 10 h: the ACE dries in 10 h cycles"))
         pg.locator('.tray[data-ace="1"] button[data-act="dry"]').click()
         pg.locator('.tray[data-ace="1"] button[data-act="dry"]').click()

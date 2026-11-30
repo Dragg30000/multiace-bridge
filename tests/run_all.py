@@ -24,6 +24,10 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("plateau_test")
     if "def _strips_reload(" in _src:       # 0.55.0 : bande de la barre de progression gardée au redémarrage
         tests.append("bande_test")
+    if "def hist_rows(" in _src:            # 0.56.0 : liste des G-code de la U1, réimpression vérifiée
+        tests.append("historique_test")
+    if "Les actions suivantes partent depuis ce PC" in _src:   # 0.57.1 : rappel « PC allumé » (extinction retirée)
+        tests.append("rappel_pc_test")
 except OSError:
     pass
 bad = []
