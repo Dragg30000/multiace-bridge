@@ -152,13 +152,13 @@ gone = mb.reprint_check({"assignment": {"0": [{"ace_index": 3, "slot": 0, "color
 check(gone["moves"][0]["absent"] and gone["moves"][0]["from"] is None, "ACE absent, couleur introuvable")
 near = mb.reprint_check({"assignment": {"0": [{"ace_index": 0, "slot": 1, "color": "C8402F"}]}}, STATE)
 check(near["state"] == "ok", "teinte proche (écart RGB ≤ 60) : en place")
-st_or = copy.deepcopy(STATE)                    # 0.57.1 : une voie orange avant la vraie voie jaune
+st_or = copy.deepcopy(STATE)                    # 0.57.1 : une voie ambre (écart 40 avec le jaune, sous les 60) avant la vraie voie jaune
 for a_ in st_or["aces"]:
     for s_ in a_["slots"]:
         if (a_["idx"], s_["idx"]) == (0, 2):
-            s_.update(color="#F28C28", state="ready", source="override")
+            s_.update(color="#E8B030", state="ready", source="override")
 yel = mb.reprint_check({"assignment": {"0": [{"ace_index": 1, "slot": 3, "color": "F1C40F"}]}}, st_or)
-check(yel["state"] == "todo" and yel["moves"][0]["from"] == [1, 1], "bobine déplacée : trouvée dans la voie à la couleur la plus proche (jaune, pas l'orange avant) %s" % yel["moves"][:1])
+check(yel["state"] == "todo" and yel["moves"][0]["from"] == [1, 1], "bobine déplacée : trouvée dans la voie à la couleur la plus proche (jaune, pas l'ambre avant) %s" % yel["moves"][:1])
 
 # ---------------------------------------------------------------- 2. la liste
 mb.remember_strip(F_XMAS, {"seg": [[0.0, "#FFFFFF", 0], [0.3, "#C0392B", 1], [0.55, "#2E7D32", 1], [0.8, "#1E88E5", 2]], "sw": [[0.3, 1, "#C0392B"], [0.55, 1, "#2E7D32"]]})
