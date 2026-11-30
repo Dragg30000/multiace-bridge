@@ -28,6 +28,20 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("historique_test")
     if "Les actions suivantes partent depuis ce PC" in _src:   # 0.57.1 : rappel « PC allumé » (extinction retirée)
         tests.append("rappel_pc_test")
+    if "function bedAsk(" in _src:          # 0.58.1 : « Plateau vide ? » (photo du plateau pour confirmer la calibration)
+        tests.append("plateau_vide_test")
+    if "l’impression dans le vide n’est pour l’instant que" in _src:   # 0.58.2 : description d’Air-Print Detection
+        tests.append("airprint_test")
+    if "function klHTML(" in _src:          # 0.59.0 : multiACE 1.97 (bobines verrouillées, sous-type, cases gardées sur la U1)
+        tests.append("multiace197_test")
+    if "def head_match_rank(" in _src:     # 0.59.0 : placement : la bobine de la couleur la plus proche (or / jaune)
+        tests.append("bobine_proche_test")
+    if "def file_estimate(" in _src:        # 0.59.0 : barre de progression : temps écoulé, restant, heure de fin
+        tests.append("temps_test")
+    if "class PaKeeper" in _src:            # 0.59.0 : PA mesuré au départ gardé sur la bobine
+        tests.append("pa_depart_test")
+    if "def u1_name_hex(" in _src:          # 0.59.1 : un seul nom par filament, « filament inconnu », plan des choix en mode tête
+        tests.append("noms_test")
 except OSError:
     pass
 bad = []
