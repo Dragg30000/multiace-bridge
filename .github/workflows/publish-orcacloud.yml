@@ -1,0 +1,81 @@
+# Publie multiACE Bridge sur Orca Cloud à chaque release GitHub publiée (tag vX.Y.Z).
+# Orca Cloud reçoit : le fichier du plugin, la version (le tag sans « v »), les notes de la release comme changelog
+# (4000 caractères au plus) et la description de presentation/orca_cloud/DESCRIPTION_ORCA_CLOUD.md (elle remplace
+# celle en ligne). L'icône reste à régler sur Orca Cloud. Aucun jeton ni secret : connexion OIDC de GitHub.
+name: Publish to OrcaCloud
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  PLUGIN_FILES: "multiace_bridge_any.py"
+  PUBLISH_URL: "https://api.orcaslicer.com/api/v1/plugin-publish/plugins/3e04fba9-887d-4edf-b77a-e38a4bd4fc3d/releases"
+  DESCRIPTION_FILE: "presentation/orca_cloud/DESCRIPTION_ORCA_CLOUD.md"
+
+jobs:
+  publish:
+    # Une pré-version (case « pre-release » de GitHub) reste sur GitHub.
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Rien ne part si le fichier n'est pas la version du tag, ou si la description n'est pas prête.
+      - name: Check version and description
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          file_version="$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' multiace_bridge_any.py | head -n 1)"
+          if [ "$file_version" != "$version" ]; then
+            echo "The tag says $version but multiace_bridge_any.py is $file_version: nothing published." >&2
+            exit 1
+          fi
+          chars="$(jq -rRs 'length' "$DESCRIPTION_FILE")"
+          if [ "$chars" -lt 100 ] || [ "$chars" -gt 10000 ]; then
+            echo "The description has $chars characters (Orca Cloud: 100 to 10000): nothing published." >&2
+            exit 1
+          fi
+          if grep -q 'LIEN_' "$DESCRIPTION_FILE"; then
+            echo "The description still has an image placeholder (LIEN_...): nothing published." >&2
+            exit 1
+          fi
+          echo "Version $version, description $chars characters."
+
+      - name: Publish release to OrcaCloud
+        run: |
+          set -euo pipefail
+          oidc_token="$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orcacloud" | jq -r .value)"
+          version="${GITHUB_REF_NAME#v}"
+          # 4000 caractères (et non octets) : un accent n'est jamais coupé en deux.
+          changelog="$(jq -r '(.release.body // "")[0:4000]' "$GITHUB_EVENT_PATH")"
+          metadata="$(jq -cn --arg version "$version" --arg changelog "$changelog" \
+            --rawfile description "$DESCRIPTION_FILE" --arg description_path "$DESCRIPTION_FILE" \
+            '{version: $version, description: $description, description_path: $description_path}
+             + (if $changelog == "" then {} else {changelog: $changelog} end)')"
+          # --form-string : la description et les notes contiennent des « ; » que -F prendrait pour des options.
+          args=(--form-string "metadata=$metadata")
+          shopt -s nullglob
+          for file in $PLUGIN_FILES; do
+            args+=(-F "files=@$file")
+          done
+          if [ "${#args[@]}" -eq 1 ]; then
+            echo "No plugin files matched: $PLUGIN_FILES" >&2
+            exit 1
+          fi
+          status="$(curl -sS -o response.json -w '%{http_code}' \
+            -H "Authorization: Bearer $oidc_token" \
+            "${args[@]}" \
+            "$PUBLISH_URL")"
+          if [ "$status" != "201" ]; then
+            echo "Publish failed with HTTP $status" >&2
+            jq -c '.error // .' response.json >&2 || true
+            exit 1
+          fi
+          # La réponse contient des résultats de vérification réservés au propriétaire : on n'affiche que l'essentiel.
+          jq -c --arg status "$status" '{status: $status, version, level: .security.level}' response.json
