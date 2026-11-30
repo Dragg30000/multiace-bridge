@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.57.2 (30/11/2026)
+- La description du plugin dans le gestionnaire de plugins d'OrcaSlicer est à jour, en anglais puis en français (celle d'avant, en français seulement, datait d'avant la 0.45).
+- Rien d'autre ne change dans le plugin.
+- Première version publiée sur Orca Cloud directement depuis GitHub : la release envoie le fichier, la version, ses notes et la description.
+- Tests : 8 suites OK (dont refonte_ui_test, qui lit maintenant l'en-tête du plugin : version, auteur, description). Seul l'en-tête change.
+
 ## 0.57.1 (30/11/2026)
 - **Dernières impressions.** Dans le panneau, sous « Descendre le plateau », la carte « Dernières impressions » montre les 4 derniers fichiers de la U1 : la vignette, le nom, la date (« aujourd'hui 15:19 », « hier »…), la durée, l'état (terminée, annulée, erreur, interrompue, jamais imprimé), le nombre d'impressions et les couleurs de la dernière impression. Elle se replie comme les autres cartes.
   - **Les bobines vérifiées.** Pour chaque fichier, Bridge compare les voies et les couleurs notées par multiACE à sa dernière impression avec les bobines des ACE maintenant (teinte proche acceptée, comme le placement) : « ✓ Bobines en place », ou « 2 bobines à remettre en place » avec le détail (« Jaune → ACE 2, voie 3 », ce qu'il y a maintenant dans cette voie, et dans quelle voie se trouve la bobine). « Bobines non vérifiables » quand multiACE n'a rien noté (fichier jamais imprimé, impression lancée sans multiACE).

@@ -3,9 +3,9 @@
 #
 # [tool.orcaslicer.plugin]
 # name = "multiACE Bridge (Snapmaker U1)"
-# description = "Interface pour multiACE de decay71 (Snapmaker U1) dans OrcaSlicer : panneau ACE, interface web multiACE en onglet, et envoi de l'export au Preflight de multiACE."
+# description = "multiACE by decay71 inside OrcaSlicer for the Snapmaker U1: ACE panel and drying, guided print window with the U1's own Preflight, reprint from the U1. / multiACE de decay71 dans OrcaSlicer pour la Snapmaker U1 : panneau ACE et séchage, impression guidée avec le Preflight de la U1, réimpression depuis la U1."
 # author = "Dragg avec son ami Claude"
-# version = "0.57.1"
+# version = "0.57.2"
 # ///
 """multiACE Bridge - relie OrcaSlicer 2.5 a multiACE (decay71/multiACE) sur une Snapmaker U1.
 
@@ -48,7 +48,7 @@ import uuid
 
 import orca
 
-VERSION = "0.57.1"
+VERSION = "0.57.2"
 # Polices de l'interface : versions modifiées de Hubot Sans et Mona Sans (GitHub, SIL Open Font License
 # 1.1, voir OFL.txt), réduites au latin et renommées « MB Display » et « MB Text » (les noms « Hubot » et
 # « Mona » sont réservés), intégrées pour ne rien télécharger.
