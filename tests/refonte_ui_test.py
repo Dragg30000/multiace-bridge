@@ -10,11 +10,16 @@ def ok(c, m):
     if not c: sys.exit(1)
 from playwright.sync_api import sync_playwright
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
-ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1"),
+ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2"),
    "version " + mb.VERSION)
 _head = open("/home/claude/prive/multiace_bridge_any.py").read(1000)
 _nm = [l for l in _head.splitlines() if l.startswith("# name = ")][0]
 ok(("(privé)" in _nm) != ("(Snapmaker U1)" in _nm), "nom : copie privée ou version publique")
+import re as _re, tomllib as _tl   # 0.57.2 : l'en-tête se lit (TOML), avec la version et une description à jour
+_blk = _re.search(r"(?m)^# /// script\n((?:#.*\n)+?)^# ///$", open("/home/claude/prive/multiace_bridge_any.py", encoding="utf-8").read())
+_meta = _tl.loads("".join(l[2:] + "\n" if l.startswith("# ") else "\n" for l in _blk.group(1).splitlines()))["tool"]["orcaslicer"]["plugin"]
+ok(_meta["version"] == mb.VERSION and _meta["author"] == "Dragg avec son ami Claude" and len(_meta["description"]) < 400 and
+   "Preflight" in _meta["description"] and "onglet" not in _meta["description"], "en-tête du plugin : version, auteur, description (%d caractères)" % len(_meta["description"]))
 ok("MB Display" in mb.PANEL and "MB Text" in mb.U1_PAGE and "MB Hubot" not in mb.PANEL + mb.U1_PAGE and "/*__FONTS__*/" not in mb.PANEL + mb.U1_PAGE, "polices intégrées dans les deux pages")
 ok(mb.action_label("ACE_LOAD_HEAD", {"HEAD": 1, "ACE": 1, "SLOT": 1}) == "Chargement de T2 : ACE 2, voie 2", "file : vocabulaire des voies")
 ok(mb.event_fractions(None) == (None, None) and mb.event_fractions({"events": [1, 2, 3]}) == (3, None), "rubans : sans minutes M73, rang des échanges")
