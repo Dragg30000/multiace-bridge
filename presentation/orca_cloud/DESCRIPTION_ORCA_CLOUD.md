@@ -2,7 +2,7 @@
 
 > **multiACE is decay71's project**: his code does all the real work. This plugin is only an interface to it inside OrcaSlicer. All credit goes to him and the multiACE contributors.
 
-> **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91 and 1.94** (older versions: export goes to multiACE's own Preflight).
+> **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97** (older versions: export goes to multiACE's own Preflight).
 
 Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a guided print window and your recent prints, in one panel. No more juggling between Orca, Fluidd and the multiACE web UI.
 
@@ -12,31 +12,40 @@ Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a 
 
 https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded78a4/content
 
-### ✨ New in 0.57: print it again, no re-export
+### 🔧 Setup
 
-- **Recent prints** in the panel: the last G-codes on your U1, with their thumbnail, date and colours.
-- **Reprint** sends the file already on the U1 as it is (no re-export, no Preflight), once the spools are checked against its last print: which ones to put back, where, and where they are now.
-- **See all**: every G-code on the U1, multiACE's favorites, filters and search.
-- An orange reminder on what runs from your PC (ACE guard, drying over 10 h, the panel's queue): keep it on, not asleep.
+1. Subscribe here, then in OrcaSlicer open **Plugins** and **tick multiACE Bridge**. It stays off until it's ticked.
+2. **U1 address**: taken from your U1 printer profile, or set it in the panel (Options → U1 address).
+3. **First connection**: OrcaSlicer asks to allow network access to your U1. Answer **Yes**, once.
+4. **Printing**: the step "multiACE : envoyer au Preflight" is added to your U1 process profiles. Save the profile to keep it.
 
-![Reprint](https://api.orcaslicer.com/api/v1/bundles/media/3a3cd1a6-f91c-4622-8f89-730d2924a9da/content){align=center}
+Using **decay71's multiACE+ plugin** too? Turn on only one send step per process profile.
 
-![See all](https://api.orcaslicer.com/api/v1/bundles/media/36301e65-a4ef-484e-ac4b-1077af191b01/content){align=center}
+### ✨ New in 0.59
+
+- **Ready for multiACE 1.97**: a padlock on locked spools and **Don't move locked spools**, a sub-type warning (Silk, Matte…), the "At start" choices kept on the U1 and shared with multiACE's web Preflight, lanes "not set". Nothing changes with older versions.
+- **PA measured at start, saved on the spool** of each head's lane when multiACE didn't do it. Keep OrcaSlicer open until the first layer.
+- **Time in the progress bar**: elapsed, left from the very start, and the end time.
+- **The closest spool for each colour** when placing step by step, **one name per filament**, "unknown filament" instead of "Grey".
+- **Bed empty?**: confirm the bed calibration on a photo from the U1 camera.
 
 ### 🧭 The live panel
 
 - **One map for 1 to 4 ACEs**: the 4 heads on top, one row per ACE. A solid line is the spool loaded in the head, a dotted line a queued load.
 - **Click a spool or a head** to load, swap, unload, calibrate the flow (PA) or edit it. Actions queue up, with auto homing when needed.
-- **Spool editor**, even without RFID, linked to the multiACE spool table; PA stored per spool.
-- **Print progress**: your plan's colours, every spool swap, the next one and the time left, with Pause and Stop.
-- **Several U1s** (up to 8): a chip per U1; every other U1 that prints gets its own card with Pause, Stop and its camera.
+- **Spool editor**, even without RFID, linked to the multiACE spool table, with the PA per spool.
+- **Print progress**: your plan's colours, every spool swap, the next one, the time left and the end time, with Pause and Stop.
+- **Several U1s** (up to 8): a chip per U1, and a card with Pause, Stop and camera for each other U1 that prints.
 - **Lower the bed**, bed calibration, U1 camera and touchscreen, compact mode.
+- **Recent prints**: the last G-codes on your U1 with thumbnail, date and colours. **Reprint** one as it is, once the spools are checked against its last print; **See all** with multiACE's favorites, filters and search.
 
 ![Lanes map](https://api.orcaslicer.com/api/v1/bundles/media/32029c2b-a703-487d-b6d3-18fb976b92c9/content){align=center}
 
 ![Progress](https://api.orcaslicer.com/api/v1/bundles/media/3da59405-d689-4591-aa44-188151f03ced/content){align=center}
 
 ![Several U1s](https://api.orcaslicer.com/api/v1/bundles/media/3e4420db-6fb7-4d28-a03d-2d1b0e276df8/content){align=center}
+
+![Reprint](https://api.orcaslicer.com/api/v1/bundles/media/3a3cd1a6-f91c-4622-8f89-730d2924a9da/content){align=center}
 
 ### 💧 Drying
 
@@ -57,7 +66,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ![Print window](https://api.orcaslicer.com/api/v1/bundles/media/3c9ca2ac-f69c-4ed8-8c2b-0349630e4530/content){align=center}
 
-- **Place step by step**: the map plays the moves first, then one move at a time with **Done**. Arrows show the spool that goes in and, in orange, the one that comes out. **Back one move** undoes the last one.
+- **Place step by step**: the map plays the moves, then one at a time with **Done**; arrows show the spool going in and, in orange, the one coming out. **Back one move** undoes the last one.
 
 ![Place](https://api.orcaslicer.com/api/v1/bundles/media/35ece011-21b2-4d3d-86b4-dd4d701bd9a0/content){align=center}
 
@@ -65,7 +74,7 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ![Preview and filament](https://api.orcaslicer.com/api/v1/bundles/media/391c1c0d-549e-48e5-9a2b-10373b9e8f77/content){align=center}
 
-- **Colours that differ from your project**: which filament prints in which colour, on each plan and on the map. One click to the plan that gives the right colours, or what to fetch and where to put it.
+- **Colours that differ from your project**: which filament prints in which colour, one click to the plan with the right colours, or what to fetch and where.
 
 ![Colour warning](https://api.orcaslicer.com/api/v1/bundles/media/352bd423-94c3-4eb6-91f2-a0ee6de6dc08/content){align=center}
 
@@ -81,34 +90,29 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ![Printer settings](https://api.orcaslicer.com/api/v1/bundles/media/33be29d8-1a10-4968-9c3f-063831d87128/content){align=center}
 
-- **Print start**: bed mesh on the printed area, PA per head, soft travel to the purge, time-lapse.
+- **Print start**: bed mesh on the printed area, PA per head (saved on the spool), soft travel to the purge, time-lapse.
 
 ![Print start](https://api.orcaslicer.com/api/v1/bundles/media/33c4e595-1f66-4ded-9b84-3c7648090b79/content){align=center}
 
-- **Unload at the end** (one box per head), **print on** another U1 in one click, **look at the U1** (touchscreen, cameras, light, multiACE panel), nozzle warning, force a spool, U1 time estimate, multiACE queue, send without printing.
-- **Munch-3MF** eats your G-code when the print starts.
+- **Unload at the end**, **print on** another U1, **look at the U1** (touchscreen, cameras, light), nozzle warning, force a spool, multiACE queue, send without printing.
 
 ### ⚙️ Also in the panel
 
 - **"Before slicing" assistant**: the nozzles fitted on the U1 and what to set in Orca; with 5 filaments or more, where each one goes.
 - **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted (PC on, not asleep, OrcaSlicer open).
-- **Options in their own window**: your U1s with a connection test, the language, every option. At first launch it opens by itself.
+- **Options in their own window**: your U1s, the language, every option. It opens by itself at first launch.
 - **English, French, German or Chinese** (Auto follows Windows).
 
 ![Options](https://api.orcaslicer.com/api/v1/bundles/media/3b8bd532-99f8-4bd1-b7b3-582ceaad37ad/content){align=center}
 
 ### 🇫🇷 En français
 
-Tout ton multiACE **dans OrcaSlicer** : les ACE et leurs bobines, le séchage, une fenêtre d'impression guidée et tes dernières impressions, dans un seul panneau. **Nouveau en 0.57** : réimprimer un G-code déjà sur la U1 sans réexporter, une fois les bobines vérifiées (lesquelles remettre, où, et où elles sont maintenant), et « Tout voir » avec tous les fichiers de la U1. Interface en français : Options → Langue.
-
-![Réimprimer](https://api.orcaslicer.com/api/v1/bundles/media/34d0eb93-8e3f-4f2b-a908-e847d1827ed0/content){align=center}
-
-![Tout voir](https://api.orcaslicer.com/api/v1/bundles/media/3402faec-691a-4017-bc69-81696a66c358/content){align=center}
+Tout ton multiACE **dans OrcaSlicer** : les ACE et leurs bobines, le séchage, une fenêtre d'impression guidée et tes dernières impressions, dans un seul panneau. **Nouveau en 0.59** : prêt pour multiACE 1.97 (cadenas des bobines verrouillées, « Ne pas déplacer les bobines verrouillées », alerte de sous-type, cases « Au départ » gardées sur la U1), PA mesuré au départ gardé sur la bobine, l'heure de fin dans la barre de progression, la bobine la plus proche pour chaque couleur, « Plateau vide ? » avec une photo du plateau. Interface en français : Options → Langue. **Installation** : abonne-toi ici, coche multiACE Bridge dans **Plugins**, réponds **Oui** une fois à l'autorisation réseau, puis enregistre ton profil de traitement de la U1.
 
 ### Requirements
 
 - OrcaSlicer **2.5**
-- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91 and 1.94 with the paxx12 Extended firmware; the remote screen needs Extended with "Remote Screen" enabled)
+- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97 with the paxx12 Extended firmware; the remote screen needs Extended with "Remote Screen" enabled)
 - Tested with 2 ACE Pro on a USB hub. Feedback welcome with 3–4 ACEs, an ACE 2 Pro, head mode or other nozzle setups.
 
 ### Privacy

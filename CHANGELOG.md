@@ -4,6 +4,25 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.59.1 (30/11/2026)
+- **multiACE 1.97** (pré-version de decay71) : ses nouveautés apparaissent dans la fenêtre d'impression et le panneau. Avec une version plus ancienne, rien ne change.
+  - **Bobines verrouillées** contre l'éjection (dans multiACE : fenêtre de la bobine, bouton « Eject ») : un petit cadenas sur leur voie, dans la carte de la fenêtre d'impression et dans le panneau. Le plugin ne pose ni n'enlève de verrou.
+  - **« Ne pas déplacer les bobines verrouillées »** : une case au-dessus des plans quand une bobine est verrouillée et qu'il y a plus d'un plan. C'est le réglage de multiACE, gardé sur la U1 et partagé avec son Preflight web : un clic l'enregistre et la U1 recalcule ses plans.
+  - **Sous-type différent** : une alerte quand le profil de filament d'Orca et la bobine choisie ont deux sous-types connus différents (Silk, Matte, Support…). La U1 ne refuse pas : le plugin prévient seulement.
+  - **Cases « Au départ » gardées sur la U1** (calibration du plateau, débit (PA), timelapse), partagées avec le Preflight web de multiACE et son plugin multiACE+.
+  - **« non définie »** au lieu de « vide » pour une voie occupée dont la matière n'est pas connue.
+- **PA mesuré au départ gardé sur la bobine.** Avec « Débit (PA) au départ », dès que la U1 a fini la mesure, le plugin lit le PA de chaque tête et l'écrit sur la bobine liée à sa voie (commande ACE_SPOOL_PA de multiACE), si multiACE ne l'a pas déjà fait. Le panneau dit ce qui a été gardé (« PA mesuré au départ gardé sur la bobine #44 (T2, 0.4 mm standard) : 0.0321 ») ou pourquoi pas ; dans la fenêtre, sous chaque tête, ce qui arrivera à son PA. **OrcaSlicer doit rester ouvert jusqu'à la première couche.**
+- **L'heure dans la barre de progression** : temps écoulé, temps restant dès le début (durée estimée par la U1 pour le plan envoyé, sinon celle du trancheur, puis l'avancement réel) et heure de fin (« fin vers 19:48 », « fin demain vers … »), aussi sur les cartes des autres U1.
+- **La bonne bobine pour chaque couleur** au placement pas à pas : toutes les paires filament / bobine sont classées ensemble (rapprochement de la U1, puis écart de teinte). Une bobine or ne part plus sur le filament jaune. « Doré » dans les noms de couleur.
+- **Un seul nom par filament** dans la fenêtre : celui du plugin, comme dans l'en-tête ; celui de la U1 entre parenthèses quand il désigne une autre couleur (« Marron (« Gray » pour la U1) ») : c'est ce nom que la U1 compare aux bobines.
+- **« filament inconnu »** au lieu de « Gris » pour une tête où la U1 voit du filament sans savoir lequel.
+- **Mode tête** : choisir une bobine à la main fait passer la fenêtre sur « Comme chargé », le seul plan qui utilise ces choix ; « Revenir au choix de la U1 » ramène au plan d'avant.
+- **« Plateau vide ? »** : la calibration du plateau se confirme en regardant une photo du plateau prise par la caméra de la U1 ; les boutons armés restent lisibles sous la souris.
+- **Air-Print Detection** : la description dit ce que fait multiACE (pause sur un bouchon ou quand l'extrudeur mâche le filament ; l'impression dans le vide n'est pour l'instant que notée dans le journal).
+- Textes en français, en anglais, en allemand et en chinois.
+- Les 0.58.x et 0.59.0 n'ont pas été publiées seules : leurs nouveautés sont dans cette version.
+- Tests : 51 suites OK, avec le vrai code de multiACE 1.94 et 1.97 servi par une fausse U1 (nouvelles : plateau_vide_test, airprint_test, multiace197_test, bobine_proche_test, temps_test, pa_depart_test, noms_test).
+
 ## 0.57.2 (30/11/2026)
 - La description du plugin dans le gestionnaire de plugins d'OrcaSlicer est à jour, en anglais puis en français (celle d'avant, en français seulement, datait d'avant la 0.45).
 - Rien d'autre ne change dans le plugin.

@@ -42,7 +42,8 @@ check(mb.load_settings()[K] is None, "réglage illisible : pas de choix")
 st = mb.load_settings(); st["print_view"] = "guide"; mb.save_settings(st)
 check(mb.load_settings()[K] is None, "ancien réglage de la 0.54.0 (retenu sans la case) : la question revient")
 src = open(FILE, encoding="utf-8").read()
-check('"view": load_settings().get("print_view_keep")}' in src, "choix retenu envoyé à la fenêtre avec ses données")
+check(re.search(r'"view": load_settings\(\)\.get\("print_view_keep"\)[,}]', src) is not None,   # 0.59.0 : suivi de "sp", "m197"
+      "choix retenu envoyé à la fenêtre avec ses données")
 # fenêtre Options : « Fenêtre d'impression »
 check(mb._SETUP.data()["print_view"] == "ask", "fenêtre Options : « demander à chaque fois » sans choix retenu")
 mb._SETUP._save({"u1s": [], "opts": {}, "camera": "off", "screen": "off", "print_view": "pro", "lang": "fr"})

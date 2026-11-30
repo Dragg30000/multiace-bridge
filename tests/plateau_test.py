@@ -198,11 +198,11 @@ with sync_playwright() as pw:
             send({"command": "state", "state": FIX, "host": "127.0.0.1:7131"}); pg.wait_for_timeout(200)
             lab, btn, opts = WORDS[lang]
             row = pg.evaluate("""()=>{var r=document.getElementById('bedDown'),p=document.getElementById('bedRow');
-              return {after:p&&p.nextElementSibling===r, span:r.querySelector('span').textContent, btn:r.querySelector('button').textContent,
+              return {after:p&&(p.nextElementSibling===r||(!!p.nextElementSibling&&p.nextElementSibling.id==='bedAsk'&&p.nextElementSibling.hidden&&p.nextElementSibling.nextElementSibling===r)), span:r.querySelector('span').textContent, btn:r.querySelector('button').textContent,
                 opts:[].map.call(r.querySelectorAll('option'),o=>o.textContent), val:r.querySelector('select').value,
                 over:r.scrollWidth>r.clientWidth+1, h:r.getBoundingClientRect().height, bh:p.getBoundingClientRect().height,
                 vis:getComputedStyle(r).display!=='none'}}""")
-            check(row["after"] and row["vis"], "%s %d px : rangée sous « Calibration du plateau »" % (lang, width))
+            check(row["after"] and row["vis"], "%s %d px : rangée sous « Calibration du plateau » (0.58.0 : la photo « Plateau vide ? », cachée, peut être entre les deux)" % (lang, width))
             check(row["span"] == lab and row["btn"] == btn and row["opts"] == opts and row["val"] == "bottom",
                   "%s %d px : textes %s / %s / %s, « tout en bas » par défaut" % (lang, width, row["span"], row["btn"], row["opts"]))
             check(not row["over"] and row["h"] <= row["bh"] + 2, "%s %d px : tient sur une ligne, sans déborder (%.0f px, calibration %.0f px)" % (lang, width, row["h"], row["bh"]))
