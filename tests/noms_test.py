@@ -73,6 +73,11 @@ UNK = {"fr": ("inconnu", "filament inconnu", "T2 a déjà un filament inconnu.")
        "de": ("unbekannt", "unbekanntes Filament", "T2 hat schon ein unbekanntes Filament."),
        "zh": ("未知", "未知耗材", "T2 已装有未知耗材")}
 FIX = json.load(open("/home/claude/src/multiACE/tests/fixtures/mock_state.json"))
+if "ne reconnaît plus" in mb.PANEL:     # 0.60.0 : message plus clair pour une tête « inconnu » (tete_inconnue.py)
+    UNK = {"fr": ("inconnu", "filament inconnu", "T2 a un filament que la U1 ne reconnaît plus, sans doute cette bobine. Décharge puis recharge la tête pour que la U1 la reconnaisse."),
+           "en": ("unknown", "unknown filament", "T2 holds a filament the U1 no longer recognises, probably this spool. Unload then reload the head so the U1 recognises it."),
+           "de": ("unbekannt", "unbekanntes Filament", "T2 hat ein Filament, das die U1 nicht mehr erkennt, wahrscheinlich diese Spule. Entlade den Kopf und lade ihn neu, damit die U1 ihn erkennt."),
+           "zh": ("未知", "未知耗材", "很可能是这个料盘")}
 on_plan = lambda pg: pg.evaluate("()=>{var e=document.querySelector('.pr.on');return e?e.dataset.plan:null}")
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
@@ -130,6 +135,17 @@ with sync_playwright() as pw:
         pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(150)
         sh = re.sub(r"\s+", " ", pg.inner_text("#sheet"))
         check(uh in sh, "%s : bobine de la voie de T2 : « %s » (%s)" % (lang, uh, sh[:140]))
+        if "ne reconnaît plus" in mb.PANEL:   # deux bobines vers T2 (2e ACE) : plus de « sans doute cette bobine »
+            import copy as _cp
+            f2 = _cp.deepcopy(FIX); a2 = _cp.deepcopy(FIX["aces"][0]); a2["idx"] = 1; f2["aces"].append(a2)
+            send({"command": "state", "state": f2, "host": "127.0.0.1:1"}); pg.wait_for_timeout(200)
+            pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(100); pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(150)
+            sh2 = re.sub(r"\s+", " ", pg.inner_text("#sheet"))
+            hd2 = pg.evaluate("()=>{var p=document.querySelector('#map [data-pk=\"s:1:1\"]');return !!p}")
+            if lang == "fr":
+                check(("ne reconnaît plus." in sh2 and "sans doute" not in sh2) or not hd2,
+                      "fr : deux bobines vers T2 : pas de « sans doute cette bobine » (%s)" % sh2[:160])
+            send({"command": "state", "state": FIX, "host": "127.0.0.1:1"}); pg.wait_for_timeout(200)
         pg.click('#map [data-pk="h:1"]'); pg.wait_for_timeout(150)
         sh = re.sub(r"\s+", " ", pg.inner_text("#sheet .sh .t"))
         check(uf in sh, "%s : fiche de T2 : « %s » (%s)" % (lang, uf, sh[:80]))

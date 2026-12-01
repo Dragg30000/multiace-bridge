@@ -230,9 +230,34 @@ for lang in ("fr", "en") if CB else ():
         rows = plan_rows(d)
         ace_h = sorted({h for h, pin, slot in rows if slot and not pin})
         check(len(heads) >= 3 and heads == ace_h and not any(c for _h, c in bx), lang + " : une case par tête du plan alimentée par un ACE %s, aucune cochée" % heads)
-        check([x.inner_text() for x in pg.query_selector_all(".fin .cb span")] == ["T%d" % (h + 1) for h in heads], lang + " : cases T1…T4")
+        check([x.inner_text() for x in pg.query_selector_all(".fin .cb:not(.eua) span")] == ["T%d" % (h + 1) for h in heads], lang + " : cases T1…T4")
         check(pg.inner_text(".endu small") == HINT[lang] and pg.inner_text(".fin h2") == ("À la fin" if fr else "At the end")
               and pg.inner_text(".endu .eul") == ("Décharger" if fr else "Unload"), lang + " : textes")
+        TT = "euall" in mb.U1_PAGE     # 0.60.0 : case « Toutes les têtes »
+        if TT:
+            allst = lambda: pg.eval_on_selector(".fin .euall", "a=>[a.checked,a.indeterminate]")
+            check(pg.inner_text(".fin .eua span") == ("Toutes les têtes" if fr else "All heads") and allst() == [False, False],
+                  lang + " : case « Toutes les têtes » présente, décochée")
+            pg.click(".fin .eua")
+            check(all(c for _h, c in boxes()) and allst() == [True, False], lang + " : « Toutes les têtes » coche toutes les têtes")
+            got = sent_up()
+            check(got == ("all", heads), lang + " : « Toutes les têtes » -> « all », liste %s" % (got,))
+            pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+            pg.click(".fin .eua"); pg.click(".fin .eua")
+            check(not any(c for _h, c in boxes()) and allst() == [False, False], lang + " : décochée -> plus aucune tête")
+            check(sent_up() == (None, None), lang + " : décochée -> rien demandé")
+            pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+            pg.click('.fin .cb:has(input[data-h="%d"])' % heads[0])
+            check(allst() == [False, True], lang + " : une tête cochée -> « Toutes » à moitié")
+            for h in heads[1:]:
+                pg.click('.fin .cb:has(input[data-h="%d"])' % h)
+            check(allst() == [True, False], lang + " : toutes cochées une à une -> « Toutes » cochée")
+            pg.click('.fin .cb:has(input[data-h="%d"])' % heads[0])
+            check(allst() == [False, True], lang + " : une décochée -> « Toutes » à moitié")
+            d3 = copy.deepcopy(d); d3["prefs"] = dict(d3.get("prefs") or {}, unload="all")
+            pg.goto(url(d3, "decharge3_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
+            check(allst() == [True, False], lang + " : choix gardé « all » -> « Toutes » cochée")
+            pg.goto(url(d, "decharge_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
         for h in heads[:2]:
             pg.click('.fin .cb:has(input[data-h="%d"])' % h)
         pg.click("#mo"); pg.wait_for_timeout(100)
@@ -273,6 +298,8 @@ for lang in ("fr", "en") if CB else ():
         rh = plan_rows(d_head)
         pins = sorted({h for h, pin, _s in rh if pin})
         oh = [h for h, _c in boxes()]
+        if "euall" in mb.U1_PAGE:
+            check((pg.query_selector(".fin .euall") is not None) == (len(oh) > 1), lang + " : mode tête, « Toutes les têtes » seulement avec 2 têtes ou plus")
         check(pins and not set(oh) & set(pins) and oh == sorted({h for h, pin, s in rh if s and not pin}),
               lang + " : mode tête, chargeurs latéraux %s non proposés, têtes ACE %s" % (["T%d" % (h + 1) for h in pins],
                                                                                  ["T%d" % (h + 1) for h in oh]))

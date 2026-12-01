@@ -4,6 +4,11 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.60.0 (01/12/2026)
+- **« Toutes les têtes » pour le déchargement à la fin.** Dans la fenêtre d'impression, « À la fin » → « Décharger » a maintenant une case « Toutes les têtes » avant T1 à T4 (dès qu'il y a au moins deux têtes proposées). Cochée, elle coche toutes les têtes ; décochée, elle les décoche ; elle se met à jour quand tu coches une tête à la main (tiret quand seulement quelques-unes sont cochées). Ce qui part dans le fichier ne change pas.
+- **« Avant de trancher » d'accord avec les noms de couleur.** Le panneau disait « Marron (filament 1) n'est dans aucun ACE » alors qu'une bobine Marron était dans un ACE, quand les deux codes couleur étaient un peu éloignés. Maintenant une bobine compte aussi quand elle porte le même nom de couleur que le filament (la plus proche si plusieurs). Simple affichage : le choix des bobines reste celui de la U1.
+- **Tête « inconnu » : un message clair.** Quand la U1 voit du filament dans une tête sans savoir lequel, la fiche d'une bobine disait « T4 a déjà un filament inconnu ». Elle dit maintenant « T4 a un filament que la U1 ne reconnaît plus », ajoute « sans doute cette bobine » quand c'est la seule bobine des ACE qui va vers cette tête, et explique quoi faire : décharger puis recharger la tête.
+
 ## 0.59.1 (30/11/2026)
 - **multiACE 1.97** (pré-version de decay71) : ses nouveautés apparaissent dans la fenêtre d'impression et le panneau. Avec une version plus ancienne, rien ne change.
   - **Bobines verrouillées** contre l'éjection (dans multiACE : fenêtre de la bobine, bouton « Eject ») : un petit cadenas sur leur voie, dans la carte de la fenêtre d'impression et dans le panneau. Le plugin ne pose ni n'enlève de verrou.
