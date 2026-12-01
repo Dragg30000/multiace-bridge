@@ -42,6 +42,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("pa_depart_test")
     if "def u1_name_hex(" in _src:          # 0.59.1 : un seul nom par filament, « filament inconnu », plan des choix en mode tête
         tests.append("noms_test")
+    if "def _fr_colour_name(" in _src:      # 0.60.0 : « Avant de trancher », même nom de couleur = trouvée
+        tests.append("prep_noms_test")
 except OSError:
     pass
 bad = []
