@@ -4,6 +4,22 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.63.0 (02/12/2026)
+- **Mode Simple ou mode Complet.** Deux façons de voir le plugin, à choisir une fois puis à changer quand tu veux (« Simple | Complet » en haut du panneau, « Mode simple / Mode complet » dans la fenêtre d'impression). Le choix est gardé et vaut pour le panneau et pour la fenêtre d'impression : avec Simple, la fenêtre s'ouvre en Simple après le tranchage. Les deux modes envoient exactement la même chose à la U1, seul l'affichage change.
+  - **Simple** : dans le panneau, la carte des ACE et trois lignes (Plateau, Caméra et écran, Réglages). Dans la fenêtre d'impression, 3 étapes côte à côte : Bobines, Plan, Options ; le meilleur plan de la U1 d'abord, les autres repliés sous « Autres plans ». Avantages : l'essentiel au même endroit, moins de boutons, moins à lire. Inconvénient : moins de détails à l'écran (barres d'échanges, PA par tête, autres plans : à un clic).
+  - **Complet** : tout est affiché, comme avant (tous les plans côte à côte, barres d'échanges, PA par tête, portée, toutes les icônes du panneau). Avantage : tout voir et tout régler. Inconvénient : plus chargé.
+- **Écran « Bienvenue ».** Au premier lancement après une mise à jour, le panneau présente les deux modes avec une petite animation, leurs avantages et inconvénients, et tu choisis (ou « Garder le mode actuel »). Il ne revient qu'à la version suivante ; « Revoir l'animation » la rejoue.
+- **La carte de la fenêtre d'impression se clique**, en Simple comme en Complet :
+  - une **tête** : « Bobine de T3 », pour choisir la bobine de chaque filament de cette tête (quand la U1 accepte les bobines imposées) ;
+  - une **bobine** : « Charger sur T4 » ou « Décharger T3 » (passe par la file du panneau, comme ses boutons). Pour une tête où la U1 ne reconnaît plus le filament : « Décharger », comme dans le panneau ;
+  - un **ACE** : lancer ou arrêter son séchage (température et durée).
+- **« Disposition proposée par la U1 »** sous la carte : le plan Optimisé de la U1 avec toutes les voies, son nombre d'échanges pendant l'impression, les gestes à faire numérotés sur une petite carte, et « Choisir cette disposition » puis « Placer pas à pas ». C'est une proposition de la U1 : compare ses échanges avec ceux de ton plan.
+- **« Utiliser Marron (ACE 2, voie 1) »** dans l'alerte « couleur différente » : quand la bonne couleur est déjà dans une voie de la même tête, un bouton choisit cette bobine. Bonne couleur, rien à déplacer.
+- **Le mode guidé devient une option** (Options → « Mode guidé »). **Désactivé** (par défaut) : la fenêtre d'impression s'ouvre directement dans ton mode, Simple ou Complet, sans bouton « Mode guidé ». **Activé** : elle s'ouvre en mode guidé, une question à la fois (le plan, les bobines, leur placement, les options), et le bouton « Mode guidé » reste dans la barre.
+- Textes en français, en anglais, en allemand et en chinois.
+- Les 0.61.x et 0.62.x n'ont pas été publiées seules : leurs nouveautés sont dans cette version.
+- Tests : 57 suites OK, avec le vrai code de multiACE servi par une fausse U1 (nouvelles : light_test, tetes_clic_test, ideal_test, accueil_test, utiliser_test). Les clics charger / décharger / sécher n'ont pas été essayés sur une vraie U1 par l'auteur des tests : ils envoient les mêmes commandes que les boutons du panneau.
+
 ## 0.60.0 (01/12/2026)
 - **« Toutes les têtes » pour le déchargement à la fin.** Dans la fenêtre d'impression, « À la fin » → « Décharger » a maintenant une case « Toutes les têtes » avant T1 à T4 (dès qu'il y a au moins deux têtes proposées). Cochée, elle coche toutes les têtes ; décochée, elle les décoche ; elle se met à jour quand tu coches une tête à la main (tiret quand seulement quelques-unes sont cochées). Ce qui part dans le fichier ne change pas.
 - **« Avant de trancher » d'accord avec les noms de couleur.** Le panneau disait « Marron (filament 1) n'est dans aucun ACE » alors qu'une bobine Marron était dans un ACE, quand les deux codes couleur étaient un peu éloignés. Maintenant une bobine compte aussi quand elle porte le même nom de couleur que le filament (la plus proche si plusieurs). Simple affichage : le choix des bobines reste celui de la U1.

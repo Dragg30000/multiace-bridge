@@ -44,6 +44,16 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("noms_test")
     if "def _fr_colour_name(" in _src:      # 0.60.0 : « Avant de trancher », même nom de couleur = trouvée
         tests.append("prep_noms_test")
+    if "function lightCols(" in _src:       # 0.61.0 : mode light (panneau et fenêtre)
+        tests.append("light_test")
+    if "function hpopInit(" in _src:        # 0.61.1 : clic sur une tête pour choisir sa bobine
+        tests.append("tetes_clic_test")
+    if "function idealFill(" in _src:       # 0.61.3 : disposition idéale sous la carte
+        tests.append("ideal_test")
+    if "mode_seen" in _src:                  # 0.62.0 : écran « Bienvenue », mode Simple ou Complet
+        tests.append("accueil_test")
+    if "function useHTML(" in _src:         # 0.63.0 : « Utiliser Marron (ACE 2, voie 1) » dans l'alerte des couleurs
+        tests.append("utiliser_test")
 except OSError:
     pass
 bad = []

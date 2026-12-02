@@ -4,7 +4,7 @@
 
 > **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97** (older versions: export goes to multiACE's own Preflight).
 
-Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a guided print window and your recent prints, in one panel. No more juggling between Orca, Fluidd and the multiACE web UI.
+Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a Simple or Full print window and your recent prints, in one panel. No more juggling between Orca, Fluidd and the multiACE web UI.
 
 ![multiACE Bridge](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
 
@@ -21,13 +21,14 @@ https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded
 
 Using **decay71's multiACE+ plugin** too? Turn on only one send step per process profile.
 
-### ✨ New in 0.59
+### ✨ New in 0.63
 
-- **Ready for multiACE 1.97**: a padlock on locked spools and **Don't move locked spools**, a sub-type warning (Silk, Matte…), the "At start" choices kept on the U1 and shared with multiACE's web Preflight, lanes "not set". Nothing changes with older versions.
-- **PA measured at start, saved on the spool** of each head's lane when multiACE didn't do it. Keep OrcaSlicer open until the first layer.
-- **Time in the progress bar**: elapsed, left from the very start, and the end time.
-- **The closest spool for each colour** when placing step by step, **one name per filament**, "unknown filament" instead of "Grey".
-- **Bed empty?**: confirm the bed calibration on a photo from the U1 camera.
+- **Simple or Full**: a Welcome screen (once per version) lets you pick. **Simple**: the essentials, print in 3 steps (Spools, Plan, Options), fewer buttons. **Full**: every plan, swap bars, PA per head, all icons; busier. Same thing sent to the U1; switch any time.
+- **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry.
+- **Layout proposed by the U1** under the map, with its number of swaps and the moves to make.
+- **"Use Brown (ACE 2, lane 1)"** when the right colour is already in a lane of the same head.
+- **Guided mode** is now an option: disabled (default), the window opens in your mode; enabled, one question at a time.
+- 0.60: "All heads" to unload at the end; 0.59: ready for multiACE 1.97, PA saved on the spool, time in the progress bar.
 
 ### 🧭 The live panel
 

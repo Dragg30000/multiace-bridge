@@ -15,7 +15,7 @@ exec(_src.split("# -------------------------------------------------------------
 def data_of(w):
     return json.loads(w.k["html"].split("var D=", 1)[1].split(",$=function", 1)[0])
 
-check(mb.VERSION in ("0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0"), "version %s" % mb.VERSION)
+check(mb.VERSION in ("0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0"), "version %s" % mb.VERSION)
 WINS.clear(); mb.maybe_open_setup()
 check(len(WINS) == 1 and WINS[0].k["title"] == "multiACE Bridge - Réglages de départ" and data_of(WINS[0])["mode"] == "setup",
       "premier lancement : fenêtre « Réglages de départ », mode setup")

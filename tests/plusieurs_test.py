@@ -483,7 +483,7 @@ with sync_playwright() as pw:
                "opts": {"u1_code": True, "auto_pipeline": True, "progress": True, "ace_guard": True, "auto_home": True, "auto_panel": True},
                "camera": "bottom", "screen": "top", "lang": lang}
         if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
-            exp["print_view"] = "ask"
+            exp["print_view"] = "pro" if "mode guidé désactivé" in mb.DEPART_PAGE else "ask"     # 0.62.3 : option « Mode guidé »
         check(sv == [exp], lang + " : Enregistrer : %s" % sv)
         pg5.screenshot(path="/home/claude/prive/test/shots/v052_depart_%s.png" % lang, full_page=True)
         pg5.evaluate("window.__p.length=0"); pg5.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "saved", "ok": True}); pg5.wait_for_timeout(900)
