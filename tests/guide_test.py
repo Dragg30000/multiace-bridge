@@ -25,25 +25,22 @@ def check(c, m):
 K = "print_view_keep"
 check(mb.load_settings()[K] is None, "pas encore de choix retenu")
 W = mb.U1PreflightWindow(); W.job = {"path": "/tmp/g.gcode", "name": "g.gcode", "host": "127.0.0.1:1", "id": 1}
-W.on_message({"a": "view", "v": "guide", "keep": False})
-check(mb.load_settings()[K] is None, "« Guidé » sans la case : rien retenu, la question reviendra")
-W.on_message({"a": "view", "v": "pro"})
-check(mb.load_settings()[K] is None, "changement de mode sans choix retenu : rien retenu")
-W.on_message({"a": "view", "v": "guide", "keep": True})
-check(mb.load_settings()[K] == "guide", "« Guidé » avec « Se souvenir de ce choix » : retenu")
-W.on_message({"a": "view", "v": "x", "keep": True}); W.on_message({"a": "view", "keep": True})
-check(mb.load_settings()[K] == "guide", "valeur inconnue ignorée")
-W.on_message({"a": "view", "v": "pro"})
-check(mb.load_settings()[K] == "pro", "« Mode avancé » quand un choix est retenu : le nouveau est retenu")
-W.on_message({"a": "view", "v": "guide", "keep": False})
-check(mb.load_settings()[K] is None, "case décochée : plus rien de retenu")
+# 0.62.3 : le mode guidé est une option : les messages « view » de la fenêtre ne changent plus le réglage
+for msg in ({"a": "view", "v": "guide", "keep": True}, {"a": "view", "v": "pro"}, {"a": "view", "v": "guide", "keep": False}, {"a": "view", "v": "x", "keep": True}):
+    W.on_message(msg)
+check(mb.load_settings()[K] is None, "messages « view » de la fenêtre : le réglage ne change pas (désactivé)")
+st = mb.load_settings(); st[K] = "guide"; mb.save_settings(st)
+for msg in ({"a": "view", "v": "pro"}, {"a": "view", "v": "pro", "keep": False}, {"a": "view", "v": "pro", "keep": True}):
+    W.on_message(msg)
+check(mb.load_settings()[K] == "guide", "option activée : quitter le guide ne la désactive pas")
+st = mb.load_settings(); st[K] = None; mb.save_settings(st)
 st = mb.load_settings(); st[K] = "nimporte"; mb.save_settings(st)
 check(mb.load_settings()[K] is None, "réglage illisible : pas de choix")
 st = mb.load_settings(); st["print_view"] = "guide"; mb.save_settings(st)
 check(mb.load_settings()[K] is None, "ancien réglage de la 0.54.0 (retenu sans la case) : la question revient")
 src = open(FILE, encoding="utf-8").read()
-check(re.search(r'"view": load_settings\(\)\.get\("print_view_keep"\)[,}]', src) is not None,   # 0.59.0 : suivi de "sp", "m197"
-      "choix retenu envoyé à la fenêtre avec ses données")
+check('"view": "guide" if load_settings().get("print_view_keep") == "guide" else "pro",' in src and '"guide_on": load_settings().get("print_view_keep") == "guide",' in src,
+      "fenêtre : guidée seulement si l'option est activée, sinon directe, sans question")
 # fenêtre Options : « Fenêtre d'impression »
 check(mb._SETUP.data()["print_view"] == "ask", "fenêtre Options : « demander à chaque fois » sans choix retenu")
 mb._SETUP._save({"u1s": [], "opts": {}, "camera": "off", "screen": "off", "print_view": "pro", "lang": "fr"})
@@ -74,7 +71,7 @@ def rep(moved, opt_ok=True):
             "num_aces": 1}
 def data(moved=False, view=None, undo=0, opt_ok=True):
     return {"name": "x.gcode", "report": rep(moved, opt_ok), "labels": mb.PLAN_LABELS, "prefs": {}, "info": {"sliced": [], "grams": [], "order": []},
-            "load": {"slots": {}, "real": real, "dia": "0.4"}, "can_force": True, "can_queue": True, "undo": undo, "view": view}
+            "load": {"slots": {}, "real": real, "dia": "0.4"}, "can_force": True, "can_queue": True, "undo": undo, "view": view, "guide_on": True}
 def page(nm, d):
     open("/home/claude/testdata/%s.html" % nm, "w").write(mb.i18n_page(mb.U1_PAGE.replace("<head>", "<head>" + FAKE, 1).replace("__DATA__", json.dumps(d))))
     return "file:///home/claude/testdata/%s.html" % nm
@@ -149,7 +146,7 @@ with sync_playwright() as p:
     pg.click("#gpro"); pg.wait_for_timeout(100)
     check(posts(pg)[-1] == {"a": "view", "v": "pro"} and pg.locator(".pr[data-plan]").count() == 2 and pg.locator(".gd").count() == 0,
           "« Mode avancé » : fenêtre d'avant")
-    if "'<button id=\"gguide\">Mode guidé</button>':'')+lkBtn()" in open(FILE, encoding="utf-8").read():
+    if "'<button id=\"gguide\">Mode guidé</button>':'')" in open(FILE, encoding="utf-8").read():
         # 0.55.0 : « Mode guidé » dans la barre du bas, plus dans le menu ⋯
         check(pg.locator(".bar .acts > #gguide").count() == 1 and pg.inner_text(".bar .acts > #gguide") == "Mode guidé", "barre : « Mode guidé »")
         pg.click("#mo"); pg.wait_for_timeout(60)
@@ -219,11 +216,11 @@ with sync_playwright() as p:
                                                                           .replace("__DATA__", json.dumps(OB))))
     pg.goto("file:///home/claude/testdata/guide_opts.html"); pg.wait_for_timeout(250)
     opts_pv = pg.eval_on_selector_all("#pv option", "o=>o.map(x=>[x.value,x.textContent])")
-    check(pg.eval_on_selector("#pv", "e=>e.value") == "guide" and [o[0] for o in opts_pv] == ["ask", "guide", "pro"]
-          and "Fenêtre d’impression" in pg.inner_text("body"), "fenêtre Options : « Fenêtre d’impression », choix retenu affiché : %s" % opts_pv)
-    pg.select_option("#pv", "ask"); pg.click("#save"); pg.wait_for_timeout(80)
+    check(pg.eval_on_selector("#pv", "e=>e.value") == "guide" and opts_pv == [["pro", "mode guidé désactivé"], ["guide", "mode guidé activé"]]
+          and "Mode guidé" in pg.inner_text("body"), "fenêtre Options : « Mode guidé », activé affiché : %s" % opts_pv)
+    pg.select_option("#pv", "pro"); pg.click("#save"); pg.wait_for_timeout(80)
     sv = [m for m in pg.evaluate("window.__p") if m.get("a") == "save"]
-    check(sv and sv[-1].get("print_view") == "ask", "fenêtre Options : « demander à chaque fois » envoyé à l’enregistrement")
+    check(sv and sv[-1].get("print_view") == "pro", "fenêtre Options : « mode guidé désactivé » envoyé à l’enregistrement")
     pg.screenshot(path="/home/claude/prive/test/shots/v0541_options_fenetre_fr.png")
     check(not e4, "fenêtre Options : aucune erreur JS : %s" % e4)
     pg.close()

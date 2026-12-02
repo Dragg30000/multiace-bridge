@@ -135,6 +135,9 @@ with sync_playwright() as pw:
         pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(150)
         sh = re.sub(r"\s+", " ", pg.inner_text("#sheet"))
         check(uh in sh, "%s : bobine de la voie de T2 : « %s » (%s)" % (lang, uh, sh[:140]))
+        if 'data-act="unload" data-head="\'+hh+' in mb.PANEL or "Décharger T'+n(hh)" in mb.PANEL:   # 0.62.3 : tête « inconnu » : Décharger, pas Échanger
+            bt = pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('#sheet .btns button[data-act]'),function(b){return b.dataset.act})")
+            check("unload" in bt and "swap" not in bt and "load" not in bt, lang + " : tête « inconnu » : « Décharger », pas « Échanger » (%s)" % bt)
         if "ne reconnaît plus" in mb.PANEL:   # deux bobines vers T2 (2e ACE) : plus de « sans doute cette bobine »
             import copy as _cp
             f2 = _cp.deepcopy(FIX); a2 = _cp.deepcopy(FIX["aces"][0]); a2["idx"] = 1; f2["aces"].append(a2)
