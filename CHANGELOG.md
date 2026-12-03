@@ -4,6 +4,14 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.64.1 (03/12/2026)
+- **La caméra revient toute seule.** Quand OrcaSlicer démarrait avant que la U1 soit prête, le panneau affichait « Caméra indisponible pour le moment. » et n'essayait plus jamais : il fallait masquer puis réafficher la caméra. Maintenant le plugin réessaie toutes les 5 secondes et l'image revient dès que la U1 répond. Un bouton **« Relancer la caméra »** sous le message relance tout de suite ; le même bouton est dans la ligne « Caméra et écran de la U1 » du mode Simple (il affiche aussi la caméra si elle était masquée). Même retour automatique pour l'écran de la U1.
+- **La liste « Bobine » de la fiche d'une voie ressemble à « Mes bobines ».** Les bobines de la matière de la voie d'abord, rangées par famille de couleur (Noir et gris, Blanc et beige, Rouge et rose…), puis « Autres matières ». Chaque ligne : « Rouge · PLA 10 », matière et marque, poids restant, où elle est (« sur ACE 2, voie 4 », « sur cette voie », « en stock »), son numéro. Mêmes alertes : « presque vide », « sans nom », « même nom que #45 ».
+- **« + Nouvelle bobine » en haut de cette liste**, juste après « Aucune (détacher) » : plus besoin de descendre tout en bas.
+- « Mes bobines » : l'alerte « même nom que #45 » ne se coupe plus en deux lignes dans un panneau étroit.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 59 suites OK, avec le vrai code de multiACE servi par une fausse U1 (nouvelle : retouches_0641_test).
+
 ## 0.64.0 (03/12/2026)
 - **« Mes bobines » : tout ton stock d'un coup d'œil, dans le panneau.** Nouveau bouton dans l'en-tête du panneau (et une ligne « Mes bobines » en mode Simple). L'écran lit la table des bobines de multiACE, la même que la page « Spools » de son interface web, et écrit avec les mêmes commandes.
   - **Rangement par couleur** (par défaut) : Noir et gris, Blanc et beige, Rouge et rose, Orange et jaune, Vert, Bleu et violet, Marron. Ou **par emplacement** (ACE 1, ACE 2, chargeurs de la U1, en stock), ou **par poids restant** (du plus vide au plus plein).

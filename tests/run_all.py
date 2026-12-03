@@ -56,6 +56,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("utiliser_test")
     if "function bobDraw(" in _src:         # 0.64.0 : « Mes bobines » (table des bobines rangée par couleur)
         tests.append("bobines_test")
+    if "function camRetry(" in _src:        # 0.64.1 : caméra qui revient seule, liste « Bobine » rangée par couleur
+        tests.append("retouches_0641_test")
 except OSError:
     pass
 bad = []

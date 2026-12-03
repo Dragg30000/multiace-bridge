@@ -19,7 +19,7 @@ def check(cond, msg):
 
 
 src = open(SRC, encoding="utf-8").read()
-check(mb.VERSION in ("0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0"), "version %s" % mb.VERSION)
+check(mb.VERSION in ("0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1"), "version %s" % mb.VERSION)
 gone = [k for k in ("class OffTimer", "/machine/shutdown", "machine_shutdown", "Éteindre la U1", "Extinction de la U1", "offEnd",
                     'prefs["off"]', "off_arm", "off_cancel", 'id="offTop"', "data-off", "OFF_DELAY") if k in src]
 check(not gone and not hasattr(mb, "_OFF"), "extinction de la U1 retirée : rien ne reste %s" % gone)
