@@ -10,7 +10,7 @@ def ok(c, m):
     if not c: sys.exit(1)
 from playwright.sync_api import sync_playwright
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
-ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0"),
+ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0"),
    "version " + mb.VERSION)
 _head = open("/home/claude/prive/multiace_bridge_any.py").read(1000)
 _nm = [l for l in _head.splitlines() if l.startswith("# name = ")][0]

@@ -4,6 +4,19 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.64.0 (03/12/2026)
+- **« Mes bobines » : tout ton stock d'un coup d'œil, dans le panneau.** Nouveau bouton dans l'en-tête du panneau (et une ligne « Mes bobines » en mode Simple). L'écran lit la table des bobines de multiACE, la même que la page « Spools » de son interface web, et écrit avec les mêmes commandes.
+  - **Rangement par couleur** (par défaut) : Noir et gris, Blanc et beige, Rouge et rose, Orange et jaune, Vert, Bleu et violet, Marron. Ou **par emplacement** (ACE 1, ACE 2, chargeurs de la U1, en stock), ou **par poids restant** (du plus vide au plus plein).
+  - **Filtres** : par matière (PLA, PETG…), « Dans les ACE », « Presque vides ».
+  - **Chaque bobine** : pastille et nom de couleur, son nom, matière et marque, où elle est (« ACE 2, voie 3 → T3 » ou « en stock »), poids restant avec sa barre.
+  - **Alertes** : « presque vide » sous 60 g, « sans nom », « même nom que #31 » quand deux bobines portent le même nom.
+  - **Clic sur une bobine** : changer son nom, corriger son poids restant (après une pesée), la poser sur une voie ou la remettre en stock, puis « Enregistrer ». Le PA mémorisé de la bobine est rappelé.
+  - **« + Ajouter »** : une nouvelle bobine en stock (couleur, matière, marque, nom, poids).
+  - Sécurités : une bobine notée sur une voie qui n'est pas vide n'est pas déplacée ailleurs (message clair) ; une bobine posée sur un chargeur de la U1 se change depuis la tête ; pas de suppression de bobine depuis le plugin.
+- Avec une version de multiACE sans table des bobines, l'écran le dit et ne propose rien.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 58 suites OK, avec le vrai code de multiACE servi par une fausse U1 (nouvelle : bobines_test). Les écritures dans la table (nom, poids, voie, ajout) n'ont pas été essayées sur une vraie U1 par l'auteur des tests : elles envoient les mêmes commandes que la fiche « Modifier » d'une voie.
+
 ## 0.63.0 (02/12/2026)
 - **Mode Simple ou mode Complet.** Deux façons de voir le plugin, à choisir une fois puis à changer quand tu veux (« Simple | Complet » en haut du panneau, « Mode simple / Mode complet » dans la fenêtre d'impression). Le choix est gardé et vaut pour le panneau et pour la fenêtre d'impression : avec Simple, la fenêtre s'ouvre en Simple après le tranchage. Les deux modes envoient exactement la même chose à la U1, seul l'affichage change.
   - **Simple** : dans le panneau, la carte des ACE et trois lignes (Plateau, Caméra et écran, Réglages). Dans la fenêtre d'impression, 3 étapes côte à côte : Bobines, Plan, Options ; le meilleur plan de la U1 d'abord, les autres repliés sous « Autres plans ». Avantages : l'essentiel au même endroit, moins de boutons, moins à lire. Inconvénient : moins de détails à l'écran (barres d'échanges, PA par tête, autres plans : à un clic).

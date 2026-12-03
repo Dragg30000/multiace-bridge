@@ -54,6 +54,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("accueil_test")
     if "function useHTML(" in _src:         # 0.63.0 : « Utiliser Marron (ACE 2, voie 1) » dans l'alerte des couleurs
         tests.append("utiliser_test")
+    if "function bobDraw(" in _src:         # 0.64.0 : « Mes bobines » (table des bobines rangée par couleur)
+        tests.append("bobines_test")
 except OSError:
     pass
 bad = []
