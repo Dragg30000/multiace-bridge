@@ -21,8 +21,9 @@ https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded
 
 Using **decay71's multiACE+ plugin** too? Turn on only one send step per process profile.
 
-### ✨ New in 0.64
+### ✨ New in 0.65
 
+- **Emergency stop** (two clicks, then "Restart the firmware"), **U1 errors** from its console, **Delete** a G-code. The camera comes back by itself.
 - **My spools**: your whole stock from multiACE's spool table, sorted by colour, location or weight left. Filters, "almost empty" / "no name" / "same name" warnings. Click a spool to rename it, fix its weight or put it on a lane; "+ Add" for a new one.
 - 0.63: **Simple or Full** mode (Welcome screen, switch any time; same thing sent to the U1). **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry. **Layout proposed by the U1** with its swaps. **Guided mode** is an option (disabled by default).
 

@@ -4,6 +4,14 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.65.0 (03/12/2026)
+- **Arrêt d'urgence.** Un bouton rouge en bas du panneau, en mode Simple comme en Complet. Il faut deux clics (« Confirmer l'arrêt d'urgence ? ») ; sans second clic il se désarme en 4 secondes. La U1 s'arrête tout de suite, moteurs et chauffe coupés, et l'impression en cours est perdue. Un encadré propose ensuite **« Redémarrer le firmware »** pour relancer la U1.
+- **Erreurs de la U1.** Un bouton à côté ouvre les dernières lignes d'erreur écrites par la U1 dans sa console, la plus récente d'abord, avec leur heure. Si Klipper n'est pas prêt, son message s'affiche en haut. Plus besoin d'ouvrir Fluidd pour comprendre une panne.
+- **Supprimer un G-code.** Dans la fenêtre « Tout voir » des dernières impressions, un bouton « Supprimer » par fichier, en deux clics (« Supprimer définitivement ? »). Refusé pendant une impression. La suppression est définitive.
+- Rappel de ce qui existait déjà : la liste des G-code de la U1 avec « Imprimer / Réimprimer », la pause, la reprise et l'arrêt dans la barre de progression, et le refus des actions (charger, décharger, calibrer, homing) pendant une impression, une pause ou un échange de bobine.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 60 suites OK, avec le vrai code de multiACE servi par une fausse U1 et un faux Moonraker (nouvelle : securite_test).
+
 ## 0.64.1 (03/12/2026)
 - **La caméra revient toute seule.** Quand OrcaSlicer démarrait avant que la U1 soit prête, le panneau affichait « Caméra indisponible pour le moment. » et n'essayait plus jamais : il fallait masquer puis réafficher la caméra. Maintenant le plugin réessaie toutes les 5 secondes et l'image revient dès que la U1 répond. Un bouton **« Relancer la caméra »** sous le message relance tout de suite ; le même bouton est dans la ligne « Caméra et écran de la U1 » du mode Simple (il affiche aussi la caméra si elle était masquée). Même retour automatique pour l'écran de la U1.
 - **La liste « Bobine » de la fiche d'une voie ressemble à « Mes bobines ».** Les bobines de la matière de la voie d'abord, rangées par famille de couleur (Noir et gris, Blanc et beige, Rouge et rose…), puis « Autres matières ». Chaque ligne : « Rouge · PLA 10 », matière et marque, poids restant, où elle est (« sur ACE 2, voie 4 », « sur cette voie », « en stock »), son numéro. Mêmes alertes : « presque vide », « sans nom », « même nom que #45 ».
