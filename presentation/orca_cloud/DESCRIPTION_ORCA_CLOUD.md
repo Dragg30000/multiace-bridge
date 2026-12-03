@@ -21,14 +21,10 @@ https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded
 
 Using **decay71's multiACE+ plugin** too? Turn on only one send step per process profile.
 
-### ✨ New in 0.63
+### ✨ New in 0.64
 
-- **Simple or Full**: a Welcome screen (once per version) lets you pick. **Simple**: the essentials, print in 3 steps (Spools, Plan, Options), fewer buttons. **Full**: every plan, swap bars, PA per head, all icons; busier. Same thing sent to the U1; switch any time.
-- **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry.
-- **Layout proposed by the U1** under the map, with its number of swaps and the moves to make.
-- **"Use Brown (ACE 2, lane 1)"** when the right colour is already in a lane of the same head.
-- **Guided mode** is now an option: disabled (default), the window opens in your mode; enabled, one question at a time.
-- 0.60: "All heads" to unload at the end; 0.59: ready for multiACE 1.97, PA saved on the spool, time in the progress bar.
+- **My spools**: your whole stock from multiACE's spool table, sorted by colour, location or weight left. Filters, "almost empty" / "no name" / "same name" warnings. Click a spool to rename it, fix its weight or put it on a lane; "+ Add" for a new one.
+- 0.63: **Simple or Full** mode (Welcome screen, switch any time; same thing sent to the U1). **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry. **Layout proposed by the U1** with its swaps. **Guided mode** is an option (disabled by default).
 
 ### 🧭 The live panel
 
