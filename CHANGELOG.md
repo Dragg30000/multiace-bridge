@@ -4,6 +4,11 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.65.2 (04/12/2026)
+- **Correction : « Envoi annulé : le fichier préparé n'a pas la marque multiACE ».** En mode tête, quand toutes les couleurs d'une impression sont déjà sur les chargeurs latéraux (plan « Comme chargé »), le code de la U1 n'a aucune tête à charger depuis un ACE : il n'écrit alors ni bloc de chargement automatique, ni sa marque. C'est normal (le Preflight web de multiACE imprime ce fichier tel quel), mais Bridge refusait de l'envoyer. Maintenant, un fichier sans marque part s'il ne demande rien aux ACE ; la fenêtre l'indique : « Aucune tête à charger depuis les ACE : l'impression utilise les bobines déjà sur les têtes ». Un fichier sans marque qui demande des échanges d'ACE reste refusé (préparation incomplète). Signalé sur Orca Cloud par schmiddi78.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : nouvelle suite sans_marque_test (vrai code de multiACE 1.91, 1.97 et 1.99 en préparation, servi par une fausse U1).
+
 ## 0.65.1 (04/12/2026)
 - **Prêt pour multiACE 1.99 : des fichiers « restaurables ».** À partir de la 1.99, multiACE ajoute à chaque fichier qu'il prépare des marques de restauration : des commentaires seulement, l'impression ne change pas. Grâce à elles, la U1 peut remettre un fichier déjà préparé comme à la sortie d'OrcaSlicer et le préparer à nouveau avec les bobines du moment, au lieu de le refuser. Les fichiers préparés par Bridge portent maintenant ces marques eux aussi : la réécriture de la U1, les préférences de lancement et les étapes de Bridge (flux sur les têtes cochées, maillage sur la zone imprimée, départ en douceur, déchargement à la fin) passent par le journal de la U1, comme le décrit multiACE.
 - **Nouvelle option « Fichiers restaurables (multiACE 1.99 et plus) »** dans Options → Préparation de l'impression, cochée par défaut. Avec les marques, la préparation dans OrcaSlicer prend environ deux fois plus de temps (fichier de 100 Mo : 18 s → 37 s). Décochée : pas de marques, préparation aussi rapide qu'avant.
