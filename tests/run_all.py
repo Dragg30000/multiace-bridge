@@ -62,6 +62,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("securite_test")
     if "def u1_restore(" in _src:           # 0.65.1 : multiACE 1.99, marques de restauration
         tests.append("restauration_test")
+    if "def ace_need_scan(" in _src:        # 0.65.2 : mode tête sur les chargeurs latéraux seulement, sans marque
+        tests.append("sans_marque_test")
 except OSError:
     pass
 bad = []

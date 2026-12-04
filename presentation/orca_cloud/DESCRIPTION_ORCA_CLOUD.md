@@ -2,7 +2,7 @@
 
 > **multiACE is decay71's project**: his code does all the real work. This plugin is only an interface to it inside OrcaSlicer. All credit goes to him and the multiACE contributors.
 
-> **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97** (older versions: export goes to multiACE's own Preflight).
+> **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97**, ready for **1.99** (older versions: export goes to multiACE's own Preflight).
 
 Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a Simple or Full print window and your recent prints, in one panel. No more juggling between Orca, Fluidd and the multiACE web UI.
 
@@ -23,6 +23,7 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ### ✨ New in 0.65
 
+- **0.65.1: ready for multiACE 1.99.** Prepared files are **restorable**: the U1 can turn them back into your Orca export and prepare them again with other spools. Option in Options (on by default; preparing takes longer).
 - **Emergency stop** (two clicks, then "Restart the firmware"), **U1 errors** from its console, **Delete** a G-code. The camera comes back by itself.
 - **My spools**: your whole stock from multiACE's spool table, sorted by colour, location or weight left. Filters, "almost empty" / "no name" / "same name" warnings. Click a spool to rename it, fix its weight or put it on a lane; "+ Add" for a new one.
 - 0.63: **Simple or Full** mode (Welcome screen, switch any time; same thing sent to the U1). **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry. **Layout proposed by the U1** with its swaps. **Guided mode** is an option (disabled by default).
@@ -56,7 +57,7 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 On export, the plugin runs **the Preflight code served by your U1** (your multiACE version). The U1 decides, the plugin shows it and applies your choices: your export is never modified.
 
-- **Guided or Advanced**: each print starts with this question, or remembers your choice. Guided asks one thing at a time, in plain words: the plan, its spools, placing them, the options.
+- **Guided mode** (option): one thing at a time, in plain words: the plan, its spools, placing them, the options.
 
 ![Guided](https://api.orcaslicer.com/api/v1/bundles/media/3ed13103-4a26-4587-a65c-3a4a27597815/content){align=center}
 
@@ -105,12 +106,12 @@ On export, the plugin runs **the Preflight code served by your U1** (your multiA
 
 ### 🇫🇷 En français
 
-Tout ton multiACE **dans OrcaSlicer** : les ACE et leurs bobines, le séchage, une fenêtre d'impression guidée et tes dernières impressions, dans un seul panneau. **Nouveau en 0.59** : prêt pour multiACE 1.97 (cadenas des bobines verrouillées, « Ne pas déplacer les bobines verrouillées », alerte de sous-type, cases « Au départ » gardées sur la U1), PA mesuré au départ gardé sur la bobine, l'heure de fin dans la barre de progression, la bobine la plus proche pour chaque couleur, « Plateau vide ? » avec une photo du plateau. Interface en français : Options → Langue. **Installation** : abonne-toi ici, coche multiACE Bridge dans **Plugins**, réponds **Oui** une fois à l'autorisation réseau, puis enregistre ton profil de traitement de la U1.
+Tout ton multiACE **dans OrcaSlicer** : les ACE et leurs bobines, le séchage, une fenêtre d'impression en mode Simple ou Complet et tes dernières impressions, dans un seul panneau. **Nouveau en 0.65** : arrêt d'urgence, erreurs de la U1, « Mes bobines » rangées par couleur, mode Simple ou Complet, et prêt pour multiACE 1.99 (fichiers restaurables : la U1 peut préparer à nouveau un fichier avec d'autres bobines ; option dans les Options). Interface en français : Options → Langue. **Installation** : abonne-toi ici, coche multiACE Bridge dans **Plugins**, réponds **Oui** une fois à l'autorisation réseau, puis enregistre ton profil de traitement de la U1.
 
 ### Requirements
 
 - OrcaSlicer **2.5**
-- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97 with the paxx12 Extended firmware; the remote screen needs Extended with "Remote Screen" enabled)
+- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97 with the paxx12 Extended firmware, ready for 1.99; the remote screen needs Extended with "Remote Screen" enabled)
 - Tested with 2 ACE Pro on a USB hub. Feedback welcome with 3–4 ACEs, an ACE 2 Pro, head mode or other nozzle setups.
 
 ### Privacy
