@@ -4,6 +4,15 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.65.1 (04/12/2026)
+- **Prêt pour multiACE 1.99 : des fichiers « restaurables ».** À partir de la 1.99, multiACE ajoute à chaque fichier qu'il prépare des marques de restauration : des commentaires seulement, l'impression ne change pas. Grâce à elles, la U1 peut remettre un fichier déjà préparé comme à la sortie d'OrcaSlicer et le préparer à nouveau avec les bobines du moment, au lieu de le refuser. Les fichiers préparés par Bridge portent maintenant ces marques eux aussi : la réécriture de la U1, les préférences de lancement et les étapes de Bridge (flux sur les têtes cochées, maillage sur la zone imprimée, départ en douceur, déchargement à la fin) passent par le journal de la U1, comme le décrit multiACE.
+- **Nouvelle option « Fichiers restaurables (multiACE 1.99 et plus) »** dans Options → Préparation de l'impression, cochée par défaut. Avec les marques, la préparation dans OrcaSlicer prend environ deux fois plus de temps (fichier de 100 Mo : 18 s → 37 s). Décochée : pas de marques, préparation aussi rapide qu'avant.
+- **Un fichier déjà préparé par multiACE n'est plus ignoré à l'export** s'il porte ces marques : le code de la U1 le remet comme à la sortie d'OrcaSlicer, puis il est préparé à nouveau, et la fenêtre d'impression le dit. Un fichier modifié depuis est refusé avec un message clair.
+- Correction : le message « À la fin, multiACE décharge T1… » retrouve sa ligne dans un fichier marqué.
+- Avec multiACE avant 1.99 : rien ne change.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 61 suites OK, avec le vrai code de multiACE servi par une fausse U1 (nouvelle : restauration_test, avec le code de la pré-version 1.99 et un vrai export de 100 Mo).
+
 ## 0.65.0 (03/12/2026)
 - **Arrêt d'urgence.** Un bouton rouge en bas du panneau, en mode Simple comme en Complet. Il faut deux clics (« Confirmer l'arrêt d'urgence ? ») ; sans second clic il se désarme en 4 secondes. La U1 s'arrête tout de suite, moteurs et chauffe coupés, et l'impression en cours est perdue. Un encadré propose ensuite **« Redémarrer le firmware »** pour relancer la U1.
 - **Erreurs de la U1.** Un bouton à côté ouvre les dernières lignes d'erreur écrites par la U1 dans sa console, la plus récente d'abord, avec leur heure. Si Klipper n'est pas prêt, son message s'affiche en haut. Plus besoin d'ouvrir Fluidd pour comprendre une panne.

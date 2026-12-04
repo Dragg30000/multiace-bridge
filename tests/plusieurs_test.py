@@ -452,7 +452,7 @@ with sync_playwright() as pw:
         check(pg4.query_selector(".tgt") is None, lang + " : une seule U1 : pas de choix")
         # réglages de départ
         dd = {"lang": lang, "langs": ["auto", "fr", "en"], "u1s": [{"host": HA, "name": "Atelier"}], "opts": {"u1_code": True, "auto_pipeline": True,
-              "progress": True, "ace_guard": True, "auto_home": False, "auto_panel": True}, "camera": "off", "screen": "top", "seen": True, "fresh": ["screen", "u1s"]}
+              "progress": True, "ace_guard": True, "auto_home": False, "auto_panel": True, "restore_marks": True}, "camera": "off", "screen": "top", "seen": True, "fresh": ["screen", "u1s"]}
         pg5 = br.new_page(viewport={"width": 640, "height": 820}); e5 = []; pg5.on("pageerror", lambda e: e5.append(str(e)))
         html = mb.DEPART_PAGE.replace("__VERSION__", mb.VERSION)
         pg5.goto(page(html, "plus_depart_" + lang, dd)); pg5.wait_for_timeout(250)
@@ -462,7 +462,7 @@ with sync_playwright() as pw:
         news = pg5.evaluate("()=>document.querySelectorAll('.new').length")
         check(news == 2, lang + " : deux options « Nouveau » (U1, écran)")
         opts = pg5.evaluate("()=>[].map.call(document.querySelectorAll('[data-o]'),i=>[i.dataset.o,i.checked])")
-        check(opts == [["u1_code", True], ["auto_pipeline", True], ["progress", True], ["ace_guard", True], ["auto_home", False], ["auto_panel", True]],
+        check(opts == [["u1_code", True], ["restore_marks", True], ["auto_pipeline", True], ["progress", True], ["ace_guard", True], ["auto_home", False], ["auto_panel", True]],
               lang + " : cases à leur valeur")
         check(pg5.evaluate("document.getElementById('scr').value") == "top" and pg5.evaluate("document.getElementById('cam').value") == "off", lang + " : caméra et écran")
         txt = pg5.inner_text("body")
@@ -482,6 +482,8 @@ with sync_playwright() as pw:
         exp = {"a": "save", "u1s": [{"host": HA, "name": "Atelier", "was": HA}, {"host": HB, "name": "Bureau", "was": ""}],
                "opts": {"u1_code": True, "auto_pipeline": True, "progress": True, "ace_guard": True, "auto_home": True, "auto_panel": True},
                "camera": "bottom", "screen": "top", "lang": lang}
+        if "restore_marks" in mb.SETUP_OPTS:       # 0.65.1 : option « Fichiers restaurables »
+            exp["opts"]["restore_marks"] = True
         if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
             exp["print_view"] = "pro" if "mode guidé désactivé" in mb.DEPART_PAGE else "ask"     # 0.62.3 : option « Mode guidé »
         check(sv == [exp], lang + " : Enregistrer : %s" % sv)
