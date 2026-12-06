@@ -4,6 +4,16 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.66.0 (06/12/2026)
+- **La caméra en grand.** Un bouton ⤢ sur la caméra du panneau (ou un clic sur l'image) ouvre une grande fenêtre « Caméra de la U1 » : la caméra, l'état et les températures (buse, plateau, chambre), la lumière, la barre de progression du panneau (bande de couleurs, couche, reste, fin, Pause / Arrêter en deux clics), et sur le côté :
+  - **Capot** : mode en cours, extraction, ventilateur intérieur, « Arrêter le capot » (seulement si un capot est branché) ;
+  - **Réglages en direct** : vitesse, débit, ventilateur de pièce ;
+  - **Babystep Z** : pas de 0,05 mm, total affiché.
+- « Masquer les commandes » pour voir l'image en entier, ✕ ou Échap pour fermer ; fenêtre étroite : les commandes passent sous la caméra.
+- Tout passe par les commandes d'impression de multiACE (`/api/print-control`, multiACE 1.90 et plus, capot depuis 1.91), avec ses garde-fous (valeurs bornées, ±0,5 mm de babystep par impression, lumière gardée pendant la détection IA) ; ses refus sont affichés. Plus ancien : la caméra et l'avancement seulement.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : nouvelle suite grande_cam_test (fausse U1, panneau et fenêtre dans Chrome) ; 63 suites OK.
+
 ## 0.65.2 (04/12/2026)
 - **Correction : « Envoi annulé : le fichier préparé n'a pas la marque multiACE ».** En mode tête, quand toutes les couleurs d'une impression sont déjà sur les chargeurs latéraux (plan « Comme chargé »), le code de la U1 n'a aucune tête à charger depuis un ACE : il n'écrit alors ni bloc de chargement automatique, ni sa marque. C'est normal (le Preflight web de multiACE imprime ce fichier tel quel), mais Bridge refusait de l'envoyer. Maintenant, un fichier sans marque part s'il ne demande rien aux ACE ; la fenêtre l'indique : « Aucune tête à charger depuis les ACE : l'impression utilise les bobines déjà sur les têtes ». Un fichier sans marque qui demande des échanges d'ACE reste refusé (préparation incomplète). Signalé sur Orca Cloud par schmiddi78.
 - Textes en français, en anglais, en allemand et en chinois.

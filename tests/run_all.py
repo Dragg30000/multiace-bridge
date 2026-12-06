@@ -64,6 +64,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("restauration_test")
     if "def ace_need_scan(" in _src:        # 0.65.2 : mode tête sur les chargeurs latéraux seulement, sans marque
         tests.append("sans_marque_test")
+    if "class BigCamWindow" in _src:        # 0.66.0 : « Caméra en grand »
+        tests.append("grande_cam_test")
 except OSError:
     pass
 bad = []
