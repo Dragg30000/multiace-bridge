@@ -198,12 +198,16 @@ with sync_playwright() as pw:
     pg.close()
     # côté plugin : la bande gardée sous le nom du fichier sur la U1
     W.window = None
+    _names, _un = [], mb.upload_name           # 0.67.7 : nom avec date et heure, relevé à l'envoi
+    mb.upload_name = lambda n, now=None: (_names.append(_un(n, now)) or _names[-1])
     W.on_message(msg[-1])
-    check(wait(lambda: not W._busy, 60) and mb.strip_for("ChristmasBear_multiACE.gcode") == mb.strip_clean(strip),
-          "impression lancée : bande gardée pour ChristmasBear_multiACE.gcode")
+    check(wait(lambda: not W._busy, 60) and _names and _names[-1].startswith("ChristmasBear_multiACE_")
+          and mb.strip_for(_names[-1]) == mb.strip_clean(strip),
+          "impression lancée : bande gardée pour %s" % (_names[-1] if _names else None))
     W.on_message(dict(msg[-1], a="upload", strip={"seg": [[0, "#123456", 0]], "sw": []}))
-    check(wait(lambda: not W._busy, 60) and mb.strip_for("ChristmasBear_multiACE.gcode") == {"seg": [[0.0, "#123456", 0]], "sw": []},
+    check(wait(lambda: not W._busy, 60) and len(_names) == 2 and mb.strip_for(_names[-1]) == {"seg": [[0.0, "#123456", 0]], "sw": []},
           "envoyé sans lancer : bande gardée aussi")
+    mb.upload_name = _un
     mb.remember_strip("ChristmasBear_multiACE.gcode", mb.strip_clean(strip))
 
     # ---------------------------------------------------------------- 6. panneau dans Chrome

@@ -111,10 +111,10 @@ UP.clear(); POSTS.clear(); W._print("slicer", {"bed": True}, {}, "queue")
 up = [u for u in UP if u[0].endswith("/server/files/upload")]
 ok(up and b'name="path"\r\n\r\nmultiace_queue\r\n' in up[-1][1] and b"print" not in up[-1][1].split(b"Content-Type: application/octet-stream")[0].split(b'name="path"')[0], "fichier préparé déposé dans gcodes/multiace_queue, sans lancer")
 q = POSTS[-1]
-ok(q["path"].startswith("multiace_queue/") and q["filename"] == "real_multiACE.gcode" and q["mode"] == "slicer", "entrée de file : %s" % {k: q[k] for k in ("filename", "path", "mode")})
+ok(q["path"].startswith("multiace_queue/") and re.fullmatch(r"real_multiACE_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d+)?\.gcode", q["filename"]) and q["mode"] == "slicer", "entrée de file : %s" % {k: q[k] for k in ("filename", "path", "mode")})
 ok(isinstance(q["used_slots"], list) and q["used_slots"] and all(len(x) == 2 for x in q["used_slots"]), "slots utilisés envoyés (vérifiés par la U1 au lancement) : %s" % q["used_slots"])
 ok(sent[-1]["done"] and "file multiACE" in sent[-1]["text"] and "Print Hub" in sent[-1]["text"], "message : %s" % sent[-1]["text"])
-ok(re.fullmatch(r"multiace_queue/[0-9a-f]{12}_real_multiACE\.gcode", q["path"]), "nom unique comme multiACE (12 hex + nom)")
+ok(re.fullmatch(r"multiace_queue/[0-9a-f]{12}_real_multiACE_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d+)?\.gcode", q["path"]), "nom unique comme multiACE (12 hex + nom)")
 MODE["qfail"] = True; DELS.clear(); W._print("slicer", {}, {}, "queue"); MODE["qfail"] = False
 ok(not sent[-1]["done"] and DELS and DELS[-1].startswith("/server/files/gcodes/multiace_queue/"), "file refusée -> fichier retiré de la U1, erreur affichée")
 UP.clear(); W._print("slicer", {}, {"2": 6}, "queue")

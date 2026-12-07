@@ -223,14 +223,14 @@ for flow in (True, False):
     W._print("loadout", {"bed": False, "flow": flow, "cam": False}, None, "print")
     r_ = sent[-1] if sent else {}
     if flow:
-        check(r_.get("done") and ADDED and ADDED[0][0] == host and ADDED[0][1] == "real_multiACE.gcode" and ADDED[0][2]["heads"]
+        check(r_.get("done") and ADDED and ADDED[0][0] == host and re.fullmatch(r"real_multiACE_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d+)?\.gcode", ADDED[0][1]) and ADDED[0][2]["heads"]
               and "Le PA mesuré au départ sera gardé sur les bobines par le plugin" in r_.get("text", ""),
               "Lancer avec « Débit (PA) au départ » : suivi (%s), dit dans le message" % (ADDED and ADDED[0][2]["heads"]))
     else:
         check(r_.get("done") and not ADDED and "PA mesuré au départ" not in r_.get("text", ""), "sans « Débit (PA) au départ » : rien à suivre")
 ADDED.clear(); sent.clear()
 W._print("loadout", {"bed": False, "flow": True, "cam": False}, None, "upload")
-check(ADDED and ADDED[0][1] == "real_multiACE.gcode", "envoyer sans lancer : suivi aussi (lancé plus tard depuis l'écran)")
+check(ADDED and re.fullmatch(r"real_multiACE_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d+)?\.gcode", ADDED[0][1]), "envoyer sans lancer : suivi aussi (lancé plus tard depuis l'écran)")
 mb._PA.add = _add
 
 # ---------------------------------------------------------------- 4. fenêtre dans Chrome
