@@ -9,6 +9,7 @@ sys.path.insert(0, "/home/claude/src/multiACE/multiace/web/backend")
 import orca_profile
 
 state = json.load(open(os.path.join(FIX, "mock_state.json")))
+for _t in state["toolheads"]: _t.pop("filament_at_extruder", None)   # 0.67.2 : ce faux ne suit que filament_detected
 inbox = {"pending": False}
 OLD = [False]
 macros = []

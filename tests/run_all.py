@@ -66,6 +66,14 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("sans_marque_test")
     if "class BigCamWindow" in _src:        # 0.66.0 : « Caméra en grand »
         tests.append("grande_cam_test")
+    if "PAUSE_MOVES = " in _src:            # 0.67.5 : charger / décharger en pause, tête lue par son capteur
+        tests.append("pause_tete_test")
+    if "def clean_state(" in _src:          # 0.67.5 : failles (textes de multiACE, esc, dot, réimpression)
+        tests.append("failles_test")
+    if "def _reset_heads(" in _src:         # 0.67.6 : « Remise à zéro »
+        tests.append("remise_zero_test")
+    if "def upload_name(" in _src:          # 0.67.7 : date, heure et secondes dans le nom envoyé
+        tests.append("nom_horodate_test")
 except OSError:
     pass
 bad = []
