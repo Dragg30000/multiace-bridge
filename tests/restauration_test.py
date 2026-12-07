@@ -189,6 +189,21 @@ ok(mb._RESTORE["ok"] is False and "; multiACE original:" not in text(o3) and str
    "marques impossibles : fichier sans marques, impression identique")
 mb._u1code["core"].finish_restore = real_fin
 
+# ---------------------------------------------------------------- 4b. 0.67.10 : première 1.99-pre (avec _jio) et 1.99-pre du 6/12 (sans _jio)
+for ref, has_jio in (("c456883", True), ("main", False)):
+    use(ref); mb.u1_code(c)
+    core_r = mb._u1code["core"]
+    ok(hasattr(core_r, "_jio") == has_jio and mb._u1code["caps"].get("journal"),
+       "multiACE %s (%s _jio) : journal reconnu" % (ref, "avec" if has_jio else "sans"))
+    o5 = mb.u1_prepare(c, full, "real.gcode", "slicer", PREFS, mb._signature(mb.u1_report(c, full, "real.gcode")[1]))
+    t5 = text(o5)
+    ok(mb._RESTORE["ok"] is True and t5.rstrip("\n").splitlines()[-1].startswith("; multiACE original: sha1="),
+       "multiACE %s : fichier préparé avec ses marques" % ref)
+    ok(strip_marks(t5) == plain, "multiACE %s : marques retirées, même G-code qu'une préparation sans journal" % ref)
+    ok(mb._u1code["pp"].restore_original_to_file(o5, back)[0] and text(back) == FULL,
+       "multiACE %s : export d'OrcaSlicer retrouvé à l'identique" % ref)
+use("main"); mb.u1_code(c)
+
 # ---------------------------------------------------------------- 5. option « Fichiers restaurables » (Options)
 st = mb.load_settings()
 ok(st["restore_marks"] is True and "restore_marks" in mb.SETUP_OPTS and "restore_marks" not in mb.SETUP_KEYS,

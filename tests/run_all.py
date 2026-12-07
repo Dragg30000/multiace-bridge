@@ -74,6 +74,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("remise_zero_test")
     if "def upload_name(" in _src:          # 0.67.7 : date, heure et secondes dans le nom envoyé
         tests.append("nom_horodate_test")
+    if '"refill_color"' in _src:            # 0.67.9 : « Auto-refill : autre couleur permise »
+        tests.append("refill_couleur_test")
 except OSError:
     pass
 bad = []

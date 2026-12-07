@@ -4,6 +4,15 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.67.10 (07/12/2026)
+La 0.67.9 était une version de test privée.
+- **Nouveau : « Auto-refill : autre couleur permise »**, dans la fenêtre d'impression, rubrique « Réglages de l'imprimante », juste sous « Auto-refill de la U1 ». C'est l'option de la U1 « Autoriser l'auto-refill avec d'autres couleurs » (`SET_PRINT_PREFERENCES REPLENISH_IGNORE_COLOR`) : quand une bobine est finie et qu'aucune tête n'a la même couleur, la U1 prend une tête de même marque et même matière, de la couleur la plus proche. La case montre l'état enregistré sur la U1 et l'enregistre en un clic, comme sur son écran ; elle est cachée si la U1 ne connaît pas ce réglage. Le « Quad Replenish » de multiACE n'est pas concerné : il recharge toujours depuis une voie de même matière et même couleur.
+- **Correction : fichiers restaurables avec la dernière pré-version 1.99 de multiACE.** Depuis le 6 décembre, multiACE écrit ses marques de restauration autrement : il compare le fichier fini avec l'export d'OrcaSlicer, une seule fois à la fin. Bridge attendait une fonction que multiACE a retirée : avec ce nouveau code, ses fichiers partaient sans marques (l'impression était la même, mais la U1 ne pouvait plus les remettre comme à la sortie d'OrcaSlicer). Les marques sont maintenant écrites avec les deux pré-versions 1.99 ; avec la nouvelle, elles ne coûtent presque plus de temps (fichier de 100 Mo : 24 s avec ou sans marques, contre environ deux fois plus avant).
+- Texte de l'option « Fichiers restaurables » corrigé : la préparation ne prend deux fois plus de temps qu'avec la première pré-version 1.99.
+- Avec multiACE avant 1.99 : rien ne change pour les marques.
+- Textes en français, en anglais, en allemand et en chinois.
+- Tests : 68 suites OK, avec le vrai code de multiACE servi par une fausse U1 (nouvelle : refill_couleur_test ; restauration_test avec les deux pré-versions 1.99).
+
 ## 0.67.8 (07/12/2026)
 Version de correctifs. Les 0.67.0 à 0.67.7 étaient des versions de test privées.
 - **Correction : tête « inconnu » ou impossible à charger après une fin de bobine.** Pour une tête alimentée par un ACE, l'état de multiACE donne la porte de l'ACE (la voie qui alimente la tête), pas le capteur de la tête ; en pause, multiACE la force même à « pleine ». Bridge croyait donc la tête encore chargée : « Charger » répondait « Déjà en place » et il fallait décharger dans le vide. Bridge lit maintenant le capteur de la tête (`filament_at_extruder`) quand multiACE le donne. Têtes manuelles et chargeurs latéraux : rien ne change.
