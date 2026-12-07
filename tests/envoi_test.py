@@ -370,7 +370,7 @@ try:
     ps = mb.printer_settings(FC({"airprint_detection": True, "quad_replenish": False, "aces": []}))
     u = mb._OPENER.urls[-1]
     ok(ps == {"airprint": True, "quad": False, "refill": True, "led": False, "spaghetti": False, "objects": False,
-              "spaghetti_sens": "low", "objects_sens": None},
+              "spaghetti_sens": "low", "objects_sens": None, **({"refill_color": None} if "refill_color" in mb.PSET_KEYS else {})},
        "lecture : multiACE + U1, caméra coupée par l'interrupteur général (%s)" % ps)
     ok(u.startswith("http://192.168.1.50/printer/objects/query?") and "print_task_config=auto_replenish_filament,end_led_turn_off" in u
        and "defect_detection" in u, "une seule requête Moonraker, via nginx")
@@ -378,7 +378,7 @@ try:
                                               "clean_bed": {"enable": True, "sensitivity": "high"}}})
     ps = mb.printer_settings(FC({"aces": []}))
     ok(ps == {"airprint": None, "quad": None, "refill": None, "led": None, "spaghetti": True, "objects": True,
-              "spaghetti_sens": None, "objects_sens": "high"},
+              "spaghetti_sens": None, "objects_sens": "high", **({"refill_color": None} if "refill_color" in mb.PSET_KEYS else {})},
        "multiACE ancien et réglages U1 absents : inconnus (%s)" % ps)
     mb._OPENER = Opener(None)
     ps = mb.printer_settings(FC(mb.MultiAceError("U1 injoignable")))
