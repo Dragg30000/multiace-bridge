@@ -54,6 +54,21 @@ DND = """([a,b])=>{var s=document.querySelector(a),d=document.querySelector(b);i
   d.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));s.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}));
   return ov.defaultPrevented?'ok':'refus'}"""
 
+def mdrag(pg, a, b):
+    """0.69.2 : vrai glisser à la souris (pointerdown / pointermove / pointerup), comme dans OrcaSlicer."""
+    sa, sb = pg.query_selector(a), pg.query_selector(b)
+    if not sa or not sb:
+        return {"ghost": False, "hov": False, "sel": "absent"}
+    sa.scroll_into_view_if_needed(); ba = sa.bounding_box(); bb = sb.bounding_box()
+    x0, y0 = ba["x"] + ba["width"] / 2, ba["y"] + ba["height"] / 2
+    pg.mouse.move(x0, y0); pg.mouse.down(); pg.mouse.move(x0 + 12, y0 + 9, steps=3)
+    ghost = pg.evaluate("!!document.querySelector('.gdghost')")
+    pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2, steps=10)
+    hov = pg.evaluate("s=>{var e=document.querySelector(s);return !!e&&e.classList.contains('gdhov')}", b)
+    pg.mouse.up(); pg.wait_for_timeout(50)
+    return {"ghost": ghost, "hov": hov, "sel": pg.evaluate("String(window.getSelection())")}
+
+
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
     # ---------------------------------------------------------------- 1. mode multi, cas de Tommy
@@ -66,7 +81,7 @@ with sync_playwright() as pw:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(url(d, "gb_multi_%d" % light)); pg.wait_for_selector(".pr[data-plan]", timeout=8000); pg.wait_for_timeout(250)
         pills = pg.evaluate("Array.prototype.map.call(document.querySelectorAll('#pmap .fpill[data-ft]'),function(e){return [+e.dataset.ft,e.getAttribute('draggable')]})")
-        check(sorted(p[0] for p in pills) == [0, 1, 2] and all(p[1] == "true" for p in pills), tag + " : une pastille glissable par filament %s" % pills)
+        check(sorted(p[0] for p in pills) == [0, 1, 2] and all(p[1] is None for p in pills), tag + " : une pastille par filament, glissée à la souris (pas de glisser du navigateur) %s" % pills)
         check(vis(pg, "#gdhint") and not vis(pg, "#gdban"), tag + " : phrase d'aide sous la carte, pas de bandeau")
         h2 = headOfPill(pg, 1)
         # clic sur la pastille du filament 2
@@ -98,10 +113,11 @@ with sync_playwright() as pw:
         pg.click("#gdauto"); pg.wait_for_timeout(300)
         check(headOfPill(pg, 1) == h2 and not vis(pg, "#unforce"), tag + " : retour au choix de la U1 (filament 2 sur T%s)" % (h2 + 1 if h2 is not None else "?"))
         # glisser-déposer : sur une bobine prise (refusé), puis sur la Crème
-        r1 = pg.evaluate(DND, ['#pmap .fpill[data-ft="1"]', '#pmap .spw[data-sp="0_3"]']); pg.wait_for_timeout(200)
-        check(r1 == "refus" and headOfPill(pg, 1) == h2, tag + " : déposer sur le Blanc (pris) : refusé")
-        r2 = pg.evaluate(DND, ['#pmap .fpill[data-ft="1"]', '#pmap .spw[data-sp="0_2"]']); pg.wait_for_timeout(400)
-        check(r2 == "ok" and headOfPill(pg, 1) == 2, tag + " : glisser le filament 2 sur la Crème → T3")
+        r1 = mdrag(pg, '#pmap .fpill[data-ft="1"]', '#pmap .spw[data-sp="0_3"]'); pg.wait_for_timeout(200)
+        check(r1["ghost"] and not r1["hov"] and headOfPill(pg, 1) == h2 and not r1["sel"], tag + " : glisser sur le Blanc (pris) : pastille qui suit la souris, refusé %s" % r1)
+        r2 = mdrag(pg, '#pmap .fpill[data-ft="1"]', '#pmap .spw[data-sp="0_2"]'); pg.wait_for_timeout(400)
+        check(r2["ghost"] and r2["hov"] and not r2["sel"] and headOfPill(pg, 1) == 2 and not vis(pg, ".gdghost") and not vis(pg, "#gdban"),
+              tag + " : glisser le filament 2 sur la Crème à la souris → T3, sans texte sélectionné %s" % r2)
         # déposer sur la bobine choisie par la U1 : retour au choix automatique
         # clic sur la tête : sélection du filament ; « Liste des bobines » ouvre l'ancienne fiche
         pg.click('#pmap .head[data-h="2"]', position={"x": 10, "y": 8}); pg.wait_for_timeout(200)

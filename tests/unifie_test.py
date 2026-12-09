@@ -181,8 +181,13 @@ with sync_playwright() as pw:
             check(sent(pg, "guide"), "bouton Guide → commande « guide »")
             # éditeur
             pg.click('[data-sp="0_0"]'); pg.wait_for_timeout(200)
-            check(vis(pg, "#e_ok") and not vis(pg, "#sheet [data-ed]") and vis(pg, "#e_mc") and vis(pg, "#e_tc") and vis(pg, "#e_wr") and vis(pg, "#e_new"),
-                  "clic sur une bobine : fiche et éditeur ouverts, sans bouton « Modifier » ; matière et type en boutons, curseur, « Bobine neuve »")
+            check(vis(pg, "#e_c") and vis(pg, ".sw2 [data-qc]") and vis(pg, "#e_mt") and not vis(pg, "#e_mc") and not vis(pg, "#e_wr") and not vis(pg, "#e_ok") and not vis(pg, "#sheet [data-ed]"),
+                  "0.69.2 : clic sur une bobine : fiche avec la couleur seulement (matière, reste… derrière « Plus d’options », pas encore d’« Enregistrer »)")
+            pg.click(".sw2 [data-qc]"); pg.wait_for_timeout(60)
+            check(vis(pg, "#e_ok") and vis(pg, "#e_no") and not vis(pg, "#e_mc"), "0.69.2 : une couleur choisie → « Enregistrer / Annuler » apparaissent")
+            pg.click("#e_mt"); pg.wait_for_timeout(60)
+            check(vis(pg, "#e_ok") and vis(pg, "#e_mc") and vis(pg, "#e_tc") and vis(pg, "#e_wr") and vis(pg, "#e_new") and "Moins" in pg.inner_text("#e_mt") and not sent(pg, "edit"),
+                  "« Plus d’options » : matière et type en boutons, curseur, « Bobine neuve » (rien d’envoyé)")
             check(pg.input_value("#e_w") == "500" and pg.inner_text("#e_wp") == "50 %", "reste : 500 g, 50 %")
             pg.click('#e_mc [data-um="PETG"]'); pg.click('#e_tc [data-ut="Silk"]')
             pg.fill("#e_b", "SUNLU")
@@ -210,8 +215,10 @@ with sync_playwright() as pw:
             check(ed and ed[-1]["material"] == "PETG" and ed[-1]["subtype"] == "Silk" and ed[-1]["brand"] == "SUNLU" and str(ed[-1]["weight"]) == "250",
                   "Enregistrer : matière, type, marque et reste envoyés (%s)" % ({k: ed[-1].get(k) for k in ("material", "subtype", "brand", "weight")} if ed else None))
             pg.click('[data-sp="0_2"]'); pg.wait_for_timeout(150)
-            if not vis(pg, "#e_ok"):
+            if not vis(pg, "#e_mt"):
                 pg.click('[data-sp="0_2"]'); pg.wait_for_timeout(150)
+            check(not vis(pg, "#e_wr") and "Plus" in pg.inner_text("#e_mt"), "0.69.2 : autre bobine : la fiche rouvre en version courte")
+            pg.click("#e_mt"); pg.wait_for_timeout(50)
             pg.click("#e_spbtn"); pg.wait_for_timeout(80); pg.fill("#e_q", "marine"); pg.wait_for_timeout(80)
             pg.click('#e_splist .spo[data-v="7"]'); pg.wait_for_timeout(80)
             check(pg.input_value("#e_spid") == "7" and pg.input_value("#e_w") == "820" and not sent(pg, "queue_remove"),
@@ -221,7 +228,7 @@ with sync_playwright() as pw:
             pg.click('[data-sp="0_1"]'); pg.wait_for_timeout(120)
             F2 = copy.deepcopy(FIX); F2["aces"][0]["slots"][3]["color"] = "#00ff00"
             send({"command": "state", "state": F2, "host": "127.0.0.1:1"}); pg.wait_for_timeout(150)
-            check(vis(pg, "#e_ok") and pg.evaluate("()=>document.querySelector('[data-sp=\"0_3\"] circle').getAttribute('fill')") == "#00ff00",
+            check(vis(pg, "#e_mt") and pg.evaluate("()=>document.querySelector('[data-sp=\"0_3\"] circle').getAttribute('fill')") == "#00ff00",
                   "fiche ouverte sans rien changer : la carte suit la U1 (nouvel état affiché)")
             pg.click("#sheet [data-close]"); pg.wait_for_timeout(80)
             # avancement
@@ -242,7 +249,7 @@ with sync_playwright() as pw:
                   and pg.evaluate("()=>!!document.querySelector('#legacy [data-pk=\"s:0:1\"] .tb')"),
                   "mode tête : une colonne par tête, sa source (%s), slots du MMU, « T4 » sur la bobine chargée" % src)
             pg.click('#legacy [data-pk="s:0:2"]'); pg.wait_for_timeout(150)
-            check(vis(pg, "#e_ok") and "T4" in pg.inner_text("#sheet"), "mode tête : clic sur une bobine → fiche (vers T4) et éditeur")
+            check(vis(pg, "#e_mt") and "T4" in pg.inner_text("#sheet"), "mode tête : clic sur une bobine → fiche (vers T4) et éditeur")
             pg.screenshot(path="/home/claude/prive/test/shots/v0690_panneau_tete_fr.png", full_page=True)
             # Bienvenue
             pg.evaluate("()=>{document.getElementById('acc').hidden=true}")
@@ -268,8 +275,9 @@ with sync_playwright() as pw:
         else:
             send({"command": "state", "state": FIX, "host": "127.0.0.1:1"}); pg.wait_for_timeout(100)
             pg.click('[data-sp="0_0"]'); pg.wait_for_timeout(200)
+            pg.click("#e_mt"); pg.wait_for_timeout(60)
             txt = pg.inner_text("body")
-            fr_left = [w for w in ("Plateau", "Historique", "Séchage", "Bobine neuve", "Autre matière", "Proposer une évolution") if w in txt]
+            fr_left = [w for w in ("Plateau", "Historique", "Séchage", "Bobine neuve", "Autre matière", "Proposer une évolution", "Moins d’options", "Plus d’options") if w in txt]
             check(vis(pg, "#e_ok") and not fr_left, lang + " : éditeur ouvert, sans texte français %s" % fr_left)
         check(not errs, lang + " : panneau sans erreur JS %s" % errs[:2])
         pg.close()

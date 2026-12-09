@@ -4,7 +4,15 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
-## 0.69.1 (09/12/2026)
+## 0.69.2 (09/12/2026)
+La 0.69.1 n'a pas eu de release : tout ce qu'elle apporte (une seule interface, U1 sans multiACE, guide en 7 langues…) est dans celle-ci, voir plus bas. En plus, après les premiers essais :
+- **Glisser-déposer à la souris** dans la fenêtre d'impression : la fenêtre d'OrcaSlicer ne lançait pas le glisser-déposer du navigateur (la souris sélectionnait du texte). Maintenant la pastille du filament suit la souris, la bobine visée s'allume, on lâche. Un clic sans bouger reste « choisir le filament, puis la bobine ».
+- **Fiche d'une bobine plus légère** : un clic sur une bobine ouvre ses actions et le choix de la couleur ; matière, type, marque, bobine de la table, reste et calibration sont derrière « Plus d'options ». « Enregistrer / Annuler » apparaissent dès qu'on change quelque chose.
+- **Plan impossible : plus de carte vide sans explication.** Les filaments qui ne sont sur aucune tête s'affichent au-dessus de la carte (« Filaments à placer », avec leur couleur et leur matière), à glisser sur une bobine. Un filament sans bobine de sa matière est grisé, avec le message « aucune bobine de cette matière dans les MMU : charge-en une, ou change la matière de ce filament dans OrcaSlicer et tranche à nouveau ». Quand tous les plans sont impossibles, la comparaison s'ouvre, et la raison donne la matière (« filament 3 (PETG) »).
+- « Placer pas à pas » en bouton principal ; les MMU nommés « ACE_1 », « ACE_2 » par multiACE s'affichent « MMU 1 », « MMU 2 » ; dans le panneau, plus de traits des têtes vers les bobines (le badge « T1 » sur la bobine le dit).
+- Tests : 77 suites OK (nouvelle : souris_fiche_test ; glisser_bobine_test fait un vrai glisser à la souris).
+
+## 0.69.1 (09/12/2026, sans release : voir 0.69.2)
 Les 0.67.11, 0.68.0 et 0.69.0 étaient des versions de test privées : tout ce qu'elles apportaient est dans celle-ci.
 
 **Une seule interface, simple et complète** (plus de bascule « Simple | Complet ») :
