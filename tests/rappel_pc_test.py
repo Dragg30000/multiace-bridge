@@ -3,6 +3,7 @@ Vérifie : plus rien de l'extinction (suivi, commande, cases, compte à rebours,
 en orange, traduit, sans débordement à 320 et 280 px : options du panneau (sous le garde-fou), file du panneau (quand
 des actions attendent), séchage de plus de 10 h (au choix de la durée, sous la barre, info-bulle), réglages de départ
 (sous le garde-fou seulement)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, types, tempfile, importlib.util, json, os, re, time
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object), slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object), base=object, plugin=lambda c: c, host=types.SimpleNamespace(plugin=types.SimpleNamespace(storage=lambda: S)))
@@ -19,7 +20,7 @@ def check(cond, msg):
 
 
 src = open(SRC, encoding="utf-8").read()
-check(mb.VERSION in ("0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10"), "version %s" % mb.VERSION)
+check(mb.VERSION in ("0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10", "0.67.11", "0.68.0", "0.68.1", "0.69.0", "0.69.1"), "version %s" % mb.VERSION)
 gone = [k for k in ("class OffTimer", "/machine/shutdown", "machine_shutdown", "Éteindre la U1", "Extinction de la U1", "offEnd",
                     'prefs["off"]', "off_arm", "off_cancel", 'id="offTop"', "data-off", "OFF_DELAY") if k in src]
 check(not gone and not hasattr(mb, "_OFF"), "extinction de la U1 retirée : rien ne reste %s" % gone)
@@ -129,7 +130,7 @@ with sync_playwright() as pw:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto("file:///home/claude/testdata/rappel_dep_%s.html" % lang); pg.wait_for_timeout(300)
         pcs = pg.evaluate("[].map.call(document.querySelectorAll('.opt small.pcn'),function(e){return [e.closest('label').querySelector('input').dataset.o,e.textContent,getComputedStyle(e).color]})")
-        check(pcs == [["ace_guard", PC[lang], AMBER]], "%s réglages de départ : rappel sous le garde-fou seulement %s" % (lang, pcs))
+        check(pcs == [["ace_guard", PC[lang], AMBER], ["notify", PC[lang], AMBER]], "%s réglages de départ : rappel sous le garde-fou et les notifications (0.68.0) seulement %s" % (lang, pcs))
         if lang == "fr":
             bb = pg.locator('label.opt:has(input[data-o="ace_guard"])').bounding_box()
             pg.screenshot(path="/home/claude/prive/test/shots/v0571_pc_depart_fr.png",

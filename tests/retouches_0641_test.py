@@ -1,6 +1,7 @@
 """0.64.1 (retouches_0641.py) : 1. la caméra revient toute seule après un échec (nouvel essai, « Relancer la caméra »,
 bouton du mode Simple) ; 2. liste « Bobine » de la fiche d'une voie rangée comme « Mes bobines » (matière de la voie
 d'abord, familles de couleur, alertes) ; 3. « + Nouvelle bobine » en haut ; anglais sans français ; pas d'erreur JS."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys, base64
 exec(open("/home/claude/prive/test/bobines_test.py").read().split("# ---------------------------------------------------------------- 1. Python")[0])
 from playwright.sync_api import sync_playwright
@@ -39,7 +40,7 @@ with sync_playwright() as pw:
             check(pg.query_selector("#camimg") is not None, "fr : « Relancer la caméra » → image tout de suite")
             # mode simple
             send(dict(prefs, ui_light=True, camera="off")); pg.wait_for_timeout(300)
-            pg.click("#lrCam"); pg.wait_for_timeout(100)
+            pg.click('[data-tile="cam"]' if pg.query_selector("#tiles") else "#lrCam"); pg.wait_for_timeout(100)   # 0.69.0 : tuile Caméra
             check(vis(pg, "#lrCR") and "Relancer la caméra" in txt("#lrCR"), "fr : mode simple : bouton « Relancer la caméra »")
             n0 = len(pg.evaluate("window.__p")); pg.click("#lrCR"); pg.wait_for_timeout(900)
             sent = [m for m in pg.evaluate("window.__p")[n0:] if m.get("command") == "prefs_set"]
@@ -54,7 +55,7 @@ with sync_playwright() as pw:
         check(pg.query_selector("#e_spbtn") is not None, lang + " : fiche de la voie ouverte")
         if pg.query_selector("#e_spbtn"):
             pg.click("#e_spbtn"); pg.wait_for_timeout(150)
-            items = pg.evaluate("()=>Array.prototype.map.call(document.getElementById('e_splist').children,function(e){return [e.className,e.dataset.v||'',e.innerText.replace(/\\n/g,' | ')]})")
+            items = pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('#e_splist>:not(.spq)'),function(e){return [e.className,e.dataset.v||'',e.innerText.replace(/\\n/g,' | ')]})")
             if lang == "fr":
                 check(items[0][1] == "" and "Aucune" in items[0][2] and items[1][1] == "new" and "Nouvelle bobine" in items[1][2] and items[-1][1] != "new", "fr : « + Nouvelle bobine » en haut, juste après « Aucune » %s" % items[:2])
                 heads = [i[2] for i in items if i[0] == "sph"]

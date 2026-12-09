@@ -4,6 +4,7 @@
 2. Chrome : fenêtre d'impression (avancée et guidée) et fenêtre Options dans une petite fenêtre : bouton « ↓ Fais
    défiler pour voir la suite » au-dessus de la barre du bas, un clic descend, caché en bas de page et quand tout
    tient ; ascenseur stylé ; anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import importlib.util, json, os, sys, tempfile, types
 
 S0 = tempfile.mkdtemp()
@@ -39,7 +40,7 @@ mb._work_area = lambda: (_ for _ in ()).throw(OSError("x"))
 check(mb.fit_window(1220, 900) == (1220, 900), "erreur de lecture : taille d'avant")
 mb._work_area = wa0
 src = open(FILE, encoding="utf-8").read()
-check(src.count("width=fit_window(") == 4, "fenêtres d'impression, Options, Preflight et panneau multiACE à la taille de l'écran")
+check(src.count("width=fit_window(") == (5 if "class NomaPrintWindow" in src else 4), "fenêtres d'impression, Options, Preflight et panneau multiACE à la taille de l'écran")   # 0.69.0 : + fenêtre sans multiACE
 
 # ---------------------------------------------------------------- 2. Chrome
 from playwright.sync_api import sync_playwright

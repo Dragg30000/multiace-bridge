@@ -2,6 +2,7 @@
 Vérifie : l'ancienne promesse (« avant d'imprimer dans le vide ») a disparu de la fenêtre ; la nouvelle description
 (pause sur bouchon ou filament mâché, impression dans le vide seulement notée dans le journal) est affichée sous la case,
 traduite en anglais, en allemand et en chinois ; la rubrique « Réglages de l'imprimante » marche comme avant."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, re, sys
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())      # mb, W, d_cas2 : vrai code multiACE
 from playwright.sync_api import sync_playwright

@@ -1,4 +1,5 @@
 """Adresse de la U1 : boite affichee si elle est introuvable ou injoignable, correction depuis le panneau."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, types, importlib.util, tempfile, json, http.server, threading
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

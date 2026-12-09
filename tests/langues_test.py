@@ -3,6 +3,7 @@
 2. tr() : notifications et résultats dans la langue choisie (guillemets, ponctuation chinoise sans espace) ;
 3. langue automatique (Windows ou environnement), réglage enregistré (fr, en, de, zh), durées (j / d / T / 天) ;
 4. pages dans Chrome en allemand et en chinois : panneau, fenêtre d'impression ; aucune erreur, presque plus de français."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, os, re, sys, tempfile, types, importlib.util
 FILE = os.environ.get("MB_FILE", "/home/claude/prive/multiace_bridge_any.py")
 S = tempfile.mkdtemp()
@@ -16,7 +17,7 @@ def check(c, m):
     fails += 0 if c else 1
 
 # ---- 1. dictionnaires
-check(mb.LANGS == ("auto", "fr", "en", "de", "zh") and set(mb._I18N) == {"en", "de", "zh"}, "langues : auto, fr, en, de, zh")
+check(mb.LANGS == ("auto", "fr", "en", "de", "zh", "es", "it", "ja") and set(mb._I18N) == {"en", "de", "zh", "es", "it", "ja"}, "langues : auto, fr, en, de, zh, es, it, ja (0.68.0)")
 for lang in ("de", "zh"):
     d = mb._I18N[lang]
     miss = [k for k in mb._I18N_EN if k not in d]
@@ -83,6 +84,7 @@ with sync_playwright() as pw:
         st = json.load(open("/home/claude/src/multiACE/tests/fixtures/mock_state.json")); st["printer_state"] = "printing"
         send({"command": "state", "state": st, "printer": "U1", "prog": {"state": "printing", "file": "Bear.gcode", "p": 0.42, "elapsed": 7800, "layer": 120, "layers": 650}})
         pg.wait_for_timeout(150); pg.click("#opt"); pg.wait_for_timeout(100)
+        if pg.query_selector('[data-tile="bed"]'): pg.click('[data-tile="bed"]'); pg.wait_for_timeout(80)   # 0.69.0 : plateau dans sa tuile
         body = pg.inner_text("body")
         check(pg.evaluate("document.documentElement.lang") == lang and not errs, "%s : panneau sans erreur (%s)" % (lang, errs[:2]))
         want = {"de": ["Druck läuft", "Optionen", "Automatisches Homing bei Bedarf", "Bettkalibrierung"],
@@ -94,7 +96,7 @@ with sync_playwright() as pw:
         check(all(w in body for w in want), "%s : textes du panneau traduits : %s" % (lang, [w for w in want if w not in body]))
         left = sorted(set(FRENCH.findall(body)))
         check(not left, "%s : plus de mots français dans le panneau : %s" % (lang, left))
-        check(pg.evaluate("document.getElementById('lang').value") == lang and pg.evaluate("[].map.call(document.querySelectorAll('#lang option'),o=>o.value)") == ["auto", "fr", "en", "de", "zh"],
+        check(pg.evaluate("document.getElementById('lang').value") == lang and pg.evaluate("[].map.call(document.querySelectorAll('#lang option'),o=>o.value)") == ["auto", "fr", "en", "de", "zh", "es", "it", "ja"],
               "%s : choix de la langue : auto, fr, en, de, zh" % lang)
         if U1D:
             pg2 = br.new_page(viewport={"width": 1220, "height": 900}); e2 = []; pg2.on("pageerror", lambda e: e2.append(str(e)))

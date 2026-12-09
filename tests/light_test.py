@@ -6,6 +6,7 @@
 3. fenêtre dans Chrome (mode tête, vrai code multiACE) : « Mode light » → trois colonnes Bobines, Plan, Options, seul
    le plan choisi, « Autres plans » ; « Mode complet » → retour ; ouverte en mode light si le réglage l'est ; l'envoi
    marche toujours ; anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, tempfile, time, types
 LED = []
 

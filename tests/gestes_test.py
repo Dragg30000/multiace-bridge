@@ -16,6 +16,7 @@
 3. Anglais, allemand, chinois : textes de l'animation traduits.
 4. Mode tête (vrai code multiACE, 2 ACE + 2 chargeurs latéraux) : l'étape « Placer » du guide joue ses gestes
    (chargeur latéral compris), sans erreur JavaScript."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import importlib.util, json, math, os, sys, tempfile, types
 
 S = tempfile.mkdtemp()

@@ -2,6 +2,7 @@
 anglais) : avancement réel de l'envoi par morceaux de 1 Mo ; durée de la préparation apprise sur ce PC (secondes par
 Mo, moyenne glissante) puis annoncée ; étapes envoyées à la fenêtre (préparation, envoi, fin) ; barre à la place du
 texte d'attente, qui défile tant qu'il n'y a pas de durée, mesurée ensuite, puis « La U1 démarre l'impression »."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, random, tempfile, time
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 from playwright.sync_api import sync_playwright

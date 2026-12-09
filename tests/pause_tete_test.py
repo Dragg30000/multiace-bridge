@@ -6,6 +6,7 @@
    refusés ; hors pause « Déjà en place » / « Déjà vide » comme avant ; porte pleine mais capteur vide : « Charger » part.
 3. Panneau dans Chrome (mode tête de multiACE) : boutons actifs en pause, grisés en impression et pendant un échange,
    « Tout décharger » grisé en pause."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, inspect, json, os, sys, tempfile, time, types
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
@@ -107,7 +108,15 @@ with sync_playwright() as pw:
     for ps, swap in (("paused", False), ("printing", False), ("paused", True)):
         f = copy.deepcopy(FIX); f["printer_state"] = ps; f["swap_in_progress"] = swap
         send(pg, {"command": "state", "state": f, "dry": {}, "printer": "U1"}); time.sleep(0.6)
-        res[(ps, swap)] = pg.eval_on_selector_all("button[data-act=unload],button[data-act=load],button[data-act=swap]", "b=>b.map(x=>x.disabled)")
+        if pg.query_selector("#legacy .hm4"):          # 0.69.0 : mode tête en colonnes : les boutons sont dans la fiche
+            got = []
+            for key in pg.eval_on_selector_all("#legacy [data-pk]", "es=>es.filter(function(e){return !e.classList.contains('vide')}).map(function(e){return e.dataset.pk})"):
+                pg.click('#legacy [data-pk="%s"]' % key); pg.wait_for_timeout(80)
+                got += pg.eval_on_selector_all("#sheet button[data-act=unload],#sheet button[data-act=load],#sheet button[data-act=swap]", "b=>b.map(x=>x.disabled)")
+                if pg.query_selector("#sheet [data-close]"): pg.click("#sheet [data-close]"); pg.wait_for_timeout(50)
+            res[(ps, swap)] = got
+        else:
+            res[(ps, swap)] = pg.eval_on_selector_all("button[data-act=unload],button[data-act=load],button[data-act=swap]", "b=>b.map(x=>x.disabled)")
     check(res[("paused", False)] and not any(res[("paused", False)]), "panneau en pause : boutons Charger / Décharger actifs %s" % res[("paused", False)])
     check(res[("printing", False)] and all(res[("printing", False)]), "panneau en impression : boutons grisés")
     check(res[("paused", True)] and all(res[("paused", True)]), "pause pendant un échange : boutons grisés")

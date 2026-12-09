@@ -6,6 +6,7 @@
    placer (pas à pas, puis « en place » avec Revenir en arrière), options (départ, fin, envoi) ; Retour / Suivant ;
    « Mode avancé » et « Mode guidé » ; anglais, allemand, chinois sans mot français ;
 3. Chrome, mode tête (vrai code multiACE) : 1re question « Tes bobines » (Bobines chargées / Toutes les voies)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, tempfile, types
 
 S0 = tempfile.mkdtemp()

@@ -5,7 +5,7 @@
 > **multiACE is decay71's project.** His code does all the real work; this plugin only brings it into OrcaSlicer. All credit goes to decay71 and the multiACE contributors.
 > **multiACE est le projet de decay71.** C'est son code qui fait tout le travail ; ce plugin n'en est qu'une interface dans OrcaSlicer.
 
-> ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1**: the plugin is only an interface, it does nothing without it. multiACE **1.27b or newer** for the “U1 Preflight” window (older versions: export goes to multiACE's own Preflight).
+> ⚠ **Requires multiACE (by decay71) installed on your Snapmaker U1** for the MMUs, the spools and the U1 Preflight window: the plugin is only an interface to it. multiACE **1.27b or newer** for the “U1 Preflight” window (older versions: export goes to multiACE's own Preflight). Since 0.69, without multiACE Bridge still shows the print, the camera and your recent prints, loads and unloads the heads, and prints from its own window.
 
 <p align="center"><img src="presentation/banner.png" alt="multiACE Bridge" width="820"></p>
 
@@ -13,6 +13,25 @@
 
 <p align="center"><a href="https://ko-fi.com/dragg"><img src="https://img.shields.io/badge/Ko--fi-Support%20Dragg-ff5e5b?logo=ko-fi&logoColor=white" alt="Support Dragg on Ko-fi"></a></p>
 <p align="center"><sub>The plugin is free. If it helps you, a tip on Ko-fi is welcome — and please support <a href="https://github.com/decay71/multiACE">multiACE by decay71</a> too, it does all the real work.<br>Le plugin est gratuit. S'il vous rend service, un pourboire sur Ko-fi fait plaisir — et pensez aussi à soutenir multiACE de decay71.</sub></p>
+
+## New in 0.69: one interface, simple and complete / Nouveau en 0.69 : une seule interface, simple et complète
+
+<p align="center"><a href="presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4"><img src="presentation/0.69/tour_poster_EN.jpg" alt="Watch the 0.69 tour (1 min 15)" width="760"></a><br><sub>▶️ <a href="presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4">The tour (MP4, English)</a> / <a href="presentation/0.69/multiACE_Bridge_0.69_tour_FR.mp4">La visite (MP4, français)</a></sub></p>
+
+<p align="center"><img src="presentation/0.69/01_unified_en.jpg" alt="One interface: the panel and the print window" width="820"></p>
+
+- **Panel**: the filament left on each spool **in colour**, the **slot number**, **“T2” on the spool that is in a head**, and **six tiles** (Bed, Camera, Spools, History, Drying, Errors). Head mode: one column per head with its source.
+- **Click a spool to edit it**: colour in one click, material and type as buttons, a **“Filament left” slider**, and a **smart search** in your spool table (colour in English or French, brand, #43, “mmu 1 slot 2”, “stock”, “more than 500 g”).
+- **Print window**: **“Now | Proposed by the U1”** on the same map, the plan the U1 picked, **“Compare the plans”**; drag a filament onto a spool to force it.
+- **U1 without multiACE**: load / unload a head, and Bridge's print window (head of each filament, calibrations, time-lapse, unload at the end).
+- Also: the optional **“U1” tab** (big camera with the 4 heads, end-of-print summary), a **Windows notification** when the print ends, **top cover fans** (multiACE 1.99), **MMU / slot** everywhere, **Spanish, Italian, Japanese**, multiACE **1.99** supported.
+
+<p align="center"><img src="presentation/0.69/02_spool_editor_en.jpg" alt="Click a spool to edit it" width="820"></p>
+<p align="center"><img src="presentation/0.69/multiACE_Bridge_0.69_crunch_EN.gif" alt="When the print starts, the U1 eats the G-code" width="620"></p>
+
+**User guide (PDF) / Guide d'utilisation** — the **Guide** button in the panel opens it in your language: [English](docs/multiACE_Bridge_Guide_EN.pdf) · [Français](docs/multiACE_Bridge_Guide_FR.pdf) · [Deutsch](docs/multiACE_Bridge_Guide_DE.pdf) · [中文](docs/multiACE_Bridge_Guide_ZH.pdf) · [Español](docs/multiACE_Bridge_Guide_ES.pdf) · [Italiano](docs/multiACE_Bridge_Guide_IT.pdf) · [日本語](docs/multiACE_Bridge_Guide_JA.pdf)
+
+**En français :** un seul panneau et une seule fenêtre : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre **« Maintenant | Proposée par la U1 »** et « Comparer les plans » ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; onglet « U1 », notification Windows, ventilateurs du capot, MMU / slot, espagnol, italien, japonais, multiACE 1.99. Images : [interface](presentation/0.69/01_unified_fr.jpg), [fiche bobine](presentation/0.69/02_spool_editor_fr.jpg), [la U1 croque le G-code](presentation/0.69/multiACE_Bridge_0.69_crunch_FR.gif).
 
 ## Features / Fonctions
 

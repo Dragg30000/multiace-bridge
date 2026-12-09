@@ -45,13 +45,15 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
     if "def _fr_colour_name(" in _src:      # 0.60.0 : « Avant de trancher », même nom de couleur = trouvée
         tests.append("prep_noms_test")
     if "function lightCols(" in _src:       # 0.61.0 : mode light (panneau et fenêtre)
-        tests.append("light_test")
+        if "function uniCols(" not in _src:   # 0.69.0 : le mode light n'existe plus (unifie_test)
+            tests.append("light_test")
     if "function hpopInit(" in _src:        # 0.61.1 : clic sur une tête pour choisir sa bobine
         tests.append("tetes_clic_test")
     if "function idealFill(" in _src:       # 0.61.3 : disposition idéale sous la carte
         tests.append("ideal_test")
     if "mode_seen" in _src:                  # 0.62.0 : écran « Bienvenue », mode Simple ou Complet
-        tests.append("accueil_test")
+        if "function uniCols(" not in _src:   # 0.69.0 : Bienvenue sans choix Simple / Complet (unifie_test)
+            tests.append("accueil_test")
     if "function useHTML(" in _src:         # 0.63.0 : « Utiliser Marron (ACE 2, voie 1) » dans l'alerte des couleurs
         tests.append("utiliser_test")
     if "function bobDraw(" in _src:         # 0.64.0 : « Mes bobines » (table des bobines rangée par couleur)
@@ -76,12 +78,40 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("nom_horodate_test")
     if '"refill_color"' in _src:            # 0.67.9 : « Auto-refill : autre couleur permise »
         tests.append("refill_couleur_test")
+    if "function gdTargets(" in _src:       # 0.67.11 : glisser un filament sur une bobine de la carte
+        tests.append("glisser_bobine_test")
+    if "def suggest_url(" in _src:          # 0.67.11 : « Proposer une évolution »
+        tests.append("evolution_test")
+    if "def enclosure_clean(" in _src:      # 0.67.11 : ventilateurs du capot (multiACE 1.99)
+        tests.append("capot_test")
+    if "class U1TabPage(" in _src:          # 0.68.0 : onglet « U1 », fin d'impression, notifications
+        tests.append("onglet_u1_test")
+    if "def noma_payload(" in _src:         # 0.68.0 : U1 sans multiACE
+        tests.append("u1_seule_test")
+        tests.append("multi199_test")       # 0.68.0 : multiACE 1.99 en mode multi (cas de Tommy, planificateur par tête)
+    if "def _terms_js(" in _src:            # 0.68.0 : ACE → MMU, voie → slot ; es / it / ja
+        tests.append("mmu_slot_test")
+    if "function uniCols(" in _src:         # 0.69.0 : une seule interface, U1 sans multiACE, matrice de simulations
+        tests.append("unifie_test")
+        tests.append("matrice_test")
+        if "guide_langues.py" in _src or "GUIDE_URLS.update(" in _src:   # 0.69.1 : tout dans la langue choisie
+            tests.append("guide_langues_test")
 except OSError:
     pass
-bad = []
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
+# 0.68.0 : les suites d'avant gardent les mots d'origine (ACE, voie) ; celles-ci testent les nouveaux (MMU, slot)
+NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test", "unifie_test", "matrice_test", "guide_langues_test")
+# 0.68.0 : clone multiACE en v1.99 (dernière version). En 1.99, le mode multi passe par le planificateur « par tête »
+# (multi199_test, head_test, glisser_bobine_test, decharge_test le vérifient). Ces suites-ci testent le mode multi
+# d'avant 1.99 (plan « Comme tranché », bobines imposées en ace*4+voie) : la fausse U1 sert le code de multiACE 1.91.
+MA191 = ("u1code_test", "u1full_test", "v037_test", "couleurs_test", "conseil_test", "depart_test", "envoi_test", "vue_test",
+         "portee_test", "matiere_test", "progres_test", "chargement_test", "fleches_test", "gestes_test", "multiace197_test",
+         "bobine_proche_test", "pa_depart_test")
+env_of = lambda t: dict(env if t in NEW_TERMS else dict(env, MB_NO_TERMS="1"), **({"MA_REF": "v1.91"} if t in MA191 else {}),
+                        **({"MX_QUICK": "1"} if t == "matrice_test" else {}))   # 0.69.0 : la matrice sans les gros fichiers
+bad = []
 for t in tests:
-    r = subprocess.run([sys.executable, os.path.join(here, t + ".py")], cwd=here, capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, os.path.join(here, t + ".py")], cwd=here, capture_output=True, text=True, env=env_of(t))
     ok = r.returncode == 0 and "FAIL" not in r.stdout
     print(("OK   " if ok else "ECHEC"), t)
     if not ok:

@@ -1,6 +1,7 @@
 """0.44.0 : séchage long (jusqu'à 7 jours, par cycles de 10 h relancés par le plugin).
 1. logique des plans (sans réseau) ; 2. fausse U1 (HTTP) avec la vraie file du panneau et le vrai fil du
 garde-fou, case « Garde-fou » décochée ; 3. panneau (FR et EN) dans Chrome."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, json, os, sys, tempfile, threading, time, types
 STORE = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(

@@ -7,6 +7,7 @@
    pas de clignotement juste sous le haut de la page (0.49.1) ;
 4. croix pour fermer le message du panneau.
 Cas de Dragg : projet tout en PLA (Noir, Blanc, Rouge, Blanc), une bobine Blanc PETG dans l'ACE 1, voie 4."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import base64, copy, json, os, random, re, struct, tempfile, time, zlib
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 from playwright.sync_api import sync_playwright
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
         pg.set_viewport_size({"width": 1220, "height": 760}); pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(200)
         # 0.49.1 : pas de clignotement. Chrome corrigeait le défilement quand l'en-tête rétrécissait (« scroll anchoring ») :
         # arrêté juste sous le haut de la page, l'en-tête changeait de taille sans arrêt (vu par Dragg, multiACE 1.94).
-        OBS = "()=>{if(window.__ob)window.__ob.disconnect();window.__tog=0;window.__ob=new MutationObserver(function(){window.__tog++});window.__ob.observe(document.getElementById('app'),{attributes:true,subtree:true,attributeFilter:['class']})}"
+        OBS = "()=>{if(window.__ob)window.__ob.disconnect();window.__tog=0;window.__ob=new MutationObserver(function(ms){ms.forEach(function(m){if(m.target.classList&&m.target.classList.contains('hd'))window.__tog++})});window.__ob.observe(document.getElementById('app'),{attributes:true,subtree:true,attributeFilter:['class']})}"
         TOG = "()=>({tog:window.__tog,y:Math.round(pageYOffset),mini:document.querySelector('.hd').classList.contains('mini')})"
         for y0 in (26, 40, 60, 80, 120):
             pg.evaluate("window.scrollTo(0,0)"); pg.wait_for_timeout(300); pg.evaluate(OBS)

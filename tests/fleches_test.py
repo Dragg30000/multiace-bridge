@@ -8,6 +8,7 @@ dans l'étape « Placer » du mode guidé.
    depuis le chargeur) ; chargeur latéral à charger (flèche qui entre, flèche orange pour la bobine qu'il avait) ;
 3. Mode guidé : étape « Placer » avec les gestes dans l'ordre et la flèche « → », gestes faits cochés ; anglais,
    allemand, chinois ; aucune erreur JavaScript."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import importlib.util, json, os, re, sys, tempfile, types
 
 S = tempfile.mkdtemp()

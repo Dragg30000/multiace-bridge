@@ -6,6 +6,7 @@
    multiACE, U1 occupée un instant, autre impression, impression jamais lancée, et la boucle en arrière-plan ;
 3. envoi depuis la fenêtre (vrai code de la U1) : suivi seulement avec « Débit (PA) au départ », message de l'envoi ;
 4. fenêtre dans Chrome, en quatre langues : ce qui arrivera au PA de chaque tête mesurée au départ."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys, tempfile, threading, time
 src = open("/home/claude/prive/test/u1code_test.py").read()
 exec(src.split('ALL = {"bed": True, "flow": True, "cam": True}')[0])

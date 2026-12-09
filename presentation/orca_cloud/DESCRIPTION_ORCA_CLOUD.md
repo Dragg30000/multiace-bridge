@@ -2,15 +2,13 @@
 
 > **multiACE is decay71's project**: his code does all the real work. This plugin is only an interface to it inside OrcaSlicer. All credit goes to him and the multiACE contributors.
 
-> **Requires multiACE (by decay71) on your Snapmaker U1**: the plugin does nothing without it. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97**, ready for **1.99** (older versions: export goes to multiACE's own Preflight).
+> **Requires multiACE (by decay71) on your Snapmaker U1** for the MMUs, the spools and the print window. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94, 1.97 and 1.99**. Without multiACE, Bridge still loads and unloads the heads, prints, and shows the camera, the progress and your recent prints.
 
-Your whole multiACE **inside OrcaSlicer**: the ACEs and their spools, drying, a Simple or Full print window and your recent prints, in one panel. No more juggling between Orca, Fluidd and the multiACE web UI.
+Your whole multiACE **inside OrcaSlicer**: the MMUs (your ACE units) and their spools, drying, the print window and your recent prints, in one interface. No more juggling between Orca, Fluidd and the multiACE web UI.
 
-![multiACE Bridge](https://api.orcaslicer.com/api/v1/bundles/media/3ba1bb60-5a5b-45b8-a5f8-0be1c533b7f9/content){align=center}
+### ▶ The tour (1 min 15)
 
-### ▶ The 2-minute tour
-
-https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded78a4/content
+[![Watch the tour](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/tour_poster_EN.jpg)](https://github.com/Dragg30000/multiace-bridge/blob/main/presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4)
 
 ### 🔧 Setup
 
@@ -18,38 +16,47 @@ https://api.orcaslicer.com/api/v1/bundles/media/3cb22f86-dfd7-4cae-a5ad-af846ded
 2. **U1 address**: taken from your U1 printer profile, or set it in the panel (Options → U1 address).
 3. **First connection**: OrcaSlicer asks to allow network access to your U1. Answer **Yes**, once.
 4. **Printing**: the step "multiACE : envoyer au Preflight" is added to your U1 process profiles. Save the profile to keep it.
+5. Lost? The **Guide** button at the bottom of the panel opens the user guide (PDF) in your language (7 languages).
 
 Using **decay71's multiACE+ plugin** too? Turn on only one send step per process profile.
 
-### ✨ New in 0.65
+### ✨ New in 0.69: one interface, simple and complete
 
-- **0.65.1: ready for multiACE 1.99.** Prepared files are **restorable**: the U1 can turn them back into your Orca export and prepare them again with other spools. Option in Options (on by default; preparing takes longer).
-- **Emergency stop** (two clicks, then "Restart the firmware"), **U1 errors** from its console, **Delete** a G-code. The camera comes back by itself.
-- **My spools**: your whole stock from multiACE's spool table, sorted by colour, location or weight left. Filters, "almost empty" / "no name" / "same name" warnings. Click a spool to rename it, fix its weight or put it on a lane; "+ Add" for a new one.
-- 0.63: **Simple or Full** mode (Welcome screen, switch any time; same thing sent to the U1). **Click the map**: a head to choose its spool, a spool to load or unload, an ACE to dry. **Layout proposed by the U1** with its swaps. **Guided mode** is an option (disabled by default).
+- **No more Simple / Full switch**: one panel and one print window, the essentials at a glance, everything else one click away.
+- **Filament left in colour** on every spool (the used part is greyed, you still see the colour), the **slot number**, and **"T2" on the spool that is in a head**.
+- **Click a spool to edit it**: colour in one click, material and type as buttons, a **"Filament left" slider**, and a **smart search** in your spool table (colour, brand, #43, "mmu 1 slot 2", "more than 500 g").
+
+![One interface](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/01_unified_en.jpg){align=center}
+
+- **Six tiles** with icons: Bed, Camera, Spools, History, Drying, Errors. **Head mode**: one column per head with its source.
+- **Print window**: **"Now | Proposed by the U1"** on the same map, the plan the U1 picked, **"Compare the plans"** in one click.
+- **U1 without multiACE**: **load / unload a head** and **Bridge's print window** (head of each filament, calibrations, time-lapse, unload at the end, printer settings).
+- And when you start a print, the U1 eats the G-code. **Bon appétit!**
+
+![Click a spool to edit it](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/02_spool_editor_en.jpg){align=center}
+
+![The U1 eats the G-code](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/multiACE_Bridge_0.69_crunch_EN.gif){align=center}
+
+**Since 0.67.10**: **drag a filament onto a spool** in the print window; the **"U1" tab** (big camera with the 4 heads, end-of-print summary with a photo; optional); **Windows notification** at the end or on an error (PC on with OrcaSlicer open); **top cover fans** (multiACE 1.99); **MMU / slot** everywhere; **Spanish, Italian, Japanese**; **Suggest an idea**.
+
+![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
 
 ### 🧭 The live panel
 
-- **One map for 1 to 4 ACEs**: the 4 heads on top, one row per ACE. A solid line is the spool loaded in the head, a dotted line a queued load.
-- **Click a spool or a head** to load, swap, unload, calibrate the flow (PA) or edit it. Actions queue up, with auto homing when needed.
-- **Spool editor**, even without RFID, linked to the multiACE spool table, with the PA per spool.
-- **Print progress**: your plan's colours, every spool swap, the next one, the time left and the end time, with Pause and Stop.
+- **One map for 1 to 4 MMUs**: the 4 heads on top, one row per MMU. A solid line is the spool loaded in the head, a dotted line a queued load.
+- **Click a spool or a head** to load, swap, unload, calibrate the flow (PA) or edit it, even without RFID. Actions queue up, with auto homing when needed.
+- **Print progress**: your plan's colours, every spool swap, the time left and the end time, with Pause and Stop.
 - **Several U1s** (up to 8): a chip per U1, and a card with Pause, Stop and camera for each other U1 that prints.
-- **Lower the bed**, bed calibration, U1 camera and touchscreen, compact mode.
-- **Recent prints**: the last G-codes on your U1 with thumbnail, date and colours. **Reprint** one as it is, once the spools are checked against its last print; **See all** with multiACE's favorites, filters and search.
+- **Recent prints** with thumbnail and colours: **Reprint** one once the spools are checked; **See all** with multiACE's favorites and search.
 
 ![Lanes map](https://api.orcaslicer.com/api/v1/bundles/media/32029c2b-a703-487d-b6d3-18fb976b92c9/content){align=center}
 
 ![Progress](https://api.orcaslicer.com/api/v1/bundles/media/3da59405-d689-4591-aa44-188151f03ced/content){align=center}
 
-![Several U1s](https://api.orcaslicer.com/api/v1/bundles/media/3e4420db-6fb7-4d28-a03d-2d1b0e276df8/content){align=center}
-
-![Reprint](https://api.orcaslicer.com/api/v1/bundles/media/3a3cd1a6-f91c-4622-8f89-730d2924a9da/content){align=center}
-
 ### 💧 Drying
 
-- **Humidity, temperature and drying** in each ACE's row, **from 1 h to 7 days**. Beyond 10 h, the plugin restarts the 10 h cycles: the PC stays on, not asleep, with OrcaSlicer open.
-- **Auto-dry with an ACE 2 Pro**: it dries above one humidity level and stops below another; an ACE Pro can follow it. multiACE does it on the U1, even with OrcaSlicer closed.
+- **Humidity, temperature and drying** in each MMU's row, **from 1 h to 7 days** (beyond 10 h, the PC stays on with OrcaSlicer open).
+- **Auto-dry with an ACE 2 Pro**: it dries above one humidity level and stops below another. multiACE does it on the U1, even with OrcaSlicer closed.
 
 ![Auto-dry](https://api.orcaslicer.com/api/v1/bundles/media/3a92d0b6-91e6-4275-a370-c5304a79c033/content){align=center}
 
@@ -57,70 +64,49 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 On export, the plugin runs **the Preflight code served by your U1** (your multiACE version). The U1 decides, the plugin shows it and applies your choices: your export is never modified.
 
-- **Guided mode** (option): one thing at a time, in plain words: the plan, its spools, placing them, the options.
-
-![Guided](https://api.orcaslicer.com/api/v1/bundles/media/3ed13103-4a26-4587-a65c-3a4a27597815/content){align=center}
-
-- **The U1's plans side by side** (as sliced, optimized, per layer): time, swaps, purge, and one bar per head along the print.
+- **The U1's plans** (as loaded, optimized, per layer): time, swaps, purge, one bar per head. **Guided mode** as an option.
 
 ![Print window](https://api.orcaslicer.com/api/v1/bundles/media/3c9ca2ac-f69c-4ed8-8c2b-0349630e4530/content){align=center}
 
-- **Place step by step**: the map plays the moves, then one at a time with **Done**; arrows show the spool going in and, in orange, the one coming out. **Back one move** undoes the last one.
-
-![Place](https://api.orcaslicer.com/api/v1/bundles/media/35ece011-21b2-4d3d-86b4-dd4d701bd9a0/content){align=center}
+- **Place step by step**: the map plays the moves, then one at a time with **Done**; **Back one move** undoes the last one.
 
 - **Preview in your spool colours** and **filament left, purge included**, with a warning when a spool runs short.
-
-![Preview and filament](https://api.orcaslicer.com/api/v1/bundles/media/391c1c0d-549e-48e5-9a2b-10373b9e8f77/content){align=center}
-
-- **Colours that differ from your project**: which filament prints in which colour, one click to the plan with the right colours, or what to fetch and where.
+- **Colours that differ from your project**: which filament prints in which colour, one click to the plan with the right colours.
 
 ![Colour warning](https://api.orcaslicer.com/api/v1/bundles/media/352bd423-94c3-4eb6-91f2-a0ee6de6dc08/content){align=center}
 
-- **Empty head at start**: **Load Tn from ACE x, lane y**, so the U1 doesn't stop on error 523.
-
-![Empty head](https://api.orcaslicer.com/api/v1/bundles/media/3a1a0ee9-2aa4-4b22-9385-44c086831908/content){align=center}
-
-- **Head mode** (one ACE per head, side feeders) and multi mode with colour copies, a hand-fed head or background swaps, with the U1's plans and the moves to make.
-
-![Head mode](https://api.orcaslicer.com/api/v1/bundles/media/3f3ed336-0757-4302-8906-85b7c2dad295/content){align=center}
-
+- **Empty head at start**: **Load Tn from MMU x, slot y**, so the U1 doesn't stop on error 523.
+- **Head mode** (one MMU per head, side feeders) and multi mode with colour copies, a hand-fed head or background swaps.
 - **Printer settings** read from the U1 and saved on it in one click: Air-Print Detection, Quad Replenish, auto-refill, light off when done, spaghetti and bed-object detection.
 
 ![Printer settings](https://api.orcaslicer.com/api/v1/bundles/media/33be29d8-1a10-4968-9c3f-063831d87128/content){align=center}
 
-- **Print start**: bed mesh on the printed area, PA per head (saved on the spool), soft travel to the purge, time-lapse.
-
-![Print start](https://api.orcaslicer.com/api/v1/bundles/media/33c4e595-1f66-4ded-9b84-3c7648090b79/content){align=center}
-
-- **Unload at the end**, **print on** another U1, **look at the U1** (touchscreen, cameras, light), nozzle warning, force a spool, multiACE queue, send without printing.
+- **Print start**: bed mesh on the printed area, PA per head, soft travel to the purge, time-lapse, top cover fans.
+- **Unload at the end**, **print on** another U1, nozzle warning, multiACE queue, send without printing.
 
 ### ⚙️ Also in the panel
 
 - **"Before slicing" assistant**: the nozzles fitted on the U1 and what to set in Orca; with 5 filaments or more, where each one goes.
-- **ACE guard**: if an ACE drops its USB link, drying and filament feed are restarted (PC on, not asleep, OrcaSlicer open).
-- **Options in their own window**: your U1s, the language, every option. It opens by itself at first launch.
-- **English, French, German or Chinese** (Auto follows Windows).
+- **MMU guard**: if an MMU drops its USB link, drying and filament feed are restarted (PC on with OrcaSlicer open).
+- **Options in their own window**: your U1s, the language, every option.
+- **7 languages**: English, French, German, Chinese, Spanish, Italian, Japanese (Auto follows Windows).
 
-![Options](https://api.orcaslicer.com/api/v1/bundles/media/3b8bd532-99f8-4bd1-b7b3-582ceaad37ad/content){align=center}
+### 🛡 Why "Medium risk"?
+
+Orca Cloud's scan flags Bridge because it **runs Python code downloaded from your U1** (multiACE's Preflight: the U1's own code, checked first), talks to the **network** (only your U1s on your local network) and calls **Windows** (screen size, language, the notification). Nothing goes to the internet; links (GitHub, Ko-fi) open in your browser. The code is open: see GitHub.
 
 ### 🇫🇷 En français
 
-Tout ton multiACE **dans OrcaSlicer** : les ACE et leurs bobines, le séchage, une fenêtre d'impression en mode Simple ou Complet et tes dernières impressions, dans un seul panneau. **Nouveau en 0.65** : arrêt d'urgence, erreurs de la U1, « Mes bobines » rangées par couleur, mode Simple ou Complet, et prêt pour multiACE 1.99 (fichiers restaurables : la U1 peut préparer à nouveau un fichier avec d'autres bobines ; option dans les Options). Interface en français : Options → Langue. **Installation** : abonne-toi ici, coche multiACE Bridge dans **Plugins**, réponds **Oui** une fois à l'autorisation réseau, puis enregistre ton profil de traitement de la U1.
+Tout ton multiACE **dans OrcaSlicer**. **Nouveau en 0.69 : une seule interface, simple et complète** : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles (Plateau, Caméra, Bobines, Historique, Séchage, Erreurs) ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre d'impression **« Maintenant | Proposée par la U1 »** ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; bouton **Guide**. Depuis la 0.67.10 : glisser un filament sur une bobine, onglet « U1 », notification Windows, ventilateurs du capot, MMU / slot, espagnol, italien, japonais. « Medium risk » : Bridge exécute le Preflight servi par ta U1 et ne parle qu'à tes U1. Langue : Options → Langue.
 
 ### Requirements
 
-- OrcaSlicer **2.5**
-- Snapmaker **U1** + **multiACE 1.27b or newer** (tested on 1.27b, multiACE+ 1.90, 1.91, 1.94 and 1.97 with the paxx12 Extended firmware, ready for 1.99; the remote screen needs Extended with "Remote Screen" enabled)
-- Tested with 2 ACE Pro on a USB hub. Feedback welcome with 3–4 ACEs, an ACE 2 Pro, head mode or other nozzle setups.
-
-### Privacy
-
-Talks **only to your U1s on your local network**. Only runs the Preflight served by your own U1, after checks.
+- OrcaSlicer **2.5**, Snapmaker **U1** + **multiACE 1.27b or newer** (remote screen: paxx12 Extended firmware with "Remote Screen")
+- Tested with 2 ACE Pro on a USB hub. Feedback welcome with 3–4 units, an ACE 2 Pro or head mode.
 
 ### ⚠️ Disclaimer / Avertissement
 
-Beta, provided **as is, without any warranty** (GPL-3.0). **Use at your own risk**: the author cannot be held liable for any damage to the printer, ACEs, spools or prints. Always check before starting a print.
+Beta, provided **as is, without any warranty** (GPL-3.0). **Use at your own risk**: the author cannot be held liable for any damage to the printer, MMUs, spools or prints. Always check before starting a print.
 Bêta fournie **telle quelle, sans garantie**. **À vos risques et périls.**
 
 ### Bugs & feedback
@@ -129,12 +115,12 @@ GitHub: https://github.com/Dragg30000/multiace-bridge · report a bug: https://g
 
 ### Thanks
 
-**decay71** and the multiACE contributors, the **OrcaSlicer** team, and **paxx**. Fonts: modified versions of **Hubot Sans** and **Mona Sans** by GitHub (SIL Open Font License 1.1), renamed "MB Display" and "MB Text".
+**decay71** and the multiACE contributors, the **OrcaSlicer** team, and **paxx**. Fonts: modified **Hubot Sans** and **Mona Sans** by GitHub (SIL OFL 1.1), renamed "MB Display" and "MB Text".
 
-### ☕ Support
+### ♥ Support
 
-The plugin is free. If it helps you, a tip is welcome: **https://ko-fi.com/dragg**
-And please support **multiACE by decay71** too, it does all the real work: https://github.com/decay71/multiACE
-Le plugin est gratuit : un pourboire sur Ko-fi fait plaisir, et pensez aussi à soutenir multiACE de decay71.
+The plugin is free. **A like on this page helps other U1 owners find it.** A tip is welcome too: **https://ko-fi.com/dragg**
+And please support **multiACE by decay71**, it does all the real work: https://github.com/decay71/multiACE
+Un ♥ sur cette page aide d'autres propriétaires de U1 à trouver Bridge ; un pourboire sur Ko-fi fait plaisir.
 
 — Dragg with his friend Claude

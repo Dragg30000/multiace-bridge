@@ -1,4 +1,5 @@
 """Camera de la U1 dans le panneau : bouton 📷 (masquee / en haut / en bas), image rafraichie, memorisation."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, io, os, sys, threading, types, importlib.util
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
   slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object),

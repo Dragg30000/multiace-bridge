@@ -5,6 +5,7 @@
    jaune : la 0.58.2 la disait en place, maintenant le Doré est à déplacer et le Jaune à sortir ;
 3. fenêtre dans Chrome : gestes du pas à pas (« Doré », de la bonne voie), noms de couleur « Doré » / « Jaune » dans les
    trois pages, en quatre langues."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, time
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 from playwright.sync_api import sync_playwright

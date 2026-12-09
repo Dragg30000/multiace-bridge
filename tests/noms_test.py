@@ -7,6 +7,7 @@ choisies à la main (noms.py). Aucune vraie U1.
    U1 » ou « Automatique » ramène au plan d'avant ;
 4. panneau dans Chrome, quatre langues, état d'exemple de multiACE (T2 avec du filament sans couleur ni voie) : « inconnu »
    au lieu de « Gris », fiche « filament inconnu », « T2 a déjà un filament inconnu. » sur une bobine de sa voie."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, time, types
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 from playwright.sync_api import sync_playwright

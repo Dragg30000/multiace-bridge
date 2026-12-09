@@ -3,6 +3,7 @@
    bobine déjà sur une voie pleine, détachement de l'ancienne voie vide.
 2. Panneau (Chrome) : bouton, ligne du mode Simple, rangement par couleur / emplacement / poids, filtres, alertes
    (presque vide, sans nom, même nom), fiche d'une bobine → message, ajout, Échap, anglais sans français, pas d'erreur JS."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, tempfile, time, types
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
@@ -104,7 +105,8 @@ with sync_playwright() as pw:
         send(PREFS); send({"command": "state", "state": ST, "host": "127.0.0.1:1"}); pg.wait_for_timeout(250)
         txt = lambda s: pg.evaluate("s=>{var e=document.querySelector(s);return e?e.innerText:''}", s)
         groups = lambda: pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('#boblist .bobg'),function(g){return [g.querySelector('h3').innerText,Array.prototype.map.call(g.querySelectorAll('.bobr'),function(r){return r.dataset.bob})]})")
-        check(vis(pg, "#bobb") and not vis(pg, "#bobs") and not vis(pg, "#lrBob"), lang + " : bouton dans l'en-tête, écran fermé, pas de ligne en mode complet")
+        U69 = pg.query_selector("#tiles") is not None   # 0.69.0 : « Mes bobines » dans la tuile Bobines
+        check((vis(pg, '[data-tile="bob"]') if U69 else vis(pg, "#bobb")) and not vis(pg, "#bobs") and not vis(pg, "#lrBob"), lang + " : bouton (tuile en 0.69) , écran fermé, pas de ligne")
         pg.click("#bobb"); pg.wait_for_timeout(150)
         check(vis(pg, "#bobs"), lang + " : « Mes bobines » s'ouvre")
         G = groups(); ids = {g[0].split(" (")[0]: g[1] for g in G}
@@ -165,8 +167,11 @@ with sync_playwright() as pw:
             check(not vis(pg, "#bobs"), "fr : Échap ferme « Mes bobines »")
             # mode simple : la ligne
             send(dict(PREFS, ui_light=True)); pg.wait_for_timeout(150)
-            check(vis(pg, "#lrBob"), "fr : mode simple : ligne « Mes bobines »")
-            pg.click("#lrBob"); pg.wait_for_timeout(100)
+            if U69:                                          # 0.69.0 : plus de mode simple : la tuile
+                pg.click('[data-tile="bob"]'); pg.wait_for_timeout(100)
+            else:
+                check(vis(pg, "#lrBob"), "fr : mode simple : ligne « Mes bobines »")
+                pg.click("#lrBob"); pg.wait_for_timeout(100)
             check(vis(pg, "#bobs"), "fr : la ligne ouvre l'écran")
             st2 = copy.deepcopy(ST); st2.pop("spools"); st2.pop("spool_binding")
             pg.click("#bobx"); send({"command": "state", "state": st2, "host": "127.0.0.1:1"}); pg.click("#lrBob"); pg.wait_for_timeout(100)

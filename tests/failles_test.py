@@ -4,6 +4,7 @@
 2. Pages : esc() échappe « " » et « ' » dans les 4 pages (et l'échappe vraiment, dans Chrome) ; un état piégé envoyé
    brut ou nettoyé au panneau n'exécute rien et n'ajoute aucun attribut ; dot() refuse une couleur piégée.
 3. Réimprimer : noms de fichier piégés refusés, un nom normal (accents, apostrophe, parenthèses) passe."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, inspect, json, os, sys, tempfile, time, types
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

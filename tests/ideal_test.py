@@ -6,6 +6,7 @@ mode complet et mode light :
 - « Choisir cette disposition » → plan Optimisé, portée « Toutes les voies » envoyée si la U1 en a deux, la carte du
   haut montre la disposition (« Placer pas à pas ») et la section disparaît ;
 - pas de section avec le plan Optimisé déjà affiché, en mode guidé, avec des bobines imposées ; anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())      # mb, d_cas2 (mode multi)
 HS = {"__name__": "id"}
@@ -34,7 +35,7 @@ with sync_playwright() as pw:
         two = bool((d0.get("report") or {}).get("head_mode") and (d0.get("report") or {}).get("plans_reorder"))
         opt_ok = bool((((d0.get("report") or {}).get("plans") or {}).get("optimize") or {}).get("feasible"))
         print("   %s : deux portées=%s, Optimisé faisable=%s" % (nm, two, opt_ok))
-        for light in (False, True):
+        for light in ((False,) if "function uniCols(" in mb.U1_PAGE else (False, True)):   # 0.69.0 : plus de mode light
             for lang in (("fr", "en") if light else ("fr",)):
                 tag = "%s/%s/%s" % (nm, "light" if light else "complet", lang)
                 d = copy.deepcopy(d0); d["view"] = "pro"; d["ui_light"] = light
@@ -49,13 +50,20 @@ with sync_playwright() as pw:
                 if on(pg) == "optimize" and other and not two:
                     pg.locator('.pr[data-plan="%s"]' % other[0]).dispatch_event("click"); pg.wait_for_timeout(200)
                 k0 = on(pg); n0 = len(pg.evaluate("window.__p"))
+                U2 = pg.query_selector(".body.u2") is not None          # 0.69.0 : « Maintenant | Proposée par la U1 »
+                if U2 and pg.query_selector(".useg:not([hidden])"):
+                    pg.click('[data-uv="u1"]'); pg.wait_for_timeout(150)
                 box = pg.evaluate("()=>{var b=document.getElementById('pideal');return b?b.innerText:null}")
                 check(box is not None, tag + " : emplacement sous la carte")
                 title = ("Disposition proposée par la U1" if lang == "fr" else "Layout proposed by the U1")
-                check(box and title in box, tag + " : « %s » affichée (plan %s)" % (title, k0))
+                check(box and (title in box or (U2 and (("Proposée par la U1" if lang == "fr" else "Proposed by the U1") in pg.inner_text(".useg")))), tag + " : « %s » affichée (plan %s)" % (title, k0))
                 check(on(pg) == k0 and not [m for m in pg.evaluate("window.__p")[n0:] if m.get("a") == "scope"], tag + " : la calculer ne change ni le plan ni la portée")
-                bpos = pg.evaluate("()=>{var a=document.getElementById('pideal'),m=document.getElementById('pmap');return a&&m?a.getBoundingClientRect().top>m.getBoundingClientRect().bottom:false}")
-                check(bpos, tag + " : sous la carte des bobines")
+                if U2 and pg.query_selector("#pidmap"):
+                    bpos = vis(pg, "#pidmap") and not vis(pg, "#pmap")
+                    check(bpos, tag + " : à la place de la carte des bobines (« Proposée par la U1 »)")
+                elif not U2:
+                    bpos = pg.evaluate("()=>{var a=document.getElementById('pideal'),m=document.getElementById('pmap');return a&&m?a.getBoundingClientRect().top>m.getBoundingClientRect().bottom:false}")
+                    check(bpos, tag + " : sous la carte des bobines")
                 has_map = pg.query_selector("#pidmap .spw") is not None
                 if has_map:
                     seen_map = True
@@ -83,6 +91,8 @@ with sync_playwright() as pw:
             pg = br.new_page(viewport={"width": 1220, "height": 1600}); pg.goto(url(d, "id_f_" + nm)); pg.wait_for_selector(".pr[data-plan]", timeout=8000); pg.wait_for_timeout(200)
             had = pg.query_selector("#idgo") is not None
             pg.click("#pmap .head[data-h] .hf:not(.vide)"); pg.wait_for_timeout(200)
+            if pg.query_selector("#gdlist"):      # 0.67.11 : le clic choisit le filament ; « Liste des bobines » ouvre la fiche
+                pg.click("#gdlist"); pg.wait_for_timeout(200)
             o = pg.query_selector('#hpop .hpl div[data-v]:not([data-v=""]):not(.sel)')
             if o and had:
                 o.click(); pg.wait_for_timeout(300)

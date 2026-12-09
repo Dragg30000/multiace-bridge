@@ -1,4 +1,5 @@
 """Buses lues dans la U1 (extruderN.nozzle_volume_type), repli sur la saisie « Ma U1 »."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, json, os, sys, threading, types, importlib.util, tempfile
 STORE = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

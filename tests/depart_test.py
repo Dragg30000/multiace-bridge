@@ -1,5 +1,6 @@
 """0.42.0 : tête vide au départ (proposer de la charger), éditeur de bobine (bobine notée ailleurs),
 « Optimisé » impossible à cause des bobines chargées (proposition de disposition de la U1)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, sys, time, types
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())
 from playwright.sync_api import sync_playwright

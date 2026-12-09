@@ -6,6 +6,7 @@ panneau dans Chrome, en français et en anglais) :
 3. pause, reprise, arrêt par multiACE (/api/print-control), Moonraker avant multiACE 1.90 ;
 4. panneau : bande, repères des échanges, curseur, prochain échange, boutons (arrêt en deux clics), bouton pour
    masquer la barre (réglage gardé)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, random, tempfile, time
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 from playwright.sync_api import sync_playwright
@@ -228,14 +229,14 @@ with sync_playwright() as pw:
           m:[].map.call(e.querySelectorAll('.pgm span'),function(x){return x.textContent}),mt:(e.querySelector('.pgm .rem')||{}).title,n:[].map.call(e.querySelectorAll('.pgn span'),function(x){return x.textContent}),b:[].map.call(e.querySelectorAll('.pgb button'),function(x){return x.textContent})}}""")
         SG = PROG["strip"]["seg"]
         ns, nw = sum(1 for i, x in enumerate(SG) if (SG[i + 1][0] if i + 1 < len(SG) else 1) > x[0]), len(PROG["strip"]["sw"])
-        check(card["cls"] == "box prog" and plain(card["h"]).replace("\n", " ").strip() == ("Impression en cours 42 %" if fr else "Printing 42 %")
+        check(card["cls"] == "box prog" and plain(card["h"]).replace("\n", " ").strip().startswith("Impression en cours 42 %" if fr else "Printing 42 %")   # 0.69.0 : boutons sur la ligne
               and card["f"] == "ChristmasBear_multiACE.gcode", lang + " : carte en haut du panneau %r" % card["h"])
         check(card["rect"] == ns + 3 and card["ln"] == 2 * nw + 1, lang + " : bande de %d segments, %d repères d'échange, curseur" % (ns, nw))
-        check([plain(x) for x in card["m"]] == (["couche 120 / 650", "reste environ 3 h 00"] if fr else ["layer 120 / 650", "about 3 h 00 left"])
+        check([plain(x) for x in card["m"]][:2] == (["couche 120 / 650", "reste environ 3 h 00"] if fr else ["layer 120 / 650", "about 3 h 00 left"])   # 0.69.0 : + l'heure de fin
               and plain(card["mt"]) == ("écoulé 2 h 10" if fr else "2 h 10 elapsed"), lang + " : %r, survol %r" % (card["m"], card["mt"]))
         want_n = [("Prochain échange vers %d %%" if fr else "Next swap around %d %%") % int(nx[0] * 100 + 0.5)] + (["T%d" % (nx[1] + 1)] if nx[1] is not None else [])
         check([plain(x) for x in card["n"]] == want_n, lang + " : %r" % card["n"])
-        check(card["b"] == (["Pause", "Arrêter"] if fr else ["Pause", "Stop"]), lang + " : boutons %s" % card["b"])
+        check([b for b in card["b"] if b] == (["Pause", "Arrêter"] if fr else ["Pause", "Stop"]), lang + " : boutons %s" % card["b"])   # 0.69.0 : + caméra en grand (icône)
         cx = pg.evaluate("()=>{var l=[].slice.call(document.querySelectorAll('#progTop .pgs line')).pop();return l.getAttribute('x1')}")
         check(cx == "42.000%", lang + " : curseur à 42 %% (%s)" % cx)
         pg.evaluate("window.__p.length=0"); pg.click("#progTop [data-pg=pause]"); pg.wait_for_timeout(80)
@@ -243,7 +244,7 @@ with sync_playwright() as pw:
               lang + " : Pause envoyée")
         send({"command": "state", "state": st, "prog": dict(PROG, state="paused")}); pg.wait_for_timeout(80)
         h2 = plain(pg.inner_text("#progTop .pgh")).replace("\n", " ").strip()
-        check(h2 == ("En pause 42 %" if fr else "Paused 42 %") and pg.inner_text("#progTop [data-pg=resume]") == ("Reprendre" if fr else "Resume")
+        check(h2.startswith("En pause 42 %" if fr else "Paused 42 %") and pg.inner_text("#progTop [data-pg=resume]") == ("Reprendre" if fr else "Resume")
               and "warn" in pg.get_attribute("#progTop .led", "class"), lang + " : en pause, bouton Reprendre")
         pg.evaluate("window.__p.length=0"); pg.click("#progTop [data-pg=resume]"); pg.wait_for_timeout(80)
         check(pg.evaluate("window.__p") == [{"command": "print_ctl", "verb": "resume"}], lang + " : Reprendre envoyé")

@@ -1,4 +1,5 @@
 """0.41 (refonte, privée) : panneau en carte des voies + fenêtre (plans, rubans, gestes, placement pas à pas)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, os, sys, types, importlib.util, tempfile
 STORE = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
@@ -10,7 +11,7 @@ def ok(c, m):
     if not c: sys.exit(1)
 from playwright.sync_api import sync_playwright
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
-ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10"),
+ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10", "0.67.11", "0.68.0", "0.68.1", "0.69.0", "0.69.1"),
    "version " + mb.VERSION)
 _head = open("/home/claude/prive/multiace_bridge_any.py").read(1000)
 _nm = [l for l in _head.splitlines() if l.startswith("# name = ")][0]
@@ -109,8 +110,8 @@ with sync_playwright() as p:
     # éditeur de voie
     pg.click('[data-pk="s:0:3"]'); pg.click('[data-ed="0_3"]')
     ok(pg.locator(".ed").count() == 1, "éditeur ouvert dans la fiche")
-    pg.click('[data-ed="0_3"]'); ok(pg.locator(".ed").count() == 0, "2e clic sur Modifier : refermé")
-    pg.click('[data-ed="0_3"]'); pg.click("#e_spbtn"); pg.locator('#e_splist .spo[data-v="5"]').click()
+    pg.click('#sheet [data-close]'); ok(pg.locator(".ed").count() == 0, "la croix referme la fiche et l'éditeur (0.69.0 : plus de bouton « Modifier »)")
+    pg.click('[data-pk="s:0:3"]'); pg.click("#e_spbtn"); pg.locator('#e_splist .spo[data-v="5"]').click()
     ok(pg.input_value("#e_w") == "640", "bobine choisie : son poids est repris")
     # 0.43.1 : la bobine #3 est dans ACE 1 voie 1 (occupée) : choisie ici, elle donne une bobine pareille
     pg.click("#e_spbtn"); row = pg.locator('#e_splist .spo[data-v="copy:3"]')

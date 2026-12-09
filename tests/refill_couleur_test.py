@@ -1,6 +1,7 @@
 """0.67.9 : « Auto-refill : autre couleur permise » (REPLENISH_IGNORE_COLOR de la U1) dans les réglages de l'imprimante
 de la fenêtre d'envoi : lecture (print_task_config.replenish_ignore_color), commande, case dans la fenêtre (français,
 anglais), cachée quand la U1 ne connaît pas le réglage, envoi par la fenêtre jusqu'à la commande."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, sys, time
 sys.path.insert(0, "/home/claude/prive/test")
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())      # mb, W, d_cas2 : vrai code multiACE
@@ -98,6 +99,7 @@ with sync_playwright() as p:
     keys = pg.eval_on_selector_all(".pset .ps", "es=>es.map(function(e){return e.dataset.ps})")
     ok("refill_color" in keys and keys.index("refill_color") == keys.index("refill") + 1,
        "case affichée juste sous « Auto-refill de la U1 » (%s)" % keys)
+    if pg.query_selector(".u2 .pset:not(.uopen)"): pg.click(".pset>h2")      # 0.69.0 : réglages repliés
     t = pg.inner_text(".pset")
     ok("Auto-refill : autre couleur permise" in t and "couleur la plus proche" in t, "texte en français")
     ok(not pg.is_checked("[data-ps=refill_color]"), "état lu sur la U1 : décochée")
@@ -125,6 +127,7 @@ with sync_playwright() as p:
         mb._LANG["v"] = lang0
     pg.goto(u_en)
     pg.wait_for_timeout(300)
+    if pg.query_selector(".u2 .pset:not(.uopen)"): pg.click(".pset>h2")      # 0.69.0 : réglages repliés
     t = pg.inner_text(".pset")
     ok("Auto-refill: other colours allowed" in t and "closest colour" in t and "autre couleur" not in t,
        "texte en anglais")

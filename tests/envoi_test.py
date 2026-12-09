@@ -1,5 +1,6 @@
 """0.45.0 : fenêtre d'envoi. Aperçu aux couleurs des bobines (calcul de la fenêtre = référence Python), filament
 restant, réglages de l'imprimante (lecture dans la U1, commandes envoyées, fenêtre en français et en anglais)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, re, sys, time
 import numpy as np
 sys.path.insert(0, "/home/claude/prive/test")
@@ -310,6 +311,7 @@ with sync_playwright() as p:
     pg = br.new_page(viewport={"width": 1220, "height": 1600})
     pg.goto(url(d7, "envoi_reglages_en", en=True))
     pg.wait_for_timeout(400)
+    if pg.query_selector(".u2 .pset:not(.uopen)"): pg.click(".pset>h2")      # 0.69.0 : réglages repliés
     t = pg.inner_text(".pset")
     ok("Printer settings" in t and "Turn the light off when done" in t and "U1 auto-refill" in t and "Spaghetti detection" in t
        and "Sensitivity" in t and "low" in t and "high" in t

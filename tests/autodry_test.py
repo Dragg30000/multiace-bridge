@@ -2,6 +2,7 @@
 1. réglages vérifiés côté Python ; 2. fausse U1 (HTTP) : la commande part tout de suite, aussi pendant une
 impression, refus de multiACE affiché ; 3. panneau (FR et EN) dans Chrome : rien sans ACE 2, réglages ACE 2 et
 ACE Pro suiveur, choix impossibles absents, pas d'erreur JS."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, json, os, sys, tempfile, threading, time, types
 STORE = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(

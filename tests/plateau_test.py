@@ -3,6 +3,7 @@ Vérifie : la hauteur visée (jamais vers le haut, jamais sous la course - 5 mm)
 avec le décalage du G-code, F600, M400), « déjà tout en bas », jamais de homing automatique (même option cochée),
 le homing proposé puis la reprise, le refus pendant une impression, Moonraker muet, une distance inconnue,
 « Must home » renvoyé par la U1, les textes en anglais / allemand / chinois, la rangée du panneau et ses clics."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, types, tempfile, importlib.util, json, http.server, threading, time, os, re
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object), slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object), base=object, plugin=lambda c: c, host=types.SimpleNamespace(plugin=types.SimpleNamespace(storage=lambda: S)))

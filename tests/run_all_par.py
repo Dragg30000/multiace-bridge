@@ -5,9 +5,9 @@ src=open(os.path.join(here,"run_all.py"),encoding="utf-8").read()
 ns={"__file__":os.path.join(here,"run_all.py")}
 exec(src.split("bad = []")[0], ns)
 tests=ns["tests"]
-env=dict(os.environ, PYTHONPATH=os.path.dirname(here))
 def run(t):
-    r=subprocess.run([sys.executable,os.path.join(here,t+".py")],cwd=here,capture_output=True,text=True,env=env,timeout=1700)
+    e=ns["env_of"](t)   # 0.68.0 : mots d'origine pour les suites d'avant ; code de multiACE 1.91 pour le mode multi d'avant 1.99
+    r=subprocess.run([sys.executable,os.path.join(here,t+".py")],cwd=here,capture_output=True,text=True,env=e,timeout=1700)
     ok=r.returncode==0 and "FAIL" not in r.stdout
     return t,ok,r.stdout[-800:]+r.stderr[-800:]
 bad=[]
