@@ -9,14 +9,14 @@
 
 <p align="center"><img src="presentation/banner.png" alt="multiACE Bridge" width="820"></p>
 
-<p align="center"><a href="presentation/multiACE_Bridge_demo.mp4"><img src="presentation/multiACE_Bridge_demo.gif" alt="multiACE Bridge demo: from Guided or Advanced to the print" width="760"></a><br><sub>▶️ <a href="presentation/multiACE_Bridge_demo.mp4">Full-quality video (MP4)</a> / <a href="presentation/multiACE_Bridge_demo_FR.mp4">Vidéo en français (MP4)</a></sub></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/multiACE_Bridge_demo.mp4"><img src="presentation/multiACE_Bridge_demo.gif" alt="multiACE Bridge demo: from Guided or Advanced to the print" width="760"></a><br><sub>▶️ <a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/multiACE_Bridge_demo.mp4">Full-quality video (MP4)</a> / <a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/multiACE_Bridge_demo_FR.mp4">Vidéo en français (MP4)</a></sub></p>
 
 <p align="center"><a href="https://ko-fi.com/dragg"><img src="https://img.shields.io/badge/Ko--fi-Support%20Dragg-ff5e5b?logo=ko-fi&logoColor=white" alt="Support Dragg on Ko-fi"></a></p>
 <p align="center"><sub>The plugin is free. If it helps you, a tip on Ko-fi is welcome — and please support <a href="https://github.com/decay71/multiACE">multiACE by decay71</a> too, it does all the real work.<br>Le plugin est gratuit. S'il vous rend service, un pourboire sur Ko-fi fait plaisir — et pensez aussi à soutenir multiACE de decay71.</sub></p>
 
 ## New in 0.69: one interface, simple and complete / Nouveau en 0.69 : une seule interface, simple et complète
 
-<p align="center"><a href="presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4"><img src="presentation/0.69/tour_poster_EN.jpg" alt="Watch the 0.69 tour (1 min 15)" width="760"></a><br><sub>▶️ <a href="presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4">The tour (MP4, English)</a> / <a href="presentation/0.69/multiACE_Bridge_0.69_tour_FR.mp4">La visite (MP4, français)</a></sub></p>
+<p align="center"><a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4"><img src="presentation/0.69/tour_poster_EN.jpg" alt="Watch the 0.69 tour (1 min 15)" width="760"></a><br><sub>▶️ <a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4">The tour (MP4, English)</a> / <a href="https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/0.69/multiACE_Bridge_0.69_tour_FR.mp4">La visite (MP4, français)</a></sub></p>
 
 <p align="center"><img src="presentation/0.69/01_unified_en.jpg" alt="One interface: the panel and the print window" width="820"></p>
 

@@ -8,7 +8,7 @@ Your whole multiACE **inside OrcaSlicer**: the MMUs (your ACE units) and their s
 
 ### ▶ The tour (1 min 15)
 
-[![Watch the tour](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/tour_poster_EN.jpg)](https://github.com/Dragg30000/multiace-bridge/blob/main/presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4)
+[![Watch the tour](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/tour_poster_EN.jpg)](https://cdn.jsdelivr.net/gh/Dragg30000/multiace-bridge@main/presentation/0.69/multiACE_Bridge_0.69_tour_EN.mp4)
 
 ### 🔧 Setup
 
