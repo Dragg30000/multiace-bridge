@@ -6,6 +6,7 @@
 3. « Regarder la U1 » : écran (toucher, glisser), caméras, lumière, panneau multiACE ;
 4. alerte quand deux filaments ont la même couleur sur l'aperçu ;
 et la fenêtre en français et en anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import base64, copy, json, os, re, struct, sys, threading, time, zlib
 exec(open("/home/claude/prive/test/couleurs_scenario.py").read().split('if __name__ == "__main__":')[0])
 from playwright.sync_api import sync_playwright

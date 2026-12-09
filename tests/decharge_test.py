@@ -7,6 +7,7 @@ ACE_UNLOAD_HEAD HEAD=<n> par tête choisie : le déchargement de multiACE (celui
 4. fenêtre : le choix arrive au plugin et y est vérifié ;
 5. fenêtre dans Chrome (français et anglais) : seulement les têtes du plan affiché alimentées par un ACE, liste envoyée ;
    mode tête : les chargeurs latéraux ne sont pas proposés."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import ast, copy, json, logging, os, re, sys, tempfile, textwrap, time
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())      # mb, W, d_cas1, d_cas2, c, LIVE, UP : vrai code multiACE
 from playwright.sync_api import sync_playwright
@@ -118,11 +119,12 @@ check("G28 X Y" in FEED and not re.search(r'run_script_from_command\(\s*["\']G28
 rep, live, sha = mb.u1_report(c, gpath, "cas2.gcode")
 plan = next(k for k in ("slicer", "optimize", "layer") if (rep["plans"].get(k) or {}).get("feasible"))
 sig = mb._signature(live)
-base = open(mb.u1_prepare(c, gpath, "cas2.gcode", plan, {"bed": True}, sig, report=rep), encoding="utf-8").read().split("\n")
+exec(open("/home/claude/prive/test/v199.py").read())       # 0.68.0 : multiACE 1.99 (marques de restauration retirées pour comparer)
+base = strip_marks(open(mb.u1_prepare(c, gpath, "cas2.gcode", plan, {"bed": True}, sig, report=rep), encoding="utf-8").read()).split("\n")
 used = sorted({int(m.group(1)) for x in base for m in [mb._T_HEAD_LINE.match(x) or mb._ACE_HEAD_LINE.match(x)] if m})
 pe = max(i for i, x in enumerate(base) if x.strip() == "PRINT_END")
 final = mb.u1_prepare(c, gpath, "cas2.gcode", plan, {"bed": True, "unload": "all", "unload_heads": [0, 1, 2, 3]}, sig, report=rep)
-F_ = open(final, encoding="utf-8").read().split("\n")
+F_ = strip_marks(open(final, encoding="utf-8").read()).split("\n")
 want = ["; multiACE Bridge: unload at print end (%s)" % ", ".join("T%d" % (h + 1) for h in used)] + \
        ["ACE_UNLOAD_HEAD HEAD=%d" % h for h in used]
 check(len(used) >= 2 and F_ == base[:pe + 1] + want + base[pe + 1:] and mb.gcode_facts(final)["processed"],
@@ -130,8 +132,8 @@ check(len(used) >= 2 and F_ == base[:pe + 1] + want + base[pe + 1:] and mb.gcode
       % (plan, len(used)))
 check(F_[1:5] == base[1:5] and any(x.startswith(("SET_PRINT_PREFERENCES BED_LEVEL=1 ", "; multiACE preflight prefs: BED_LEVEL=1 "))
                                     for x in F_[:8]), "préférences de lancement de multiACE toujours en tête (ligne, ou marque depuis 1.90.2)")
-one = open(mb.u1_prepare(c, gpath, "cas2.gcode", plan, {"unload": used[-1], "unload_heads": [used[-1]]}, sig, report=rep),
-           encoding="utf-8").read()
+one = strip_marks(open(mb.u1_prepare(c, gpath, "cas2.gcode", plan, {"unload": used[-1], "unload_heads": [used[-1]]}, sig, report=rep),
+           encoding="utf-8").read())
 check(one.count("ACE_UNLOAD_HEAD") == 1 and "ACE_UNLOAD_HEAD HEAD=%d\n" % used[-1] in one, "une seule tête : T%d" % (used[-1] + 1))
 for p_ in ({"bed": True}, {"unload": "all"}, {"unload_heads": [7]}, {"unload_heads": "all"}):
     txt = open(mb.u1_prepare(c, gpath, "cas2.gcode", plan, p_, sig, report=rep), encoding="utf-8").read()
@@ -141,7 +143,7 @@ replies = []
 W._reply = lambda ok_, text, final=False: replies.append((ok_, text))
 UP.clear()
 W._print(plan, {"bed": True, "unload": "all", "unload_heads": list(used)})
-body_up = UP[-1][1].decode("utf-8", "replace") if UP else ""
+body_up = strip_marks(UP[-1][1].decode("utf-8", "replace")) if UP else ""
 check(UP and UP[-1][0].endswith("/server/files/upload") and 'name="print"' in body_up[:1024] and ("PRINT_END\n" + "\n".join(want) + "\n") in body_up,
       "« Imprimer » : la U1 reçoit le fichier avec le déchargement à la fin")
 check(replies and replies[-1][0] and replies[-1][1].endswith(" À la fin, multiACE décharge %s."
@@ -167,7 +169,7 @@ for val, heads, want_c, want_h in (("all", [0, 1, 2, 3], "all", [0, 1, 2, 3]), (
     check(gotp and p_.get("unload") == want_c and W.prefs.get("unload") == want_c and okh,
           "choix %r, têtes %r -> %r, %r" % (val, heads, want_c, want_h))
 # 0.48.0 : la portée des plans proposés (multiACE 1.94) est gardée aussi
-check({"bed", "zone", "flow", "cam", "soft", "unload"} <= set(W.prefs) <= {"bed", "zone", "flow", "cam", "soft", "unload", "scope"},
+check({"bed", "zone", "flow", "cam", "soft", "unload"} <= set(W.prefs) <= {"bed", "zone", "flow", "cam", "soft", "unload", "scope", "enclosure"},   # 0.67.11 : ventilateurs du capot
       "réglages gardés pour la fois suivante (sans la liste)")
 
 # ---------------------------------------------------------------- 5. fenêtre dans Chrome
@@ -289,7 +291,7 @@ for lang in ("fr", "en") if CB else ():
         d1 = copy.deepcopy(d_cas1)
         pg.goto(url(d1, "decharge1_" + lang, en=not fr)); pg.wait_for_selector(".fin .eu", timeout=8000)
         o1 = [h for h, _c in boxes()]
-        rows1 = pg.inner_text(".start")
+        rows1 = pg.evaluate("()=>document.querySelector('.start').textContent")   # 0.69.0 : détail du PA replié
         check(o1 and len(o1) < 4 and all(("T%d" % (v + 1)) in rows1 for v in o1),
               lang + " : autre projet, seulement ses têtes : %s" % ["T%d" % (v + 1) for v in o1])
         # mode tête : chargeurs latéraux exclus
@@ -354,7 +356,7 @@ for lang in ("fr", "en") if not CB else ():
         d1 = copy.deepcopy(d_cas1)
         pg.goto(url(d1, "decharge1_" + lang, en=not fr)); pg.wait_for_selector("#endu", timeout=8000)
         o1 = [v for v in pg.eval_on_selector_all("#endu option", "o=>o.map(x=>x.value)") if v not in ("", "all")]
-        rows1 = pg.inner_text(".start")
+        rows1 = pg.evaluate("()=>document.querySelector('.start').textContent")   # 0.69.0 : détail du PA replié
         check(o1 and len(o1) < 4 and all(("T%d" % (int(v) + 1)) in rows1 for v in o1),
               lang + " : autre projet, seulement ses têtes : %s" % ["T%d" % (int(v) + 1) for v in o1])
         d2 = copy.deepcopy(d)

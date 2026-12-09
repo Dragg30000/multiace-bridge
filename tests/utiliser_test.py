@@ -1,6 +1,7 @@
 """0.63.0 : « Utiliser Jaune (ACE 1 · voie 1) » dans l'alerte des couleurs différentes (ideal.py), mode tête, vrai code
 multiACE (fausse U1) : la bonne couleur est dans une autre voie de la même tête → un bouton l'impose ; clic → l'alerte
 part ; pas de bouton quand la bonne couleur n'est sur aucune voie de la tête ; anglais ; mode simple et complet."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys
 exec(open("/home/claude/prive/test/ideal_test.py").read().split("seen_map = False")[0])
 with sync_playwright() as pw:
@@ -17,14 +18,14 @@ with sync_playwright() as pw:
                 print("   bobines imposées pas disponibles avec ce multiACE : rien à tester"); pg.close(); continue
             # clic sur une tête à ACE, puis une bobine d'une autre couleur de la même tête
             T = {x["id"]: x for x in d["report"]["targets"]}
-            opts = pg.evaluate("""()=>{var out=[],e=document.querySelectorAll('#pmap .head[data-h]');for(var i=0;i<e.length;i++){e[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+            opts = pg.evaluate("""()=>{var out=[],e=document.querySelectorAll('#pmap .head[data-h]');for(var i=0;i<e.length;i++){e[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));var gl=document.getElementById('gdlist');if(gl)gl.click();
                 Array.prototype.forEach.call(document.querySelectorAll('#hpop .hpl div[data-ch][data-v]'),function(b){var k=b.dataset.ch+'|'+b.dataset.v;if(out.indexOf(k)<0)out.push(k)})}return out}""")
             check(len(opts) > 0, tag + " : des bobines proposées au clic sur une tête (%d)" % len(opts))
             btn = []; pick = None
             for k in opts:
                 ch, v = k.split("|", 1)
                 if v not in T or T[v].get("ace") is None: continue
-                okc = pg.evaluate("""p=>{var e=document.querySelectorAll('#pmap .head[data-h]');for(var i=0;i<e.length;i++){e[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));
+                okc = pg.evaluate("""p=>{var e=document.querySelectorAll('#pmap .head[data-h]');for(var i=0;i<e.length;i++){e[i].dispatchEvent(new MouseEvent('click',{bubbles:true}));var gl=document.getElementById('gdlist');if(gl)gl.click();
                     var b=document.querySelector('#hpop .hpl div[data-ch="'+p[0]+'"][data-v="'+p[1]+'"]');if(b){b.dispatchEvent(new MouseEvent('click',{bubbles:true}));return true}}return false}""", [ch, v])
                 pg.wait_for_timeout(250)
                 btn = pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('.cwarn .usb button'),function(b){return {x:b.innerText,ch:b.dataset.ch,v:b.dataset.v}})")

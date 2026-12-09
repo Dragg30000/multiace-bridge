@@ -5,6 +5,7 @@
    manuelles / chargeurs ignorées.
 2. Panneau dans Chrome (fr, en) : bouton dans la fiche d'une tête, deux clics, message reset_heads envoyé, grisé
    pendant l'impression."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, sys, tempfile, time, types
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

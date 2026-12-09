@@ -2,6 +2,7 @@
 1. Python avec un faux Moonraker (HTTP) : les bonnes routes, refus (chemins, impression en cours), erreurs « !! » lues.
 2. Panneau (Chrome) : arrêt d'urgence en deux clics, encadré « Redémarrer le firmware », écran « Erreurs de la U1 »,
    mode simple, anglais sans français. 3. Fenêtre « Tout voir » : « Supprimer » en deux clics."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, tempfile, time, types, threading, http.server
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
@@ -85,7 +86,7 @@ with sync_playwright() as pw:
         sent = lambda k: [m for m in pg.evaluate("window.__p") if m.get("command") == k]
         txt = lambda s: pg.evaluate("s=>{var e=document.querySelector(s);return e?e.innerText:''}", s)
         send(PREFS); send({"command": "state", "state": FIX, "host": "127.0.0.1:1"}); pg.wait_for_timeout(250)
-        check(vis(pg, "#es") and vis(pg, "#erb") and not vis(pg, "#esbox") and not vis(pg, "#errs"), lang + " : boutons « Arrêt d'urgence » et « Erreurs de la U1 » visibles")
+        check(vis(pg, "#es") and (vis(pg, "#erb") or vis(pg, '[data-tile="err"]')) and not vis(pg, "#esbox") and not vis(pg, "#errs"), lang + " : boutons « Arrêt d'urgence » et « Erreurs de la U1 » visibles")
         if lang == "fr":
             pg.click("#es"); pg.wait_for_timeout(100)
             check(not sent("estop") and "Confirmer" in txt("#es"), "fr : premier clic : rien envoyé, demande de confirmation")
@@ -109,7 +110,7 @@ with sync_playwright() as pw:
             pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
             check(not vis(pg, "#errs"), "fr : Échap ferme l'écran")
             send(dict(PREFS, ui_light=True)); pg.wait_for_timeout(200)
-            check(vis(pg, "#es") and vis(pg, "#erb"), "fr : mode simple : les deux boutons restent visibles")
+            check(vis(pg, "#es") and (vis(pg, "#erb") or vis(pg, '[data-tile="err"]')), "fr : arrêt d'urgence et erreurs toujours à portée (0.69.0 : tuile Erreurs)")
         else:
             pg.click("#es"); pg.click("#erb"); send({"command": "errors", "items": [], "klippy": {}}); send({"command": "done", "ok": True, "estop": True, "text": "x"}); pg.wait_for_timeout(150)
             body = txt("#secb") + txt("#errs") + txt("#esbox")

@@ -4,6 +4,28 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.1 (09/12/2026)
+Les 0.67.11, 0.68.0 et 0.69.0 étaient des versions de test privées : tout ce qu'elles apportaient est dans celle-ci.
+
+**Une seule interface, simple et complète** (plus de bascule « Simple | Complet ») :
+- **Panneau** : le **reste de chaque bobine en couleur** (la partie utilisée est grisée, on voit toujours la couleur), le **numéro du slot**, **« T2 » sur la bobine qui est dans une tête**, et **six tuiles** avec icône sous la carte : Plateau (calibration, descente), Caméra (caméra, écran, relancer, caméra en grand), Bobines (« Mes bobines »), Historique, Séchage, Erreurs. Carte d'avancement compacte (Pause, Arrêter, caméra en grand sur une ligne). **Mode tête** : une colonne par tête avec sa source (MMU et ses slots, ou chargeur latéral).
+- **Clic sur une bobine = fiche + éditeur** (plus de bouton « Modifier ») : couleur en un clic, matière et type en boutons, **curseur « Reste »** avec « Bobine neuve », et une **recherche intelligente** dans la table des bobines (couleur en français ou en anglais, marque, « #43 », « mmu 1 slot 2 », « stock », « plus de 500 g », dans n'importe quel ordre, avec ou sans accents). La fiche ne bouge plus pendant la saisie.
+- **Fenêtre d'impression** en deux colonnes : les bobines à gauche avec **« Maintenant | Proposée par la U1 »** sur la même carte, le plan choisi par la U1 à droite avec **« Comparer les plans »**, puis Au départ (le détail d'une case n'apparaît que si elle est cochée), À la fin, Réglages de l'imprimante (repliés, avec un résumé).
+- **Glisser un filament sur une bobine** de la carte de la fenêtre pour l'imposer (la bobine ne bouge pas, c'est la sélection qui change).
+- **Bouton « Guide »** : le guide d'utilisation (PDF) **dans la langue du plugin** (7 langues ; anglais pour une autre langue).
+
+**U1 sans multiACE** : le panneau montre l'impression, la caméra, l'écran, l'historique et les 4 têtes, avec **Charger / Décharger une tête** (la commande de la U1, `FEED_AUTO`, refusée pendant une impression) ; à l'export, la **fenêtre d'impression de Bridge** : la tête de chaque filament et ce que la U1 a dedans, calibrations du plateau et du débit, timelapse, déchargement à la fin, réglages de l'imprimante, Lancer ou Envoyer sans lancer. Option « Fenêtre d'impression de Bridge aussi sans multiACE » (décochée : OrcaSlicer envoie comme d'habitude).
+
+**Aussi :**
+- **Onglet « U1 »** dans OrcaSlicer (option, décochée par défaut) : la caméra en grand avec une étiquette par tête, la progression, et le résumé de la dernière impression avec une photo.
+- **« Me prévenir à la fin de l'impression »** : notification Windows et OrcaSlicer à la fin, à l'annulation, en pause ou sur erreur (PC allumé avec OrcaSlicer ouvert).
+- **« Ventilateurs du capot »** au départ de chaque impression (multiACE 1.99).
+- **« MMU » et « slot »** partout, comme multiACE.
+- **Espagnol, italien et japonais** : 7 langues. Textes qui restaient en français dans les autres langues corrigés ; dans « Ma U1 (buses vissées) », choisir « Haut débit » marche maintenant dans toutes les langues.
+- **« Proposer une évolution »** : une page GitHub déjà remplie, que tu envoies toi-même.
+- **multiACE 1.99** pris en charge (le mode multi passe par son planificateur par tête).
+- Tests : 76 suites OK avec le vrai code de multiACE servi par une fausse U1, et une matrice de simulations : 1 à 4 MMU × mode multi et mode tête × 4, 8, 16, 20 couleurs × petit fichier et fichier de 100 Mo, plus une U1 sans multiACE. Pas encore vérifié sur une vraie U1 : charger / décharger sans multiACE, la fenêtre sans multiACE, la notification Windows, l'onglet « U1 ».
+
 ## 0.67.10 (07/12/2026)
 La 0.67.9 était une version de test privée.
 - **Nouveau : « Auto-refill : autre couleur permise »**, dans la fenêtre d'impression, rubrique « Réglages de l'imprimante », juste sous « Auto-refill de la U1 ». C'est l'option de la U1 « Autoriser l'auto-refill avec d'autres couleurs » (`SET_PRINT_PREFERENCES REPLENISH_IGNORE_COLOR`) : quand une bobine est finie et qu'aucune tête n'a la même couleur, la U1 prend une tête de même marque et même matière, de la couleur la plus proche. La case montre l'état enregistré sur la U1 et l'enregistre en un clic, comme sur son écran ; elle est cachée si la U1 ne connaît pas ce réglage. Le « Quad Replenish » de multiACE n'est pas concerné : il recharge toujours depuis une voie de même matière et même couleur.

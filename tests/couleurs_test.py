@@ -1,5 +1,6 @@
 """0.41.2 (privée) : avertissement « couleurs différentes du projet », sans bloquer l'envoi, avec le plan Optimisé comme solution.
 Vrai code multiACE de la U1 sur le cas de Dragg : projet 8 couleurs, pas de rouge, d'orange ni de bleu dans les ACE."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, sys, time
 exec(open("/home/claude/prive/test/couleurs_scenario.py").read().split('if __name__ == "__main__":')[0])
 from playwright.sync_api import sync_playwright
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     ok(pg.locator("#pmap .wb").count() == 3 and all(s in mt for s in ("remplace Rouge", "remplace Orange", "remplace Bleu")),
        "carte : repère et couleur remplacée sur les 3 bobines")
     ok("filaments 3, 5" in mt and "filaments 2, 6" in mt, "carte : tous les filaments d'une bobine partagée")
-    st = pg.inner_text(".start")
+    st = pg.evaluate("()=>document.querySelector('.start').textContent")   # 0.69.0 : détail du PA replié tant que la case n'est pas cochée
     ok("Jaune (remplace Orange)" in st and "Violet (remplace Bleu)" in st and "Marron (remplace Rouge)" in st, "« Au départ » : la vraie bobine et ce qu'elle remplace")
     ok(st.count("arrive pendant") == 2, "« Au départ » : une ligne par bobine qui arrive pendant l'impression (%d)" % st.count("arrive pendant"))
     pg.click("#mo"); ok(not pg.is_disabled("#up"), "envoyer sans lancer : possible"); pg.click("#mo")

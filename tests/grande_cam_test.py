@@ -5,6 +5,7 @@
 3. Fenêtre (Chrome) : caméra, barre de progression du panneau, capot (mode, verrou hors impression), lumière gardée
    pendant la détection IA, curseurs, babystep, Arrêter en deux clics, Échap, sans capot, sans /print-control,
    écran étroit, anglais sans français."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, importlib.util, json, os, re, sys, tempfile, time, types, threading, http.server, base64
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),
@@ -183,6 +184,7 @@ with sync_playwright() as pw:
                   "fr : hors impression, mode du capot : curseurs bloqués, raison ; pas de barre ; lumière libre")
             d3 = copy.deepcopy(data); d3["pc"]["enclosure"]["attached"] = False; send(pg, d3); time.sleep(0.2)
             check(not vis(pg, "#enc") and vis(pg, "#live2"), "fr : sans capot branché : pas de bloc Capot, réglages en direct présents")
+            check(pg.evaluate("getComputedStyle(document.getElementById('enc')).display") == "none", "fr : sans capot branché : bloc Capot vraiment caché (0.68.0)")
             d4 = {"command": "data", "host": HOST, "origin": "http://" + HOST, "prog": PROG, "pc": None, "nopc": True}; send(pg, d4); time.sleep(0.2)
             check(vis(pg, "#nopc") and not vis(pg, "#live2") and not vis(pg, "#enc") and not vis(pg, "#light") and vis(pg, "#progBox"),
                   "fr : multiACE sans /print-control : phrase, seulement caméra et avancement")

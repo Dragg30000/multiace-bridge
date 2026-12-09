@@ -6,6 +6,7 @@
    un autre fichier, une autre U1, la fenêtre fermée ou l'impression lancée ;
 2. Chrome : bouton dans la carte du geste (placement pas à pas) : le geste redevient à faire ; dans la liste des
    gestes ; sous « Les bobines sont en place » (bobines relues) ; échec affiché ; anglais, allemand, chinois."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, importlib.util, json, os, sys, tempfile, threading, types
 
 S = tempfile.mkdtemp()

@@ -5,6 +5,7 @@ Vérifie : cases « Au départ » lues sur la U1 (pas tant qu'elle a les valeurs
 gardé sur la U1, plans recalculés) ; cadenas sur les voies verrouillées ; « non définie » pour une voie occupée sans
 matière connue ; alerte de sous-type différent quand les deux sont connus ; rien de nouveau sur une U1 1.94 ; la
 fenêtre et le panneau dans Chrome, en 4 langues, et le mode guidé."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys, time
 src = open("/home/claude/prive/test/u1code_test.py").read()
 exec(src.split('ALL = {"bed": True, "flow": True, "cam": True}')[0])

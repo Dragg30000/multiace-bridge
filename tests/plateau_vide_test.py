@@ -3,6 +3,7 @@ Vérifie : la calibration n'envoie rien de plus qu'avant (pas de contrôle de la
 prise de tête : retirés après la 0.58.0, « trop risqué ») ; « (homing automatique fait avant) » traduit ; le panneau
 dans Chrome : « Plateau vide ? », photo de la caméra rafraîchie, consigne, 20 s pour confirmer, boutons fixes qui
 reprennent leur nom, bouton armé lisible sous la souris, caméra indisponible."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, types, tempfile, importlib.util, json, http.server, threading, time, os, re
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object), slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object), base=object, plugin=lambda c: c, host=types.SimpleNamespace(plugin=types.SimpleNamespace(storage=lambda: S)))

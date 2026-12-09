@@ -1,4 +1,5 @@
 """0.35 : fenetre U1 complete (bobines imposees, buses, PA, maillage zone, envoi sans lancer)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, re, json, time, tempfile, shutil
 exec(open("/home/claude/prive/test/u1code_test.py").read().split("plans = {k")[0])
 # --- infos du fichier
@@ -146,6 +147,10 @@ LIVE["cost_params"] = {}
 SRC.clear(); SRC.update(postprocess=open(ROOT + "/tools/post_process_virtual_toolheads.py").read(), core=open(ROOT + "/web/backend/preflight_core.py").read())
 import os as _os
 SRC["swap_cost"] = open(ROOT + "/tools/swap_cost.py").read()
+if _os.environ.get("MA_REF"):       # 0.68.0 : même version de multiACE que le début du test (v1.91 : plan « slicer »)
+    import subprocess as _sp
+    for _k, _p in (("postprocess", "tools/post_process_virtual_toolheads.py"), ("core", "web/backend/preflight_core.py"), ("swap_cost", "tools/swap_cost.py")):
+        SRC[_k] = _sp.check_output(["git", "-C", "/home/claude/src/multiACE", "show", "%s:multiace/%s" % (_os.environ["MA_REF"], _p)]).decode()
 mb._u1code.update(sha=None); mb._LANG["v"] = "fr"
 W = mb._U1PF; sent = []; W._send = lambda d: sent.append(d)
 W.start(g, "real.gcode", host, delay=0); time.sleep(10); d = sent[-1]

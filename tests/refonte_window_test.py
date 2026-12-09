@@ -1,4 +1,5 @@
 """0.41 (refonte, privée) : fenêtre de préparation sur une vraie proposition du code multiACE."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, time
 exec(open("/home/claude/prive/test/u1code_test.py").read().split("plans = {k")[0])
 from playwright.sync_api import sync_playwright

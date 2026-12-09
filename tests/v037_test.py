@@ -1,4 +1,5 @@
 """0.37.0 : outils virtuels (filaments 5+), « C'est fait » de la Disposition finale, file multiACE, calibration du chemin."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, re, json, time, os
 exec(open("/home/claude/prive/test/u1code_test.py").read().split("plans = {k")[0])
 from playwright.sync_api import sync_playwright
@@ -295,6 +296,7 @@ with sync_playwright() as p:
     pg.locator("[data-ch]:not([data-v=''])").nth(1).click(); pg.wait_for_timeout(100)
     m = pg.evaluate("window.__p")[-1]
     ok(m["a"] == "forced_est" and m["forced"], "choix d'une bobine -> demande de recalcul")
+    if pg.query_selector(".body.u2:not(.umo) .ucmp"): pg.click(".ucmp")      # 0.69.0 : les autres plans sont dans « Comparer les plans »
     ok("calcul avec tes choix" in pg.inner_text(".stats"), "en attente : « calcul avec tes choix… »")
     pg.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "fest", "key": m["key"], "res": {"swaps": 123, "estimate": {"total_s": 36000, "added_s": 3600}}}); pg.wait_for_timeout(100)
     t = pg.inner_text(".stats")

@@ -7,6 +7,7 @@ fichiers jamais imprimés, file de multiACE exclue, fichier disparu, favoris), l
 (route de multiACE, refus si bobines déplacées sans « quand même », fichier disparu, impression en cours, noms
 refusés), les étoiles (clé mr:/ma: de multiACE), la carte du panneau (FR/EN/DE/ZH, 320 et 280 px, deux clics, étoile,
 « Tout voir », repli), la fenêtre « Tout voir » (filtres, recherche, deux clics, messages), l'icône."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import sys, types, tempfile, importlib.util, json, http.server, threading, time, os, re, io, copy, urllib.parse
 S = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object), slicing=types.SimpleNamespace(SlicingPipelineCapabilityBase=object), script=types.SimpleNamespace(ScriptPluginCapabilityBase=object), base=object, plugin=lambda c: c, host=types.SimpleNamespace(plugin=types.SimpleNamespace(storage=lambda: S)))
@@ -266,13 +267,16 @@ with sync_playwright() as pw:
             pg.goto("file:///home/claude/testdata/hist_%s.html" % lang); pg.wait_for_timeout(150)
             send = lambda m: pg.evaluate("m=>window.__h.forEach(f=>f(m))", m)
             send({"command": "prefs", "host": HOST, "screen": "off", "camera": "off", "compact": False, "auto_home": True, "folds": {}, "progress": True})
-            send({"command": "state", "state": STATE, "host": HOST, "hist": P4}); pg.wait_for_timeout(500)
+            send({"command": "state", "state": STATE, "host": HOST, "hist": P4}); pg.wait_for_timeout(200)
+            if pg.query_selector('[data-tile="hist"]:not(.on)'):   # 0.69.0 : l'historique est dans sa tuile
+                pg.click('[data-tile="hist"]')
+            pg.wait_for_timeout(300)
             W_ = WORDS[lang]
             info = pg.evaluate("""()=>{var c=document.querySelector('#hist .hist');if(!c)return null;var rows=[].map.call(c.querySelectorAll('.hr'),function(r){
                 var b=r.querySelector('button[data-act="reprint"]');return {name:r.querySelector('.hn').textContent,btn:b?b.textContent:null,force:b?b.dataset.force:null,
                 meta:r.querySelector('.hmeta').textContent,ck:r.querySelector('.hck').textContent,star:!!r.querySelector('[data-hfav]'),band:!!r.querySelector('.hbd'),dots:r.querySelectorAll('.hcs .fd').length,
                 img:!!(r.querySelector('.hth img')&&r.querySelector('.hth img').naturalWidth),over:r.scrollWidth>r.clientWidth+1}});
-                return {h2:c.querySelector('h2').textContent,all:c.querySelector('#hAll').textContent,rows:rows,after:document.getElementById('hist').previousElementSibling.id}}""")
+                return {h2:c.querySelector('h2').textContent,all:c.querySelector('#hAll').textContent,rows:rows,after:(document.getElementById('hist').previousElementSibling||{id:'tuile'}).id}}""")
             check(info and info["h2"] == W_[0] and info["all"] == W_[1] and len(info["rows"]) == 4, "%s %d px : carte « %s », 4 lignes" % (lang, width, info and info["h2"]))
             r0, r1, r2, r3 = info["rows"]
             check(r0["btn"] == W_[4] and W_[5] in r0["meta"] and not r0["star"], "%s %d px : jamais imprimé : « %s », sans étoile" % (lang, width, r0["btn"]))

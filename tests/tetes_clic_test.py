@@ -6,6 +6,7 @@ Mode multi (cas 2 de conseil_scenario) et mode tête (head_scenario), en mode co
   « Automatique » → retour au choix de la U1 ; « Fermer » ; clavier (Entrée) ;
 - pas de menu en mode guidé ; mode light : « Placer pas à pas » en haut de la colonne Bobines si un plan le demande ;
 - anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())      # mb, d_cas2 (mode multi)
 HS = {"__name__": "tc"}
@@ -26,13 +27,19 @@ def url(dd, nm, lang):
     mb._LANG["v"] = "fr"
     return "file:///home/claude/testdata/%s.html" % nm
 vis = lambda pg, s: pg.evaluate("s=>{var e=document.querySelector(s);if(!e)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}", s)
+def openHead(pg, h, wait=150):      # 0.67.11 : un clic sur une tête choisit son filament (glisser_bobine) ; « Liste des bobines » ouvre la fiche
+    if vis(pg, "#gdx"):
+        pg.click("#gdx"); pg.wait_for_timeout(wait)
+    pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(wait)
+    if vis(pg, "#gdlist"):
+        pg.click("#gdlist"); pg.wait_for_timeout(wait)
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
     for nm, d0 in (("multi", d_cas2), ("tete", d_head)):
         can = d0.get("can_force") if nm == "multi" else ((d0.get("report") or {}).get("_h") or {}).get("can_force")
         print("   %s : can_force=%s" % (nm, can))
-        for light in (False, True):
+        for light in ((False,) if "function uniCols(" in mb.U1_PAGE else (False, True)):   # 0.69.0 : plus de mode light
             for lang in (("fr", "en") if not light else ("fr",)):
                 tag = "%s/%s/%s" % (nm, "light" if light else "complet", lang)
                 d = copy.deepcopy(d0); d["view"] = "pro"; d["ui_light"] = light
@@ -45,7 +52,7 @@ with sync_playwright() as pw:
                     pg.close(); continue
                 check(bool(heads) and pg.query_selector("#pmap.hpk") is not None, tag + " : têtes cliquables (%s)" % sorted(set(heads)))
                 h = heads[0]
-                pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(200)
+                openHead(pg, h, 200)
                 blocks = pg.evaluate("()=>document.querySelectorAll('#hpop .hpf').length")
                 title = pg.inner_text("#hpop .hph b") if vis(pg, "#hpop") else ""
                 check(vis(pg, "#hpop") and blocks >= 1 and title == (("Bobine de T%d" if lang == "fr" else "Spool for T%d") % (h + 1)),
@@ -64,7 +71,7 @@ with sync_playwright() as pw:
                 check(not vis(pg, "#hpop"), tag + " : menu refermé après le choix")
                 if nm == "tete":
                     check(pg.evaluate("()=>(document.querySelector('.pr.on')||{dataset:{}}).dataset.plan") == "loadout", tag + " : mode tête → plan « Comme chargé »")
-                pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(150)
+                openHead(pg, h)
                 sel = pg.evaluate("()=>{var e=document.querySelector('#hpop .hpl div.sel[data-ch=\"%s\"]');return e?e.dataset.v:null}" % opt[0])
                 check(sel == opt[1], tag + " : la bobine choisie est cochée en rouvrant")
                 if light:
@@ -72,17 +79,20 @@ with sync_playwright() as pw:
                 if light:   # 0.62.1 : mode simple, bobine imposée → « Revenir au choix de la U1 » visible, pas « Choisir les bobines moi-même »
                     check(vis(pg, "#unforce") and not vis(pg, "#fo"), tag + " : « Revenir au choix de la U1 » visible en mode simple")
                 pg.click('#hpop .hpl div[data-ch="%s"][data-v=""]' % opt[0]); pg.wait_for_timeout(200)
-                pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(150)
+                openHead(pg, h)
                 sel2 = pg.evaluate("()=>{var e=document.querySelector('#hpop .hpl div.sel[data-ch=\"%s\"]');return e?e.dataset.v:null}" % opt[0])
                 check(sel2 == "", tag + " : « Automatique » → choix de la U1")
                 pg.click("#hpx"); pg.wait_for_timeout(100)
-                pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(120); pg.click("#hpx"); pg.wait_for_timeout(120)
+                openHead(pg, h, 120); pg.click("#hpx"); pg.wait_for_timeout(120)
                 check(not vis(pg, "#hpop"), tag + " : « Fermer »")
                 pg.focus('#pmap .head[data-h="%d"]' % h); pg.keyboard.press("Enter"); pg.wait_for_timeout(150)
-                check(vis(pg, "#hpop"), tag + " : au clavier (Entrée)")
+                check(vis(pg, "#gdban") or vis(pg, "#hpop"), tag + " : au clavier (Entrée)")
+                if vis(pg, "#gdlist"):
+                    pg.click("#gdlist"); pg.wait_for_timeout(150)
+                check(vis(pg, "#hpop"), tag + " : au clavier, puis « Liste des bobines »")
                 pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(120)
                 check(not vis(pg, "#hpop"), tag + " : reclic sur la tête → refermé")
-                pg.click('#pmap .head[data-h="%d"]' % h); pg.wait_for_timeout(120)
+                openHead(pg, h, 120)
                 pg.click('#hpop .hpl div[data-ch="%s"][data-v="%s"]' % (opt[0], opt[1])); pg.wait_for_timeout(200)
                 pg.click("#mo"); pg.wait_for_timeout(100)
                 if pg.evaluate("()=>{var b=document.getElementById('up');return !!b&&!b.disabled}"):
@@ -104,7 +114,7 @@ with sync_playwright() as pw:
 
     # 0.61.2 : clic sur une bobine (charger / décharger) et sur « ACE n » (séchage), mode complet et light
     for nm, d0 in (("multi", d_cas2), ("tete", d_head)):
-        for light in (False, True):
+        for light in ((False,) if "function uniCols(" in mb.U1_PAGE else (False, True)):   # 0.69.0 : plus de mode light
             tag = "%s/%s" % (nm, "light" if light else "complet")
             d = copy.deepcopy(d0); d["view"] = "pro"; d["ui_light"] = light
             pg = br.new_page(viewport={"width": 1220, "height": 1500}); errs = []
@@ -195,8 +205,8 @@ with sync_playwright() as pw:
             pg.close()
 
     # mode light : « Placer pas à pas » en haut de la colonne Bobines quand le plan le demande
-    found = False
-    for nm, d0 in (("multi", d_cas2), ("tete", d_head)):
+    found = "function uniCols(" in mb.U1_PAGE          # 0.69.0 : plus de mode light (le pas à pas : ideal_test, gestes_test)
+    for nm, d0 in (() if found else (("multi", d_cas2), ("tete", d_head))):
         d = copy.deepcopy(d0); d["view"] = "pro"; d["ui_light"] = True
         pg = br.new_page(viewport={"width": 1220, "height": 1500}); pg.goto(url(d, "tc_p_" + nm, "fr")); pg.wait_for_selector(".pr[data-plan]", timeout=8000)
         for k in pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('.pr[data-plan]:not(.off)'),function(e){return e.dataset.plan})"):

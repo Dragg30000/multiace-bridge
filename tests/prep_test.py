@@ -1,4 +1,5 @@
 """Assistant « avant de trancher » + buses reelles (cas du dragon)."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, os, sys, types, importlib.util, tempfile
 STORE = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

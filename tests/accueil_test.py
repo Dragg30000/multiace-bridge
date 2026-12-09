@@ -4,6 +4,7 @@
 2. panneau dans Chrome : écran ouvert si mode_ask, animation qui alterne Complet / Simple, « Simple » → mode simple
    gardé et écran fermé ; « Complet » ; « Garder le mode actuel » et Échap ; pas d'écran sans mode_ask ; mouvements
    réduits : pas d'animation ; anglais, allemand ; bouton du haut « Simple | Complet »."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import importlib.util, json, os, re, sys, tempfile, types
 S0 = tempfile.mkdtemp()
 sys.modules["orca"] = types.SimpleNamespace(pages=types.SimpleNamespace(PagesPluginCapabilityBase=object),

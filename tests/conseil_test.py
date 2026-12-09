@@ -1,4 +1,5 @@
 """0.41.4 : l'avertissement dit quoi poser et où quand « Optimisé » ne donne pas les bonnes couleurs."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, sys
 exec(open("/home/claude/prive/test/conseil_scenario.py").read())
 from playwright.sync_api import sync_playwright

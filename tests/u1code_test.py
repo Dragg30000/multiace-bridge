@@ -9,6 +9,11 @@ ROOT = "/home/claude/src/multiACE/multiace"
 SRC = {"postprocess": open(ROOT + "/tools/post_process_virtual_toolheads.py").read(),
        "core": open(ROOT + "/web/backend/preflight_core.py").read(),
        "swap_cost": open(ROOT + "/tools/swap_cost.py").read()}
+if os.environ.get("MA_REF"):        # 0.68.0 : code de la U1 d'une version donnée (ex. v1.91 : plan « slicer » en mode multi), clone à jour (v1.99)
+    import subprocess as _sp
+    SRC = {k: _sp.check_output(["git", "-C", "/home/claude/src/multiACE", "show", "%s:multiace/%s" % (os.environ["MA_REF"], p_)]).decode()
+           for k, p_ in (("postprocess", "tools/post_process_virtual_toolheads.py"), ("core", "web/backend/preflight_core.py"),
+                         ("swap_cost", "tools/swap_cost.py"))}
 def ok(c, m): print(("PASS " if c else "FAIL ") + m)
 LIVE = {"live_slots": [{"ace": 0, "slot": i, "material": "PLA", "color": c} for i, c in enumerate(["#eff0f1", "#000000", "#e02020", "#009639"])]
         + [{"ace": 1, "slot": i, "material": "PLA", "color": c} for i, c in [(1, "#f7d959"), (2, "#927968"), (3, "#ff8da1")]],

@@ -6,6 +6,7 @@ faux OrcaSlicer, pages dans Chrome (français et anglais).
 4. fenêtre d'impression : « Imprimer sur », analyse refaite avec les bobines de l'autre U1, choix gardé pour le profil ;
 5. réglages de départ : premier lancement, Tester, Enregistrer, fermer, nouvelle option après une mise à jour, langue ;
 6. Chrome : panneau à deux U1 (cartes, caméra de l'autre U1), fenêtre d'impression, fenêtre de réglages, une seule U1."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import http.server, importlib.util, io, json, os, shutil, sys, tempfile, threading, time, types
 
 fails = 0
@@ -311,7 +312,7 @@ check(dd["u1s"] == [{"host": HA, "name": ""}] and dd["fresh"] == [] and dd["seen
 mb.maybe_open_setup(); check(len(WINS) == 1, "déjà ouverte : pas une deuxième")
 S_ = mb._SETUP
 S_.on_message({"a": "probe", "i": 0, "host": HA})
-check(SW.posts[-1] == {"type": "probe", "i": 0, "ok": True, "host": HA, "web": "1.94-test", "name": "U1-A"}, "Tester : multiACE 1.94-test répond")
+check(SW.posts[-1] == {"type": "probe", "i": 0, "ok": True, "host": HA, "web": "1.94-test", "name": "U1-A", "noma": False}, "Tester : multiACE 1.94-test répond")   # 0.68.0 : noma (U1 sans multiACE)
 S_.on_message({"a": "probe", "i": 1, "host": "pas une ip !!"})
 check(SW.posts[-1]["ok"] is False and "Adresse invalide" in SW.posts[-1]["text"], "Tester : adresse invalide")
 S_.on_message({"a": "probe", "i": 1, "host": "127.0.0.1:1"})
@@ -321,7 +322,8 @@ check(SW.posts[-1]["ok"] is False and SW.posts[-1]["i"] == 1 and mb.setup_missin
 S_.on_message({"a": "save", "u1s": [{"host": HA, "name": "Atelier <b>"}, {"host": " http://%s/ " % HB, "name": "Bureau"}, {"host": "", "name": ""}],
                "opts": {"progress": False, "auto_home": True, "ace_guard": "oui"}, "camera": "bottom", "screen": "zz", "lang": "en"})
 st = mb.load_settings()
-check(SW.posts[-1] == {"type": "saved", "ok": True} and [p["host"] for p in st["printers"]] == [HA, HB]
+check({k: v for k, v in SW.posts[-1].items() if k != "restart"} == {"type": "saved", "ok": True} and not SW.posts[-1].get("restart")   # 0.68.1 : restart (onglet U1)
+      and [p["host"] for p in st["printers"]] == [HA, HB]
       and [p["name"] for p in st["printers"]] == ["Atelier b", "Bureau"] and st["host"] == HA,
       "Enregistrer : deux U1 (adresse nettoyée, nom sans balise, ligne vide ignorée)")
 check(st["progress"] is False and st["auto_home"] is True and st["ace_guard"] is True and st["camera"] == "bottom"
@@ -452,7 +454,7 @@ with sync_playwright() as pw:
         check(pg4.query_selector(".tgt") is None, lang + " : une seule U1 : pas de choix")
         # réglages de départ
         dd = {"lang": lang, "langs": ["auto", "fr", "en"], "u1s": [{"host": HA, "name": "Atelier"}], "opts": {"u1_code": True, "auto_pipeline": True,
-              "progress": True, "ace_guard": True, "auto_home": False, "auto_panel": True, "restore_marks": True}, "camera": "off", "screen": "top", "seen": True, "fresh": ["screen", "u1s"]}
+              "progress": True, "ace_guard": True, "notify": True, "auto_home": False, "auto_panel": True, "restore_marks": True, "noma_window": True}, "camera": "off", "screen": "top", "seen": True, "fresh": ["screen", "u1s"]}
         pg5 = br.new_page(viewport={"width": 640, "height": 820}); e5 = []; pg5.on("pageerror", lambda e: e5.append(str(e)))
         html = mb.DEPART_PAGE.replace("__VERSION__", mb.VERSION)
         pg5.goto(page(html, "plus_depart_" + lang, dd)); pg5.wait_for_timeout(250)
@@ -462,8 +464,8 @@ with sync_playwright() as pw:
         news = pg5.evaluate("()=>document.querySelectorAll('.new').length")
         check(news == 2, lang + " : deux options « Nouveau » (U1, écran)")
         opts = pg5.evaluate("()=>[].map.call(document.querySelectorAll('[data-o]'),i=>[i.dataset.o,i.checked])")
-        check(opts == [["u1_code", True], ["restore_marks", True], ["auto_pipeline", True], ["progress", True], ["ace_guard", True], ["auto_home", False], ["auto_panel", True]],
-              lang + " : cases à leur valeur")
+        check(opts == [["u1_code", True], ["restore_marks", True]] + ([["noma_window", True]] if "noma_window" in mb.SETUP_OPTS else []) + [["auto_pipeline", True], ["progress", True], ["ace_guard", True], ["notify", True], ["auto_home", False], ["auto_panel", True]] + ([["u1_tab", False]] if "u1_tab" in mb.SETUP_OPTS else []),   # 0.68.0 : notify ; 0.68.1 : u1_tab
+              lang + " : cases à leur valeur %s" % opts)
         check(pg5.evaluate("document.getElementById('scr').value") == "top" and pg5.evaluate("document.getElementById('cam').value") == "off", lang + " : caméra et écran")
         txt = pg5.inner_text("body")
         check(("Homing automatique si nécessaire" if fr else "Auto homing when needed") in txt and
@@ -484,6 +486,10 @@ with sync_playwright() as pw:
                "camera": "bottom", "screen": "top", "lang": lang}
         if "restore_marks" in mb.SETUP_OPTS:       # 0.65.1 : option « Fichiers restaurables »
             exp["opts"]["restore_marks"] = True
+        if "notify" in mb.SETUP_OPTS:              # 0.68.0 : « Me prévenir à la fin de l'impression »
+            exp["opts"]["notify"] = True
+        if "noma_window" in mb.SETUP_OPTS:         # 0.69.0 : fenêtre de Bridge aussi sans multiACE
+            exp["opts"]["noma_window"] = True
         if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
             exp["print_view"] = "pro" if "mode guidé désactivé" in mb.DEPART_PAGE else "ask"     # 0.62.3 : option « Mode guidé »
         check(sv == [exp], lang + " : Enregistrer : %s" % sv)

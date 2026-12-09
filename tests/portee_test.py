@@ -2,6 +2,7 @@
 En mode multi, la U1 calcule ses plans « par tête » et propose deux portées pour Optimisé, Par couche et Moins de
 mélange : « Bobines chargées » (plans_reorder, par défaut dans son Preflight web) et « Toutes les voies » (plans).
 La fenêtre montre le même choix, « Bobines chargées » par défaut, et l'impression passe la même portée au code de la U1."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, re, sys, time
 src = open("/home/claude/prive/test/u1code_test.py").read()
 exec(src.split('ALL = {"bed": True, "flow": True, "cam": True}')[0])

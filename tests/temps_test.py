@@ -5,6 +5,7 @@ U1 (Moonraker) : aucune vraie U1.
 3. panneau dans Chrome (horloge fixée), en quatre langues : « reste environ » dès 0 %, « écoulé », « fin vers »,
    « fin demain vers », « fin dans N jours », mélange estimation / avancement réel, sans estimation comme avant,
    carte étroite sans débordement."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import importlib.util, json, os, re, sys, tempfile, threading, time, types, http.server
 
 S = tempfile.mkdtemp()
@@ -96,7 +97,9 @@ with sync_playwright() as pw:
             def card(prog):
                 send({"command": "state", "state": FIX, "host": "127.0.0.1:1", "prog": prog}); pg.clock.run_for(120)
                 return pg.evaluate("""()=>{var e=document.getElementById('progTop');var q=function(s){return [].map.call(e.querySelectorAll(s),function(x){return x.textContent.replace(/\\u00a0/g,' ')})};
-                  return {m:q('.pgm span'),t:q('.pgt span'),title:(e.querySelector('.pgm .rem')||{}).title||'',over:e.scrollWidth>e.clientWidth+1}}""")
+                  var el=((e.querySelector('.pgm .rem')||{}).title)||((e.querySelector('.pgh')||{}).title)||'',en=q('.pgm .end');
+                  return {m:q('.pgm span:not(.end)'),t:e.querySelector('.pgt')?q('.pgt span'):[el.replace(/\u00a0/g,' ')].filter(Boolean).concat(en),
+                    title:(e.querySelector('.pgm .rem')||{}).title||'',over:e.scrollWidth>e.clientWidth+1}}""")   # 0.69.0 : écoulé en info-bulle, fin dans la ligne du temps restant
             base = {"state": "printing", "file": "pikachu+more+resistant - U1-by-Dragg_PLA_1h29.gcode", "layer": 0, "layers": 70, "strip": STRIP}
             a = card(dict(base, p=0, elapsed=60, est=5340))
             check(a["m"][1:] == [E["rem"] % "1 h 28"] and a["t"] == [E["el"] % "1 min", E["end"] % t1] and not a["over"],

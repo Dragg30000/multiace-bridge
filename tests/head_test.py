@@ -2,6 +2,7 @@
 Python : rapport accepté et complété, recalcul avec tes choix = calcul de la U1, fichier préparé identique à celui du
 Preflight web dans le navigateur (mode « head »), plan proposé refusé tant que les bobines ne sont pas posées, file
 d'impression. Fenêtre : carte par tête, plans, gestes, choix à la main, anglais."""
+exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import json, os, sys, time, tempfile, shutil
 exec(open("/home/claude/prive/test/head_scenario.py").read())
 FAILS = []
@@ -16,9 +17,13 @@ TMP = tempfile.mkdtemp()
 def direct(plan, assignment=None, copies=None):
     """Le chemin du Preflight web dans le navigateur (preflight_pyodide_worker.js : rewrite_pipeline mode « head »)."""
     a, b = os.path.join(TMP, "a.gcode"), os.path.join(TMP, "b.gcode")
-    out = core.rewrite_pipeline(pp, src_path=g, tmp_a=a, tmp_b=b, slicer_colors=colors, slicer_types=types,
-                                num_aces=naces, live_slots=LIVE["live_slots"], head_ctx=LIVE["head_ctx"], mode="head",
-                                head_assignment=assignment, head_plan=plan, meta=meta, head_copies=copies)
+    rj = core.restore_journal(pp) if hasattr(core, "restore_journal") else None    # 1.99 : marques, comme le navigateur
+    runj = getattr(core, "run_journaled", None) or (lambda j, fn, *x, **k: fn(*x, **k))
+    out = runj(rj, core.rewrite_pipeline, pp, src_path=g, tmp_a=a, tmp_b=b, slicer_colors=colors, slicer_types=types,
+               num_aces=naces, live_slots=LIVE["live_slots"], head_ctx=LIVE["head_ctx"], mode="head",
+               head_assignment=assignment, head_plan=plan, meta=meta, head_copies=copies)
+    if rj is not None:
+        out = core.finish_restore(rj, g, out, b if out == a else a)
     return open(out, "rb").read()
 
 def plugin(d, plan, forced=None):
@@ -72,7 +77,7 @@ ok("ACE_SWAP_HEAD HEAD=2" in txt and "ACE_SWAP_HEAD HEAD=0" not in txt, "T1 (cha
 # plan proposé : refusé tant que les bobines ne sont pas posées
 W.report, W.info, W.live_sig, W.job = rep, d["info"], mb._signature(LIVE), {"path": g, "name": "head.gcode", "host": host, "id": 1}
 replies = []; W._reply = lambda ok_, text, final=False, step=None: replies.append((ok_, text))
-UP.clear(); W._print("optimize", dict(PREFS), None, "upload")
+UP.clear(); W._print("optimize", dict(PREFS, scope="all"), None, "upload")      # 1.99 : « toutes les voies » (sinon bobines chargées)
 ok(replies and not replies[-1][0] and "place d'abord les bobines" in replies[-1][1] and not UP, "Optimisé sans les bobines en place : refusé (%s)" % replies[-1][1][:90])
 # on pose les bobines comme proposé, puis la U1 relit
 by = {(x["ace"], x["slot"]): dict(x) for x in LIVE_H2}
@@ -166,6 +171,10 @@ FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(
 def url(dd, nm, en=False):
     h = mb.U1_PAGE.replace("<head>", "<head>" + FAKE, 1).replace("__DATA__", json.dumps(dd).replace("</", "<\\/"))
     open("/home/claude/testdata/%s.html" % nm, "w").write(mb.i18n_page(h) if en else h); return "file:///home/claude/testdata/%s.html" % nm
+def scope_all(pg):
+    """multiACE 1.99 : plans proposés sur « Toutes les voies » (sinon sur les bobines chargées : rien à poser)."""
+    if pg.locator('[data-scope="all"]').count() and pg.get_attribute('[data-scope="all"]', "aria-checked") != "true":
+        pg.click('[data-scope="all"]'); pg.wait_for_timeout(150)
 mb._LANG["v"] = "fr"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1220, "height": 1400})
@@ -178,7 +187,7 @@ with sync_playwright() as p:
     ok(names[:2] == ["Comme chargé", "Optimisé"] and "Par couche" in names, "plans : %s" % names)
     ok("En arrière-plan" in pg.inner_text('.pr[data-plan="loadout"]').replace(" ", " "), "arrière-plan affiché pour un plan")
     ok(pg.is_checked('input[value="loadout"]') and not pg.is_disabled("#go"), "Comme chargé choisi, lancement possible")
-    pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(200)
+    scope_all(pg); pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(200)
     st = pg.inner_text(".steps").replace(" ", " ")
     ok("chargeur latéral de T1" in st and pg.locator(".steps [data-rl]").count() >= 1, "Optimisé : gestes, dont le chargeur latéral à charger")
     ok(pg.is_disabled("#go") and "Place les bobines d’abord" in pg.inner_text(".bar"), "Optimisé : lancement bloqué tant que les bobines ne sont pas posées")
@@ -202,11 +211,11 @@ with sync_playwright() as p:
     m = pg.evaluate("window.__p")[-1]
     ok(m.get("a") == "print" and m.get("plan") == "loadout" and m.get("forced") == {"3": "slot-1-0"}, "lancer : plan et choix envoyés")
     pg.evaluate("function(a){window.__orca_on_message({type:'fest',key:a,res:{error:'choix de bobine illisible'}})}", key); pg.wait_for_timeout(150)
-    ok("Tes choix : choix de bobine illisible" in pg.inner_text(".h2s").replace(" ", " "), "erreur de choix affichée")
+    ok("Tes choix : choix de bobine illisible" in pg.inner_text("#app").replace(" ", " "), "erreur de choix affichée")
     pg.goto(url(dc, "headc")); pg.wait_for_timeout(400)
     ok(pg.locator("#pmap .hmap").count() == 0 and pg.locator("#pmap .tray").count() == 2 and "(copie)" in pg.inner_text("#pmap"), "multi + copies : carte des voies, copies marquées")
     pg.goto(url(dm, "headm")); pg.wait_for_timeout(400)
-    pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(150)
+    scope_all(pg); pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(150)
     ok("T3, à la main" in pg.inner_text(".steps"), "tête à la main : geste « charge-la à la main »")
     pg.goto(url(d4, "head4")); pg.wait_for_timeout(400)
     ok("non connecté" in pg.inner_text("#pmap") and "l’ACE 4 n’est pas connecté" in pg.inner_text(".alerts"), "ACE non connecté signalé")
@@ -218,7 +227,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); pg = b.new_page(viewport={"width": 1220, "height": 1400})
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(url(d, "head1_en", en=True)); pg.wait_for_timeout(400)
-    pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(250)
+    scope_all(pg); pg.click('.pr[data-plan="optimize"]'); pg.wait_for_timeout(250)
     t = pg.inner_text("body")
     left = [w for w in FR if w in t]
     ok("Side feeder" in t and "In the background" in t and "As loaded" in t and not left, "anglais : rien en français (%s)" % left)
