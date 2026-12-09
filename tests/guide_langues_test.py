@@ -40,7 +40,7 @@ def scenes(br, lang):
     send(prefs); pg.wait_for_timeout(100); res["bienvenue"] = pg.evaluate(GET); pg.click('#acc [data-acc="0"]')
     send({"command": "state", "state": FIX, "host": "127.0.0.1:1", "prog": {"state": "printing", "p": 0.4, "file": "a.gcode", "layer": 10, "layers": 100, "elapsed": 600, "est": 3000}}); pg.wait_for_timeout(200)
     pg.click('[data-tile="bed"]'); res["panneau"] = pg.evaluate(GET); pg.click('[data-tile="cam"]'); res["cam"] = pg.evaluate(GET); pg.click('[data-tile="dry"]'); res["sechage"] = pg.evaluate(GET); pg.click('[data-tile="dry"]')
-    pg.click('[data-sp="0_0"]'); pg.wait_for_timeout(150); pg.click("#e_spbtn"); pg.fill("#e_q", "zzzz"); pg.wait_for_timeout(100); res["editeur"] = pg.evaluate(GET); pg.click("#e_spbtn"); pg.click("#sheet [data-close]")
+    pg.click('[data-sp="0_0"]'); pg.wait_for_timeout(150); pg.click("#e_mt"); pg.wait_for_timeout(50); pg.click("#e_spbtn"); pg.fill("#e_q", "zzzz"); pg.wait_for_timeout(100); res["editeur"] = pg.evaluate(GET); pg.click("#e_spbtn"); pg.click("#sheet [data-close]")
     send({"command": "state", "state": H, "host": "127.0.0.1:1"}); pg.wait_for_timeout(200); res["tete"] = pg.evaluate(GET)
     send(NM); pg.wait_for_timeout(200); pg.click('#noma [data-nf="1"]'); res["sans"] = pg.evaluate(GET)
     pg.close()

@@ -24,6 +24,7 @@
 - **Click a spool to edit it**: colour in one click, material and type as buttons, a **“Filament left” slider**, and a **smart search** in your spool table (colour in English or French, brand, #43, “mmu 1 slot 2”, “stock”, “more than 500 g”).
 - **Print window**: **“Now | Proposed by the U1”** on the same map, the plan the U1 picked, **“Compare the plans”**; drag a filament onto a spool to force it.
 - **U1 without multiACE**: load / unload a head, and Bridge's print window (head of each filament, calibrations, time-lapse, unload at the end).
+- **0.69.2**: drag a filament onto a spool **with the mouse** (works in OrcaSlicer's window), a lighter spool card (colour first, “More options” for the rest), and when no plan is possible the filaments to place and the missing material are shown above the map.
 - Also: the optional **“U1” tab** (big camera with the 4 heads, end-of-print summary), a **Windows notification** when the print ends, **top cover fans** (multiACE 1.99), **MMU / slot** everywhere, **Spanish, Italian, Japanese**, multiACE **1.99** supported.
 
 <p align="center"><img src="presentation/0.69/02_spool_editor_en.jpg" alt="Click a spool to edit it" width="820"></p>
