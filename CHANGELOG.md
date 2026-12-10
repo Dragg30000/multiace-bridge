@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.3 (10/12/2026)
+- **Logos sur les boutons du panneau** : un petit dessin devant Charger, Échanger, Décharger, Calibrer le débit, Modifier, Tout décharger, Remise à zéro, Lancer le séchage, et les boutons du plateau. Il reste pendant « Confirmer ? ».
+- **Moins d'appels directs à Windows** : la langue « auto » vient du réglage régional de Windows lu par Python, puis des variables d'environnement ; la taille de l'écran (fenêtres réduites sur un petit écran) vient du panneau et de la fenêtre d'impression, gardée pour les fois suivantes. La notification Windows de fin d'impression reste.
+- Petites différences : la langue « auto » suit maintenant le format régional de Windows (presque toujours la même que la langue de Windows ; sinon, choisis-la dans Options) ; tant que le panneau ou la fenêtre d'impression ne s'est pas ouvert une fois, les fenêtres gardent leur taille normale.
+- Tests : 78 suites OK (nouvelle : correctifs_0693_test).
+
 ## 0.69.2 (09/12/2026)
 La 0.69.1 n'a pas eu de release : tout ce qu'elle apporte (une seule interface, U1 sans multiACE, guide en 7 langues…) est dans celle-ci, voir plus bas. En plus, après les premiers essais :
 - **Glisser-déposer à la souris** dans la fenêtre d'impression : la fenêtre d'OrcaSlicer ne lançait pas le glisser-déposer du navigateur (la souris sélectionnait du texte). Maintenant la pastille du filament suit la souris, la bobine visée s'allume, on lâche. Un clic sans bouger reste « choisir le filament, puis la bobine ».
