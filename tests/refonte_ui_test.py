@@ -11,7 +11,7 @@ def ok(c, m):
     if not c: sys.exit(1)
 from playwright.sync_api import sync_playwright
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
-ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10", "0.67.11", "0.68.0", "0.68.1", "0.69.0", "0.69.1", "0.69.2"),
+ok(('version = "%s"' % mb.VERSION) in open("/home/claude/prive/multiace_bridge_any.py").read() and mb.VERSION in ("0.51.0", "0.52.0", "0.53.0", "0.54.0", "0.54.1", "0.54.2", "0.55.0", "0.56.0", "0.57.0", "0.57.1", "0.57.2", "0.58.0", "0.58.1", "0.58.2", "0.59.0", "0.59.1", "0.60.0", "0.61.0", "0.61.1", "0.61.2", "0.61.3", "0.62.0", "0.62.1", "0.62.2", "0.62.3", "0.62.4", "0.63.0", "0.64.0", "0.64.1", "0.65.0", "0.65.1", "0.65.2", "0.66.0", "0.67.0", "0.67.1", "0.67.2", "0.67.3", "0.67.4", "0.67.5", "0.67.6", "0.67.7", "0.67.8", "0.67.9", "0.67.10", "0.67.11", "0.68.0", "0.68.1", "0.69.0", "0.69.1", "0.69.2", "0.69.3"),
    "version " + mb.VERSION)
 _head = open("/home/claude/prive/multiace_bridge_any.py").read(1000)
 _nm = [l for l in _head.splitlines() if l.startswith("# name = ")][0]
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     pg.click('[data-pk="h:0"]'); pg.wait_for_timeout(50)
     pg.click('#sheet button[data-act=unload][data-head="0"]'); pg.click('#sheet button[data-act=unload][data-head="0"]')
     pg.click("#ua"); pg.click("#ua")
-    cmds = [m["command"] for m in P(pg)]
+    cmds = [m["command"] for m in P(pg) if m.get("command") != "screen"]      # 0.69.3 : taille de l'écran envoyée au début
     ok(cmds == ["load", "unload", "unload_all"], "trois actions à la suite : %s" % cmds)
     ok(pg.inner_text("#queue .qa b") == "x" and pg.is_visible("#queue .pbar"), "file : action en cours avec sa barre")
     ok(pg.evaluate("getComputedStyle(document.querySelector('button')).userSelect") == "none", "boutons non sélectionnables")
