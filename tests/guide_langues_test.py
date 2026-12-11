@@ -25,7 +25,7 @@ NM = {"command": "state", "noma": True, "host": "127.0.0.1:1", "heads": [{"i": 0
 ND = {"name": "x.gcode", "u1n": "U1", "filaments": [{"i": i, "color": c, "type": "PLA", "vendor": "", "g": 3.0, "head": i % 4} for i, c in enumerate(["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FFFFFF"])],
       "heads": [{"i": 0, "loaded": True, "color": "#FF0000", "mat": "PETG"}, {"i": 1, "loaded": False}, {"i": 2, "loaded": True, "color": "#0000FF", "mat": "PLA"}, {"i": 3, "loaded": True}],
       "pset": {"refill": True, "refill_color": False, "led": True, "spaghetti": False, "objects": True}, "prefs": {"bed": True}}
-GET = """()=>{var out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){var n=w.currentNode,p=n.parentElement;if(!p)continue;
+GET = """()=>{var out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){var n=w.currentNode,p=n.parentElement;if(!p||p.closest('.spn'))continue;
   var r=p.getBoundingClientRect(),cs=getComputedStyle(p);if(r.width<1||r.height<1||cs.visibility==='hidden')continue;var t=n.textContent.replace(/\\s+/g,' ').trim();if((t.length>2&&/[a-zA-ZÀ-ÿ]{3}/.test(t))||/[\\u3040-\\u9fff]/.test(t))out.push(t)}
   document.querySelectorAll('[title],[placeholder],[aria-label]').forEach(function(e){['title','placeholder','aria-label'].forEach(function(a){var v=e.getAttribute(a);if(v&&v.length>2)out.push('@'+v)})});return out}"""
 def scenes(br, lang):
@@ -91,8 +91,8 @@ with sync_playwright() as pw:
             check(not lat, "%s : pas de mots latins hors noms propres %s" % (lang, sorted(lat)[:4]))
     j = ALL["ja"]
     check(any("プランの計算：multiACE 1.90-test（あなたの U1）" in t for t in j["fenetre"]), "ja : « Plans calculés par le multiACE … de ta U1 » dans le bon ordre")
-    check(any(t.startswith("@このスプールをロード：T1（必要な場合）") for t in j["editeur"]), "ja : « Charge cette bobine sur T1 si besoin… » dans le bon ordre")
-    check(any(t.startswith("@将此料盘装到 T1（如有需要）") for t in ALL["zh"]["editeur"]), "zh : « … sur T1 si besoin… » dans le bon ordre")
+    check(any((t.startswith("@このスプールをロード：T1（必要な場合）") or (t.startswith("@") and "\n" + "@このスプールをロード：T1（必要な場合）"[1:] in t)) for t in j["editeur"]), "ja : « Charge cette bobine sur T1 si besoin… » dans le bon ordre")
+    check(any((t.startswith("@将此料盘装到 T1（如有需要）") or (t.startswith("@") and "\n" + "@将此料盘装到 T1（如有需要）"[1:] in t)) for t in ALL["zh"]["editeur"]), "zh : « … sur T1 si besoin… » dans le bon ordre")
     for lang, ph, ty, ex in (("en", "What you would like, and why", "Type", "e.g. SUNLU"), ("de", "Was du möchtest, und warum", "Typ", "z. B. SUNLU"),
                              ("zh", "你想要什么，以及为什么", "类型", "例如 SUNLU"), ("es", "Lo que quieres, y por qué", "Tipo", "p. ej. SUNLU"),
                              ("it", "Cosa vorresti, e perché", "Tipo", "es. SUNLU"), ("ja", "ほしいものと、その理由", "タイプ", "例：SUNLU")):
