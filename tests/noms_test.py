@@ -143,7 +143,7 @@ with sync_playwright() as pw:
             import copy as _cp
             f2 = _cp.deepcopy(FIX); a2 = _cp.deepcopy(FIX["aces"][0]); a2["idx"] = 1; f2["aces"].append(a2)
             send({"command": "state", "state": f2, "host": "127.0.0.1:1"}); pg.wait_for_timeout(200)
-            pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(100); pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(150)
+            pg.wait_for_timeout(500); pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(500); pg.click('#map [data-pk="s:0:1"]'); pg.wait_for_timeout(150)   # 0.69.4 : deux clics rapprochés = double-clic
             sh2 = re.sub(r"\s+", " ", pg.inner_text("#sheet"))
             hd2 = pg.evaluate("()=>{var p=document.querySelector('#map [data-pk=\"s:1:1\"]');return !!p}")
             if lang == "fr":
