@@ -4,6 +4,14 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.4 (11/12/2026)
+La 0.69.3 n'a pas eu de release : ses logos et ses correctifs sont dans celle-ci (voir plus bas).
+- **Boutons de la fiche en logo seul** (bobine, tête : Charger, Échanger, Décharger, Calibrer le débit, Tout décharger, Remise à zéro). **Laisse la souris sur un bouton : son texte s'affiche en bulle** (avec l'explication qu'il avait déjà). Au premier clic, le bouton s'élargit et affiche « Confirmer ? ». Les boutons du plateau et du séchage gardent leur texte à côté du logo.
+- **Clic droit** sur une bobine ou une tête de la carte : un petit menu avec ses actions (logo + texte). Deux clics comme partout : le premier affiche « Confirmer ? », le second lance. Échap ou un clic ailleurs ferme le menu.
+- **Double-clic** sur une bobine : sa fiche s'ouvre avec l'action principale prête (Charger dans la tête, Échanger, ou Décharger si elle y est déjà) ; un clic sur « Confirmer ? » pour lancer.
+- **Nommer une bobine** : champ « Nom » en haut de la fiche ; Entrée ou « Enregistrer » l'enregistre dans la table des bobines de multiACE (une voie sans bobine de la table en reçoit une à ce nom). Le nom s'affiche dans le titre de la fiche.
+- Tests : 79 suites OK (nouvelle : menu_icones_test).
+
 ## 0.69.3 (10/12/2026)
 - **Logos sur les boutons du panneau** : un petit dessin devant Charger, Échanger, Décharger, Calibrer le débit, Modifier, Tout décharger, Remise à zéro, Lancer le séchage, et les boutons du plateau. Il reste pendant « Confirmer ? ».
 - **Moins d'appels directs à Windows** : la langue « auto » vient du réglage régional de Windows lu par Python, puis des variables d'environnement ; la taille de l'écran (fenêtres réduites sur un petit écran) vient du panneau et de la fenêtre d'impression, gardée pour les fois suivantes. La notification Windows de fin d'impression reste.
