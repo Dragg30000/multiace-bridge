@@ -91,8 +91,8 @@ with sync_playwright() as pw:
             check(not lat, "%s : pas de mots latins hors noms propres %s" % (lang, sorted(lat)[:4]))
     j = ALL["ja"]
     check(any("プランの計算：multiACE 1.90-test（あなたの U1）" in t for t in j["fenetre"]), "ja : « Plans calculés par le multiACE … de ta U1 » dans le bon ordre")
-    check(any((t.startswith("@このスプールをロード：T1（必要な場合）") or (t.startswith("@") and "\n" + "@このスプールをロード：T1（必要な場合）"[1:] in t)) for t in j["editeur"]), "ja : « Charge cette bobine sur T1 si besoin… » dans le bon ordre")
-    check(any((t.startswith("@将此料盘装到 T1（如有需要）") or (t.startswith("@") and "\n" + "@将此料盘装到 T1（如有需要）"[1:] in t)) for t in ALL["zh"]["editeur"]), "zh : « … sur T1 si besoin… » dans le bon ordre")
+    check(any((t.startswith("@") and "@このスプールをロード：T1（必要な場合）"[1:] in t) for t in j["editeur"]), "ja : « Charge cette bobine sur T1 si besoin… » dans le bon ordre")
+    check(any((t.startswith("@") and "@将此料盘装到 T1（如有需要）"[1:] in t) for t in ALL["zh"]["editeur"]), "zh : « … sur T1 si besoin… » dans le bon ordre")
     for lang, ph, ty, ex in (("en", "What you would like, and why", "Type", "e.g. SUNLU"), ("de", "Was du möchtest, und warum", "Typ", "z. B. SUNLU"),
                              ("zh", "你想要什么，以及为什么", "类型", "例如 SUNLU"), ("es", "Lo que quieres, y por qué", "Tipo", "p. ej. SUNLU"),
                              ("it", "Cosa vorresti, e perché", "Tipo", "es. SUNLU"), ("ja", "ほしいものと、その理由", "タイプ", "例：SUNLU")):

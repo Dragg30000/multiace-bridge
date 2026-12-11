@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.5 (11/12/2026)
+La 0.69.4 n'a pas eu de release : tout ce qu'elle apporte (logos seuls, clic droit, double-clic, nom des bobines) est dans celle-ci, voir plus bas.
+- **« Calibrer le débit » en couleur** dans la fiche d'une bobine : **vert** quand la bobine a déjà un PA mémorisé pour la buse de sa tête (table des bobines de multiACE), **rouge** sinon ; gris, comme avant, sans bobine de la table sur la voie. La bulle dit « Déjà calibrée pour cette buse : PA 0.0320 » ou « Pas encore calibrée pour cette buse ». Même couleur dans le menu du clic droit.
+- La buse de chaque tête (diamètre et type) est lue sur la U1 au plus une fois toutes les 2 minutes ; si elle ne se lit pas et que la bobine a déjà un PA, le bouton reste sans couleur.
+- Tests : 80 suites OK (nouvelle : pa_couleur_test).
+
 ## 0.69.4 (11/12/2026)
 La 0.69.3 n'a pas eu de release : ses logos et ses correctifs sont dans celle-ci (voir plus bas).
 - **Boutons de la fiche en logo seul** (bobine, tête : Charger, Échanger, Décharger, Calibrer le débit, Tout décharger, Remise à zéro). **Laisse la souris sur un bouton : son texte s'affiche en bulle** (avec l'explication qu'il avait déjà). Au premier clic, le bouton s'élargit et affiche « Confirmer ? ». Les boutons du plateau et du séchage gardent leur texte à côté du logo.
