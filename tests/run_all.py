@@ -104,11 +104,13 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("menu_icones_test")
         if "def pa_keys_cached(" in _src:   # 0.69.5 : « Calibrer le débit » vert / rouge
             tests.append("pa_couleur_test")
+        if "0.69.6 (issue #53)" in _src:   # 0.69.6 : ACE_PICKUP_CLEAN ne compte plus comme une demande aux ACE
+            tests.append("nettoyage_prise_test")
 except OSError:
     pass
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
 # 0.68.0 : les suites d'avant gardent les mots d'origine (ACE, voie) ; celles-ci testent les nouveaux (MMU, slot)
-NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test", "unifie_test", "matrice_test", "guide_langues_test", "souris_fiche_test", "correctifs_0693_test", "menu_icones_test", "pa_couleur_test")
+NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test", "unifie_test", "matrice_test", "guide_langues_test", "souris_fiche_test", "correctifs_0693_test", "menu_icones_test", "pa_couleur_test", "nettoyage_prise_test")
 # 0.68.0 : clone multiACE en v1.99 (dernière version). En 1.99, le mode multi passe par le planificateur « par tête »
 # (multi199_test, head_test, glisser_bobine_test, decharge_test le vérifient). Ces suites-ci testent le mode multi
 # d'avant 1.99 (plan « Comme tranché », bobines imposées en ace*4+voie) : la fausse U1 sert le code de multiACE 1.91.

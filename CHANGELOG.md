@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.6 (12/12/2026)
+Correction de l'[issue #53](https://github.com/Dragg30000/multiace-bridge/issues/53) (fustvmax-png, OrcaSlicer 2.5.1, multiACE 1.97, 1 ACE Pro).
+- **Mode tête, impression sur les chargeurs latéraux avec « Pickup-Cleaning » activé** : elle était refusée (« le fichier préparé n'a pas la marque multiACE alors qu'il utilise les MMU : envoi annulé »). Le code de la U1 écrit `ACE_PICKUP_CLEAN HEAD=n` (nettoyage de la buse) après chaque prise de tête sans échange, y compris pour une tête du chargeur latéral ; comme aucune tête n'est chargée depuis un MMU, il n'écrit ni bloc de chargement ni marque. Bridge comptait cette ligne comme une demande aux MMU. Elle ne compte plus : l'impression part normalement.
+- Inchangé : un fichier sans marque qui charge vraiment depuis un MMU (`ACE_SWAP_HEAD`, `ACE_BG_SWAP`, `ACE_LOAD_HEAD`, `ACE_CUT_HEAD`) ou qui garde un outil virtuel (T5 et plus) est toujours refusé.
+- Tests : 81 suites OK (nouvelle : nettoyage_prise_test, avec le vrai code de multiACE 1.97 et 1.99).
+
 ## 0.69.5 (11/12/2026)
 La 0.69.4 n'a pas eu de release : tout ce qu'elle apporte (logos seuls, clic droit, double-clic, nom des bobines) est dans celle-ci, voir plus bas.
 - **« Calibrer le débit » en couleur** dans la fiche d'une bobine : **vert** quand la bobine a déjà un PA mémorisé pour la buse de sa tête (table des bobines de multiACE), **rouge** sinon ; gris, comme avant, sans bobine de la table sur la voie. La bulle dit « Déjà calibrée pour cette buse : PA 0.0320 » ou « Pas encore calibrée pour cette buse ». Même couleur dans le menu du clic droit.
