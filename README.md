@@ -25,6 +25,7 @@
 - **Print window**: **“Now | Proposed by the U1”** on the same map, the plan the U1 picked, **“Compare the plans”**; drag a filament onto a spool to force it.
 - **U1 without multiACE**: load / unload a head, and Bridge's print window (head of each filament, calibrations, time-lapse, unload at the end).
 - **0.69.2**: drag a filament onto a spool **with the mouse** (works in OrcaSlicer's window), a lighter spool card (colour first, “More options” for the rest), and when no plan is possible the filaments to place and the missing material are shown above the map.
+- **0.69.8**: a **“✕ Cancel” button** while the file is prepared and sent to the U1; the panel no longer asks for the address when the U1 is just **slow to answer** (weak Wi-Fi), and pauses its polling while a file is being sent.
 - **0.69.7**: print window, “Flow (PA) at start”: a **green “✓ Calibrated”** or **red “✗ Not calibrated”** badge next to each head, also shown as a row of badges (● T1 ✓ / ● T2 ✗) when the list is folded.
 - **0.69.6**: head mode, a print on the **side feeders** with **Pickup-Cleaning** on is no longer refused (“no multiACE mark”) ([#53](https://github.com/Dragg30000/multiace-bridge/issues/53)).
 - **0.69.5**: “Calibrate flow” is **green** when the spool already has a PA for its head's nozzle, **red** when not.

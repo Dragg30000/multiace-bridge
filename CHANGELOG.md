@@ -4,6 +4,16 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.8 (13/12/2026)
+- **Bouton « ✕ Annuler » pendant l'envoi** : dans la fenêtre d'impression, à côté de la barre de chargement, pendant la préparation du fichier et pendant l'envoi sur la U1 (Lancer, Envoyer sans lancer, Mettre en file multiACE). Un clic suffit.
+  - Pendant l'envoi : Bridge arrête d'envoyer et coupe la connexion ; la U1 ne lance rien et ne garde pas le morceau reçu.
+  - Pendant la préparation : la barre dit « Annulation : la préparation se termine, rien ne sera envoyé » ; ensuite rien n'est envoyé (ni fichier, ni préférences, ni file).
+  - Une fois tout le fichier parti (« La U1 enregistre le fichier » / « démarre l'impression »), c'est trop tard : le bouton disparaît.
+  - À la fin : « Envoi annulé : rien n'a été lancé sur la U1. » ; on peut relancer tout de suite.
+- **Panneau : une U1 lente n'est plus une « mauvaise adresse »** : quand la U1 a déjà répondu et met seulement du temps (Wi-Fi faible, U1 occupée) ou ne répond plus un moment (redémarrage), le panneau affiche un voyant orange « répond lentement » et réessaie tout seul pendant une minute, sans ouvrir l'encadré « vérifie l'adresse » et sans effacer ce qu'il affiche. Après une minute sans réponse, ou si elle n'a jamais répondu, comme avant. Délai de lecture : 8 s au lieu de 4.
+- **Panneau en pause pendant un envoi** à cette U1 (voyant orange « envoi en cours ») : ses lectures toutes les 2 s ralentissaient l'envoi sur un Wi-Fi faible. Il reprend tout seul à la fin.
+- Tests : 83 suites OK (nouvelle : annuler_test).
+
 ## 0.69.7 (13/12/2026)
 - **On voit d'un coup d'œil quelles têtes sont déjà calibrées** dans la fenêtre d'impression (« Au départ » › « Débit (PA) au départ ») : à côté du nom de chaque tête, une pastille **verte « ✓ Calibrée »** quand la bobine de sa voie a déjà un PA mémorisé pour la buse de cette tête, **rouge « ✗ Pas calibrée »** sinon (bobine sans PA, PA seulement pour une autre buse, ou pas de bobine liée). Mêmes couleurs que « Calibrer le débit » (0.69.5). Bulle : « Déjà calibrée pour cette buse : PA 0.0186 » ou « Pas encore calibrée pour cette buse ».
 - **Liste repliée** (case « Débit (PA) au départ » décochée) : sous « n tête(s) chargée(s) au départ », une rangée de pastilles **● T1 ✓** (vertes) / **● T2 ✗** (rouges), de T1 à T4, puis **● →T2 ✓** (bord en pointillés) pour chaque bobine qui arrive pendant l'impression. Quand on coche la case, la rangée disparaît et chaque ligne garde sa pastille.
