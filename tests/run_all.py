@@ -106,6 +106,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("pa_couleur_test")
         if "0.69.6 (issue #53)" in _src:   # 0.69.6 : ACE_PICKUP_CLEAN ne compte plus comme une demande aux ACE
             tests.append("nettoyage_prise_test")
+        if "function paTag(" in _src:       # 0.69.7 : pastille « ✓ Calibrée » / « ✗ Pas calibrée » dans « Au départ »
+            tests.append("pa_vu_test")
 except OSError:
     pass
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
@@ -116,7 +118,7 @@ NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test"
 # d'avant 1.99 (plan « Comme tranché », bobines imposées en ace*4+voie) : la fausse U1 sert le code de multiACE 1.91.
 MA191 = ("u1code_test", "u1full_test", "v037_test", "couleurs_test", "conseil_test", "depart_test", "envoi_test", "vue_test",
          "portee_test", "matiere_test", "progres_test", "chargement_test", "fleches_test", "gestes_test", "multiace197_test",
-         "bobine_proche_test", "pa_depart_test")
+         "bobine_proche_test", "pa_depart_test", "pa_vu_test")
 env_of = lambda t: dict(env if t in NEW_TERMS else dict(env, MB_NO_TERMS="1"), **({"MA_REF": "v1.91"} if t in MA191 else {}),
                         **({"MX_QUICK": "1"} if t == "matrice_test" else {}))   # 0.69.0 : la matrice sans les gros fichiers
 bad = []
