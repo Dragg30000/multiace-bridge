@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.69.7 (13/12/2026)
+- **On voit d'un coup d'œil quelles têtes sont déjà calibrées** dans la fenêtre d'impression (« Au départ » › « Débit (PA) au départ ») : à côté du nom de chaque tête, une pastille **verte « ✓ Calibrée »** quand la bobine de sa voie a déjà un PA mémorisé pour la buse de cette tête, **rouge « ✗ Pas calibrée »** sinon (bobine sans PA, PA seulement pour une autre buse, ou pas de bobine liée). Mêmes couleurs que « Calibrer le débit » (0.69.5). Bulle : « Déjà calibrée pour cette buse : PA 0.0186 » ou « Pas encore calibrée pour cette buse ».
+- **Liste repliée** (case « Débit (PA) au départ » décochée) : sous « n tête(s) chargée(s) au départ », une rangée de pastilles **● T1 ✓** (vertes) / **● T2 ✗** (rouges), de T1 à T4, puis **● →T2 ✓** (bord en pointillés) pour chaque bobine qui arrive pendant l'impression. Quand on coche la case, la rangée disparaît et chaque ligne garde sa pastille.
+- Les bobines qui arrivent pendant l'impression ont la même pastille ; « PA mémorisé 0.0186 » s'affiche en vert ; « Calibrer avant » reste. Rien d'autre ne change (cases, mesure, envoi).
+- Tests : 82 suites OK (nouvelle : pa_vu_test).
+
 ## 0.69.6 (12/12/2026)
 Correction de l'[issue #53](https://github.com/Dragg30000/multiace-bridge/issues/53) (fustvmax-png, OrcaSlicer 2.5.1, multiACE 1.97, 1 ACE Pro).
 - **Mode tête, impression sur les chargeurs latéraux avec « Pickup-Cleaning » activé** : elle était refusée (« le fichier préparé n'a pas la marque multiACE alors qu'il utilise les MMU : envoi annulé »). Le code de la U1 écrit `ACE_PICKUP_CLEAN HEAD=n` (nettoyage de la buse) après chaque prise de tête sans échange, y compris pour une tête du chargeur latéral ; comme aucune tête n'est chargée depuis un MMU, il n'écrit ni bloc de chargement ni marque. Bridge comptait cette ligne comme une demande aux MMU. Elle ne compte plus : l'impression part normalement.
