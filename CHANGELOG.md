@@ -4,6 +4,13 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.1 (14/12/2026)
+- **Sons rigolos par défaut** (Options › Alertes › Sons) : fin d'impression → **« Fanfare 8-bit »**, pause ou erreur → **« Trombone triste »**. Deux autres au choix : **« Ta-da ! »** et **« Boing boing »**. Ils sont fabriqués par le code de Bridge (aucun fichier audio dans le plugin) et écrits dans le dossier « sons » de Bridge la première fois qu'ils servent.
+- **Toujours le choix** : pour chaque ligne (fin d'impression, pause ou erreur), une liste : les 4 sons de Bridge, « Son de Windows », « Mon fichier » (ton WAV ou MP3, comme en 0.70.0) ou **« Aucun son »**. Le choix est gardé tout de suite ; « ▶ Écouter » joue le son choisi. La case « Sons » coupe toujours tout.
+- Un fichier choisi en 0.70.0 reste ton son. Le bouton « ↺ » est remplacé par la liste.
+- Écran « Bienvenue » de la version : les sons rigolos annoncés.
+- Tests : 86 suites OK (nouvelle : sons_test).
+
 ## 0.70.0 (14/12/2026)
 - **Fenêtre d'alerte au premier plan** (Options › Alertes, cochée) : quand une U1 se met en pause, s'arrête sur une erreur ou que Klipper plante, une fenêtre « multiACE Bridge - Alerte » passe devant tout, même OrcaSlicer réduit, jusqu'à ce que tu cliques « J'ai vu ».
   - Nom de la U1, message de la U1, photo de la caméra au moment de l'alerte, fichier, avancement, couche, temps restant.
