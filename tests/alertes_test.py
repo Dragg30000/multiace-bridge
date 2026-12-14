@@ -183,14 +183,14 @@ check(mb.sound_save("err", "x.mp3", "pas de l'hexa !!")[0] is False and mb.sound
       "refus : hexadécimal illisible ou trop long, sorte inconnue, faux WAV")
 check(mb.sound_file("err").endswith("erreur.mp3"), "le son d'avant reste après un refus")
 mb.sound_reset("done")
-check(mb.sound_file("done") == "" and mb.load_settings()["sound_done"] == "", "↺ : son de Windows pour la fin")
+check(mb.sound_file("done") == "" and mb.load_settings()["sound_done"] == "", "remise à zéro : plus de fichier pour la fin (0.70.1 : fanfare)")
 SP = mb.SoundPlayer()
 check(SP.play("err") is False and SP.log[-1] == ("err", mb.sound_file("err")), "lecteur hors Windows : rien joué, demande notée (err, MP3)")
 s = mb.load_settings(); s["sound_on"] = False; mb.save_settings(s)
 n0 = len(SP.log); SP.play("done")
 check(len(SP.log) == n0, "« Sons » décochée : aucun son")
 SP.play("done", force=True)
-check(SP.log[-1] == ("done", ""), "« ▶ Écouter » joue même décochée (son de Windows pour la fin)")
+check(SP.log[-1] == ("done", "fanfare"), "« ▶ Écouter » joue même décochée (0.70.1 : fanfare pour la fin)")
 s = mb.load_settings(); s["sound_on"] = True; mb.save_settings(s)
 # winsound / MCI avec des faux
 LOGS = []
@@ -531,10 +531,10 @@ mb._U1PF = None
 check('S.sending=!!(m.slow&&m.sending)' in mb.PANEL and 'document.hidden||S.sending)return;S.camBusy=true' in mb.PANEL,
       "panneau : la caméra s'arrête pendant l'envoi (état « envoi en cours »)")
 
-# écran de bienvenue de la version (« rajoute aussi la MAJ de la version »)
-ACC = ["Nouveau : alertes, sons et plusieurs U1", "Pause ou erreur : une fenêtre d’alerte passe devant tout, avec la photo de la U1."]
+# écran de bienvenue de la version (« rajoute aussi la MAJ de la version ») ; 0.70.1 : sons rigolos
+ACC = ["Nouveau : sons rigolos, alertes et plusieurs U1", "Pause ou erreur : une fenêtre d’alerte passe devant tout, avec la photo de la U1."]
 check(all(x in mb.PANEL for x in ACC) and "Un seul mode" not in mb.PANEL and 'Bienvenue dans multiACE Bridge __VERSION__' in mb.PANEL,
-      "bienvenue : les nouveautés de la 0.70.0 (une fois par version), version affichée")
+      "bienvenue : les nouveautés de la 0.70.0 / 0.70.1 (une fois par version), version affichée")
 for lang in ("en", "de", "zh", "es", "it", "ja"):
     mb._LANG["v"] = lang
     check(all(mb.tr(x) != x for x in ACC), lang + " : bienvenue traduite (%s)" % mb.tr(ACC[0]))
@@ -659,8 +659,8 @@ with sync_playwright() as pw:
             check((("Alertes" in box and "Son de Windows" in box and "alarme atelier.mp3" in box and "Essayer une alerte d’erreur" in box) if fr else
                    ("Alerts" in box and "Windows sound" in box and "alarme atelier.mp3" in box and "Try an error alert" in box)), lang + " : textes de la rubrique")
         check(not left(box), lang + " : Options › Alertes : pas de français oublié %s" % left(box))
-        check(pg.evaluate("document.querySelector('[data-sr=done]').disabled") and not pg.evaluate("document.querySelector('[data-sr=err]').disabled"),
-              lang + " : ↺ grisé sans son choisi")
+        check(pg.evaluate("[].map.call(document.querySelectorAll('#snd select'),s=>s.value).join()") == "fanfare,trombone",
+              lang + " : 0.70.1 : listes des sons (fanfare, trombone par défaut ; ↺ remplacé par la liste)")
         wl = pg.evaluate("[].map.call(document.querySelectorAll('#wl [data-wh]'),i=>[i.dataset.wh,i.checked])")
         check(wl == [[HA, True], [HB, True]] and pg.is_visible("#wl"), lang + " : deux U1 cochées sous « Surveiller toutes mes U1 »")
         if fr:
@@ -670,10 +670,10 @@ with sync_playwright() as pw:
             pg.screenshot(path="/home/claude/prive/test/shots/v0700_options_alertes_en.png", full_page=True)
         pg.evaluate("window.__p.length=0"); pg.click("[data-sp=err]"); pg.wait_for_timeout(60)
         check(pg.evaluate("window.__p") == [{"a": "sound_play", "kind": "err"}], lang + " : ▶ Écouter")
-        pg.evaluate("window.__p.length=0"); pg.click("[data-sr=err]"); pg.wait_for_timeout(60)
-        check(pg.evaluate("window.__p") == [{"a": "sound_reset", "kind": "err"}], lang + " : ↺")
-        pg.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "sound", "ok": True, "kind": "err", "name": ""}); pg.wait_for_timeout(60)
-        check(pg.evaluate("document.querySelector('[data-sr=err]').disabled"), lang + " : son de Windows : ↺ grisé")
+        pg.evaluate("window.__p.length=0"); pg.select_option("[data-ss=err]", "windows"); pg.wait_for_timeout(60)
+        check(pg.evaluate("window.__p") == [{"a": "sound_src", "kind": "err", "src": "windows"}], lang + " : 0.70.1 : « Son de Windows » choisi dans la liste")
+        pg.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "sound", "ok": True, "kind": "err", "name": "", "src": "windows"}); pg.wait_for_timeout(60)
+        check(pg.evaluate("document.querySelector('[data-ss=err]').value") == "windows", lang + " : son de Windows sélectionné")
         wavf = os.path.join(WEBROOT, "bip court.wav"); open(wavf, "wb").write(WAV)
         pg.evaluate("window.__p.length=0")
         with pg.expect_file_chooser() as fc:
@@ -682,8 +682,9 @@ with sync_playwright() as pw:
         P = pg.evaluate("window.__p")
         check(P and P[-1]["a"] == "sound_set" and P[-1]["kind"] == "done" and P[-1]["name"] == "bip court.wav" and bytes.fromhex(P[-1]["data"]) == WAV,
               lang + " : Choisir un fichier… : le WAV part en hexadécimal")
-        pg.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "sound", "ok": True, "kind": "done", "name": "bip court.wav"}); pg.wait_for_timeout(60)
-        check("bip court.wav" in pg.inner_text("#snd") and not pg.evaluate("document.querySelector('[data-sr=done]').disabled"), lang + " : nom du son affiché")
+        pg.evaluate("m=>window.__h.forEach(f=>f(m))", {"type": "sound", "ok": True, "kind": "done", "name": "bip court.wav", "src": "file"}); pg.wait_for_timeout(60)
+        check("bip court.wav" in pg.evaluate("document.querySelector('[data-ss=done]').selectedOptions[0].textContent") and pg.evaluate("document.querySelector('[data-ss=done]').value") == "file",
+              lang + " : nom du son affiché (« Mon fichier : bip court.wav »)")
         txtf = os.path.join(WEBROOT, "notes.txt"); open(txtf, "w").write("x")
         pg.evaluate("window.__p.length=0")
         with pg.expect_file_chooser() as fc:

@@ -114,6 +114,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("alertes_test")
         if "def arm(self, i, temp, left, now):" in _src:   # 0.70.0 : relance du séchage vérifiée et réessayée
             tests.append("relance_test")
+        if "def fun_sound_wav(" in _src:   # 0.70.1 : sons rigolos par défaut, liste par ligne dans Options › Alertes
+            tests.append("sons_test")
 except OSError:
     pass
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
