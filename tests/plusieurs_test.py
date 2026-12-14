@@ -250,6 +250,8 @@ st = mb.load_settings(); st["ace_guard"] = True; mb.save_settings(st)
 B["state"]["aces"][0]["dryer"] = {"status": "drying", "target_temp": 55, "remain_time": 5400}
 B["state"]["printer_state"] = "ready"; A["state"]["printer_state"] = "ready"
 mb.GUARD_POLL, mb.GUARD_SETTLE = 0.15, 0.4
+if hasattr(mb, "GUARD_REDO_WAIT"):
+    mb.GUARD_REDO_WAIT, mb.GUARD_REDO_EVERY = 0.6, 0.6
 P.posts.clear(); A["macros"].clear(); B["macros"].clear()
 mb._GUARD.ensure(); time.sleep(0.8)
 B["state"]["aces"][0]["connected"] = False; time.sleep(0.5)
@@ -257,8 +259,15 @@ B["state"]["aces"][0].update(connected=True, dryer={"status": "stop"});
 check(wait(lambda: any(m["name"] == "ACE_DRY" for m in B["macros"]), 8) and not any(m["name"] == "ACE_DRY" for m in A["macros"]),
       "ACE de Bureau revenu : séchage relancé sur Bureau, rien sur Atelier")
 gm = [x for x in P.posts if x.get("command") == "guard"]
-check(gm and gm[-1]["text"].startswith("Bureau : ACE 1 revenu") and gm[-1]["host"] == HB, "message du garde-fou nommé : %s" % (gm[-1]["text"] if gm else None))
-check(wait(lambda: any("Bureau : ACE 1 revenu" in n[1] for n in NOTES), 3), "notification nommée")
+if hasattr(mb, "GUARD_REDO_WAIT"):              # 0.70.0 : relance vérifiée avant d'être annoncée
+    check(wait(lambda: any(x.get("command") == "guard" and x["text"].startswith("Bureau : ACE 1 : relance du séchage envoyée") and x.get("host") == HB
+                           for x in P.posts), 3), "message du garde-fou nommé (relance envoyée)")
+    check(not any("Bureau : ACE 1" in n[1] and "relancé" in n[1] for n in NOTES), "pas encore de notification « relancé » : l'ACE ne sèche pas")
+    B["state"]["aces"][0]["dryer"] = {"status": "drying", "target_temp": 55, "remain_time": 5300}
+    check(wait(lambda: any("Bureau : ACE 1 : séchage relancé, l’ACE sèche" in n[1] for n in NOTES), 4), "notification nommée une fois que l'ACE sèche")
+else:
+    check(gm and gm[-1]["text"].startswith("Bureau : ACE 1 revenu") and gm[-1]["host"] == HB, "message du garde-fou nommé : %s" % (gm[-1]["text"] if gm else None))
+    check(wait(lambda: any("Bureau : ACE 1 revenu" in n[1] for n in NOTES), 3), "notification nommée")
 st = mb.load_settings(); st["ace_guard"] = False; mb.save_settings(st); time.sleep(0.4)
 # « Relancer le séchage » demandé pour Bureau : sur Bureau
 mb._GUARD._asks[(HB, 0)] = (50, 60, time.monotonic()); B["macros"].clear(); A["macros"].clear()
@@ -455,16 +464,22 @@ with sync_playwright() as pw:
         # réglages de départ
         dd = {"lang": lang, "langs": ["auto", "fr", "en"], "u1s": [{"host": HA, "name": "Atelier"}], "opts": {"u1_code": True, "auto_pipeline": True,
               "progress": True, "ace_guard": True, "notify": True, "auto_home": False, "auto_panel": True, "restore_marks": True, "noma_window": True}, "camera": "off", "screen": "top", "seen": True, "fresh": ["screen", "u1s"]}
+        A070 = 'id="o4"' in mb.DEPART_PAGE          # 0.70.0 : rubrique « Alertes » (notify y passe)
+        NEWO = {"alert_win": True, "alert_end": False, "sound_on": True, "sound_repeat": True, "auto_open_err": False, "taskbar": True, "watch_all": True}
+        if A070:
+            dd["opts"].update(NEWO)
         pg5 = br.new_page(viewport={"width": 640, "height": 820}); e5 = []; pg5.on("pageerror", lambda e: e5.append(str(e)))
         html = mb.DEPART_PAGE.replace("__VERSION__", mb.VERSION)
         pg5.goto(page(html, "plus_depart_" + lang, dd)); pg5.wait_for_timeout(250)
         h2 = pg5.evaluate("()=>[].map.call(document.querySelectorAll('h2'),h=>h.firstChild.textContent.trim()+(h.querySelector('.new')?'+'+h.querySelector('.new').innerText:''))")
-        check(h2 == (["Tes U1+Nouveau", "Préparation de l’impression", "Pendant l’impression", "Panneau"] if fr else
-                     ["Your U1s+New", "Print preparation", "During the print", "Panel"]), lang + " : sections : %s" % h2)
+        check(h2 == (["Tes U1+Nouveau", "Préparation de l’impression", "Pendant l’impression"] + (["Alertes"] if A070 else []) + ["Panneau"] if fr else
+                     ["Your U1s+New", "Print preparation", "During the print"] + (["Alerts"] if A070 else []) + ["Panel"]), lang + " : sections : %s" % h2)
         news = pg5.evaluate("()=>document.querySelectorAll('.new').length")
         check(news == 2, lang + " : deux options « Nouveau » (U1, écran)")
         opts = pg5.evaluate("()=>[].map.call(document.querySelectorAll('[data-o]'),i=>[i.dataset.o,i.checked])")
-        check(opts == [["u1_code", True], ["restore_marks", True]] + ([["noma_window", True]] if "noma_window" in mb.SETUP_OPTS else []) + [["auto_pipeline", True], ["progress", True], ["ace_guard", True], ["notify", True], ["auto_home", False], ["auto_panel", True]] + ([["u1_tab", False]] if "u1_tab" in mb.SETUP_OPTS else []),   # 0.68.0 : notify ; 0.68.1 : u1_tab
+        _mid = ([["progress", True], ["ace_guard", True], ["auto_home", False], ["notify", True]] + [[k, NEWO[k]] for k in ("alert_win", "alert_end", "sound_on", "sound_repeat", "auto_open_err", "taskbar", "watch_all")]
+                if A070 else [["progress", True], ["ace_guard", True], ["notify", True], ["auto_home", False]])
+        check(opts == [["u1_code", True], ["restore_marks", True]] + ([["noma_window", True]] if "noma_window" in mb.SETUP_OPTS else []) + [["auto_pipeline", True]] + _mid + [["auto_panel", True]] + ([["u1_tab", False]] if "u1_tab" in mb.SETUP_OPTS else []),   # 0.68.0 : notify ; 0.68.1 : u1_tab ; 0.70.0 : Alertes
               lang + " : cases à leur valeur %s" % opts)
         check(pg5.evaluate("document.getElementById('scr').value") == "top" and pg5.evaluate("document.getElementById('cam').value") == "off", lang + " : caméra et écran")
         txt = pg5.inner_text("body")
@@ -490,6 +505,9 @@ with sync_playwright() as pw:
             exp["opts"]["notify"] = True
         if "noma_window" in mb.SETUP_OPTS:         # 0.69.0 : fenêtre de Bridge aussi sans multiACE
             exp["opts"]["noma_window"] = True
+        if A070:                                   # 0.70.0 : options des alertes, U1 surveillées
+            exp["opts"].update(NEWO)
+            exp["watch_skip"] = []
         if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
             exp["print_view"] = "pro" if "mode guidé désactivé" in mb.DEPART_PAGE else "ask"     # 0.62.3 : option « Mode guidé »
         check(sv == [exp], lang + " : Enregistrer : %s" % sv)
