@@ -110,6 +110,10 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("pa_vu_test")
         if "class SendCancelled(" in _src:   # 0.69.8 : « Annuler » pendant l'envoi, U1 lente ≠ mauvaise adresse
             tests.append("annuler_test")
+        if "class AlertCenter:" in _src:   # 0.70.0 : alertes au premier plan, sons, barre des tâches, plusieurs U1 dans les onglets
+            tests.append("alertes_test")
+        if "def arm(self, i, temp, left, now):" in _src:   # 0.70.0 : relance du séchage vérifiée et réessayée
+            tests.append("relance_test")
 except OSError:
     pass
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin

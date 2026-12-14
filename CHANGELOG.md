@@ -4,6 +4,21 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.0 (14/12/2026)
+- **Fenêtre d'alerte au premier plan** (Options › Alertes, cochée) : quand une U1 se met en pause, s'arrête sur une erreur ou que Klipper plante, une fenêtre « multiACE Bridge - Alerte » passe devant tout, même OrcaSlicer réduit, jusqu'à ce que tu cliques « J'ai vu ».
+  - Nom de la U1, message de la U1, photo de la caméra au moment de l'alerte, fichier, avancement, couche, temps restant.
+  - « Ouvrir le panneau de cette U1 » (la U1 passe partout, le panneau s'ouvre, OrcaSlicer revient devant), « Couper le son ».
+  - Plusieurs alertes : une seule fenêtre, les autres en liste. Impression reprise ou Klipper revenu : l'alerte reste, marquée réglée, sans son.
+  - « Aussi pour les fins d'impression » (décochée).
+- **Sons** : un pour la fin, un pour une pause ou une erreur ; ton propre fichier WAV ou MP3 (« Choisir un fichier… », « ▶ Écouter », « ↺ »), sinon les sons de Windows. Le son d'erreur se répète toutes les 2 min tant que l'alerte est ouverte (option).
+- **Avancement sur le bouton d'OrcaSlicer dans la barre des tâches** (option) : vert pendant l'impression, jaune en pause, rouge en cas d'erreur, clignote à une nouvelle alerte ; la bulle donne l'état de chaque U1.
+- **« Ouvrir le panneau multiACE tout seul en cas d'erreur »** (option, décochée).
+- **Plusieurs U1** : « Surveiller toutes mes U1 » (cochée) : les alertes et notifications viennent de chaque U1, pas seulement de celle affichée dans le panneau. Pastilles des U1 en haut des onglets « U1 » et « multiACE » : un clic change la U1 partout (onglets, panneau, fenêtre d'impression). Avec une seule U1, rien ne change.
+- **Caméras figées pendant l'envoi** d'un fichier à cette U1 (panneau, onglet U1, caméra en grand) : elles prenaient une part du Wi-Fi de la U1 et ralentissaient l'envoi.
+- **Relance du séchage vérifiée** : après une coupure de l'ACE en plein séchage, Bridge annonçait « séchage relancé » dès que multiACE acceptait la commande, même si l'ACE la refusait ensuite (sécheur encore en refroidissement). Maintenant il vérifie au bout d'une minute que l'ACE sèche, réessaie toutes les 2 min (5 essais), annonce « séchage relancé, l'ACE sèche » seulement quand c'est vrai, sinon « le séchage ne repart pas » avec « Relancer le séchage ».
+- Options : nouvelle rubrique **« Alertes »** (« Me prévenir à la fin de l'impression » y passe), avec « Essayer une alerte d'erreur » et « Essayer une fin d'impression ».
+- Tests : 85 suites OK (nouvelles : alertes_test, relance_test).
+
 ## 0.69.8 (13/12/2026)
 - **Bouton « ✕ Annuler » pendant l'envoi** : dans la fenêtre d'impression, à côté de la barre de chargement, pendant la préparation du fichier et pendant l'envoi sur la U1 (Lancer, Envoyer sans lancer, Mettre en file multiACE). Un clic suffit.
   - Pendant l'envoi : Bridge arrête d'envoyer et coupe la connexion ; la U1 ne lance rien et ne garde pas le morceau reçu.

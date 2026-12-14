@@ -254,7 +254,7 @@ with sync_playwright() as pw:
             # Bienvenue
             pg.evaluate("()=>{document.getElementById('acc').hidden=true}")
             send(dict(prefs, mode_ask=True)); pg.wait_for_timeout(150)
-            check(vis(pg, "#acc") and pg.evaluate("()=>document.querySelectorAll('#acc [data-acc]').length") == 1 and "Un seul mode" in pg.inner_text("#acc")
+            check(vis(pg, "#acc") and pg.evaluate("()=>document.querySelectorAll('#acc [data-acc]').length") == 1 and ("Un seul mode" in pg.inner_text("#acc") or "Options › Alertes" in pg.inner_text("#acc"))
                   and vis(pg, "#acclike"),
                   "Bienvenue 0.69 : la nouvelle interface, un seul bouton")
             pg.click('#acc [data-acc="0"]'); pg.wait_for_timeout(100)

@@ -160,9 +160,10 @@ with sync_playwright() as pw:
             check(vis(pg, "#bn_l"), "fr : « + Ajouter » ouvre le formulaire")
             pg.screenshot(path="/home/claude/prive/test/shots/bobines_ajout.png")
             pg.fill("#bn_l", "PLA 18"); pg.fill("#bn_b", "SUNLU"); pg.fill("#bn_w", "20000"); n0 = len(pg.evaluate("window.__p")); pg.click("#bn_ok"); pg.wait_for_timeout(100)
-            check(pg.evaluate("window.__p")[n0:] == [] and vis(pg, "#bn_l"), "fr : poids impossible → refusé")
+            # 0.70.0 : la relecture du panneau (« refresh ») peut tomber pendant ces deux clics : on l'ignore
+            check([m for m in pg.evaluate("window.__p")[n0:] if m.get("command") != "refresh"] == [] and vis(pg, "#bn_l"), "fr : poids impossible → refusé")
             pg.fill("#bn_w", "750"); pg.click("#bn_ok"); pg.wait_for_timeout(100)
-            check(pg.evaluate("window.__p")[n0:] == [{"command": "spool", "op": "add", "color": "#ffffff", "material": "PLA", "brand": "SUNLU", "label": "PLA 18", "weight": 750}], "fr : Ajouter → message %s" % pg.evaluate("window.__p")[n0:])
+            check([m for m in pg.evaluate("window.__p")[n0:] if m.get("command") != "refresh"] == [{"command": "spool", "op": "add", "color": "#ffffff", "material": "PLA", "brand": "SUNLU", "label": "PLA 18", "weight": 750}], "fr : Ajouter → message %s" % pg.evaluate("window.__p")[n0:])
             pg.keyboard.press("Escape"); pg.wait_for_timeout(100)
             check(not vis(pg, "#bobs"), "fr : Échap ferme « Mes bobines »")
             # mode simple : la ligne
