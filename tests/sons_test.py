@@ -306,7 +306,8 @@ with sync_playwright() as pw:
     # écran Bienvenue de la 0.70.1
     mb._LANG["v"] = "fr"
     acc = code.split('<div id="acc" class="acc"', 1)[1][:3000]
-    check("Bienvenue dans multiACE Bridge __VERSION__" in acc and mb.VERSION == "0.70.1" and "Nouveau : sons rigolos, alertes et plusieurs U1" in acc
+    check("Bienvenue dans multiACE Bridge __VERSION__" in acc and mb.VERSION in ("0.70.1", "0.70.2") and ("Nouveau : sons rigolos, alertes et plusieurs U1" in acc
+          or "Nouveau : envoi plus rapide, sons rigolos, alertes et plusieurs U1" in acc)
           and "Des sons rigolos pour la fin et les erreurs (fanfare, trombone…) : à changer ou à couper dans Options › Alertes." in acc
           and "ceux de Windows ou les tiens" not in acc, "Bienvenue 0.70.1 : sons rigolos annoncés, avec le choix de changer ou couper")
     br.close()

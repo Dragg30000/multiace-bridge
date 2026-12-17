@@ -4,6 +4,15 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.2 (17/12/2026)
+- **Envoi compressé, 3 à 4 fois plus rapide** : la U1 n'a que le Wi-Fi 2,4 GHz, et un gros G-code mettait plusieurs minutes à arriver (98 Mo à environ 0,25 Mo/s ≈ 6 min 30). Le fichier part maintenant zippé (format « .ufp ») : le Moonraker de la U1 le dézippe lui-même et ne lance l'impression qu'une fois le fichier prêt. Mesuré sur un export de 100 Mo : 29 Mo à envoyer au lieu de 100. Sur la U1, c'est exactement le même G-code.
+  - Pour Lancer, Envoyer sans lancer et Mettre en file multiACE, dès 2 Mo.
+  - Barre d'envoi : « Compression du fichier pour l'envoi », « Envoi compressé sur la U1 (98 → 29 Mo) », puis « La U1 décompresse… ». « ✕ Annuler » marche aussi pendant la compression.
+  - Si la U1 refuse le fichier zippé ou ne le dézippe pas en entier, Bridge renvoie tout de suite le fichier normal (et envoie normalement à cette U1 pendant 1 h).
+  - Options › Préparation : « Envoi compressé (plus rapide) », cochée par défaut.
+- Écran « Bienvenue » de la version : l'envoi plus rapide annoncé.
+- Tests : 87 suites OK (nouvelle : envoi_zip_test ; le dézippage y est fait par le metadata.py du Moonraker de la U1, firmware 2.00).
+
 ## 0.70.1 (14/12/2026)
 - **Sons rigolos par défaut** (Options › Alertes › Sons) : fin d'impression → **« Fanfare 8-bit »**, pause ou erreur → **« Trombone triste »**. Deux autres au choix : **« Ta-da ! »** et **« Boing boing »**. Ils sont fabriqués par le code de Bridge (aucun fichier audio dans le plugin) et écrits dans le dossier « sons » de Bridge la première fois qu'ils servent.
 - **Toujours le choix** : pour chaque ligne (fin d'impression, pause ou erreur), une liste : les 4 sons de Bridge, « Son de Windows », « Mon fichier » (ton WAV ou MP3, comme en 0.70.0) ou **« Aucun son »**. Le choix est gardé tout de suite ; « ▶ Écouter » joue le son choisi. La case « Sons » coupe toujours tout.
