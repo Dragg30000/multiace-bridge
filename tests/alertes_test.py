@@ -533,6 +533,8 @@ check('S.sending=!!(m.slow&&m.sending)' in mb.PANEL and 'document.hidden||S.send
 
 # écran de bienvenue de la version (« rajoute aussi la MAJ de la version ») ; 0.70.1 : sons rigolos
 ACC = ["Nouveau : sons rigolos, alertes et plusieurs U1", "Pause ou erreur : une fenêtre d’alerte passe devant tout, avec la photo de la U1."]
+if "Nouveau : envoi plus rapide, sons rigolos, alertes et plusieurs U1" in mb.PANEL:    # 0.70.2 : envoi compressé annoncé
+    ACC[0] = "Nouveau : envoi plus rapide, sons rigolos, alertes et plusieurs U1"
 check(all(x in mb.PANEL for x in ACC) and "Un seul mode" not in mb.PANEL and 'Bienvenue dans multiACE Bridge __VERSION__' in mb.PANEL,
       "bienvenue : les nouveautés de la 0.70.0 / 0.70.1 (une fois par version), version affichée")
 for lang in ("en", "de", "zh", "es", "it", "ja"):
