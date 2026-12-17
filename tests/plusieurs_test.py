@@ -471,6 +471,9 @@ with sync_playwright() as pw:
         Z072 = "zip_upload" in mb.SETUP_OPTS            # 0.70.2 : « Envoi compressé »
         if Z072:
             dd["opts"]["zip_upload"] = True
+        S072 = "upload_stats" in mb.SETUP_OPTS          # 0.70.2 : « Temps et vitesse de l'envoi »
+        if S072:
+            dd["opts"]["upload_stats"] = True
         pg5 = br.new_page(viewport={"width": 640, "height": 820}); e5 = []; pg5.on("pageerror", lambda e: e5.append(str(e)))
         html = mb.DEPART_PAGE.replace("__VERSION__", mb.VERSION)
         pg5.goto(page(html, "plus_depart_" + lang, dd)); pg5.wait_for_timeout(250)
@@ -482,7 +485,7 @@ with sync_playwright() as pw:
         opts = pg5.evaluate("()=>[].map.call(document.querySelectorAll('[data-o]'),i=>[i.dataset.o,i.checked])")
         _mid = ([["progress", True], ["ace_guard", True], ["auto_home", False], ["notify", True]] + [[k, NEWO[k]] for k in ("alert_win", "alert_end", "sound_on", "sound_repeat", "auto_open_err", "taskbar", "watch_all")]
                 if A070 else [["progress", True], ["ace_guard", True], ["notify", True], ["auto_home", False]])
-        check(opts == [["u1_code", True], ["restore_marks", True]] + ([["zip_upload", True]] if Z072 else []) + ([["noma_window", True]] if "noma_window" in mb.SETUP_OPTS else []) + [["auto_pipeline", True]] + _mid + [["auto_panel", True]] + ([["u1_tab", False]] if "u1_tab" in mb.SETUP_OPTS else []),   # 0.68.0 : notify ; 0.68.1 : u1_tab ; 0.70.0 : Alertes
+        check(opts == [["u1_code", True], ["restore_marks", True]] + ([["zip_upload", True]] if Z072 else []) + ([["upload_stats", True]] if S072 else []) + ([["noma_window", True]] if "noma_window" in mb.SETUP_OPTS else []) + [["auto_pipeline", True]] + _mid + [["auto_panel", True]] + ([["u1_tab", False]] if "u1_tab" in mb.SETUP_OPTS else []),   # 0.68.0 : notify ; 0.68.1 : u1_tab ; 0.70.0 : Alertes
               lang + " : cases à leur valeur %s" % opts)
         check(pg5.evaluate("document.getElementById('scr').value") == "top" and pg5.evaluate("document.getElementById('cam').value") == "off", lang + " : caméra et écran")
         txt = pg5.inner_text("body")
@@ -513,6 +516,8 @@ with sync_playwright() as pw:
             exp["watch_skip"] = []
         if "zip_upload" in mb.SETUP_OPTS:          # 0.70.2 : « Envoi compressé »
             exp["opts"]["zip_upload"] = True
+        if "upload_stats" in mb.SETUP_OPTS:        # 0.70.2 : « Temps et vitesse de l'envoi »
+            exp["opts"]["upload_stats"] = True
         if "PV=F.print_view" in mb.DEPART_PAGE:     # 0.54.1 : « Fenêtre d'impression » (demander à chaque fois par défaut)
             exp["print_view"] = "pro" if "mode guidé désactivé" in mb.DEPART_PAGE else "ask"     # 0.62.3 : option « Mode guidé »
         check(sv == [exp], lang + " : Enregistrer : %s" % sv)

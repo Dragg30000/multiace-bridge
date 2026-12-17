@@ -296,17 +296,17 @@ for _ in range(240):
 d94 = copy.deepcopy(sent[-1])
 check(bool(d94.get("report")), "fenêtre : rapport calculé par le code de la U1 1.94")
 plan = next(k for k in ("slicer", "optimize", "layer") if (d94["report"]["plans"].get(k) or {}).get("feasible"))
-replies = []
-W._reply = lambda ok_, text, final=False, step=None: replies.append((ok_, text, final))
+W.__dict__.pop("_reply", None)                 # le vrai _reply (il ajoute la durée de l'envoi)
 FINAL = {}
 _prep0 = mb.u1_prepare
 def _prep_keep(*a, **k):
     r_ = _prep0(*a, **k); FINAL["p"] = r_; FINAL["md5"] = md5f(r_); FINAL["n"] = os.path.getsize(r_); return r_
 mb.u1_prepare = _prep_keep
 for how in ("print", "upload", "queue"):
-    U1UP.clear(); replies.clear(); W.window = FW(); W._busy = True; W._cancel.clear(); FINAL.clear()
+    U1UP.clear(); W.window = FW(); W._busy = True; W._cancel.clear(); FINAL.clear(); W._upst = None
     W._print(plan, {"bed": True, "flow": False, "cam": False}, None, how)
     W._busy = False
+    replies = [(x["ok"], x["text"], x.get("final")) for x in W.window.posts if x.get("type") == "done"]
     up = [x for x in U1UP]
     gpath = os.path.join(U1GC, up[0]["folder"] + "/" if up and up[0]["folder"] else "", os.path.splitext(up[0]["name"])[0] + ".gcode") if up else ""
     steps = [x for x in W.window.posts if x.get("type") == "step"]
@@ -318,6 +318,8 @@ for how in ("print", "upload", "queue"):
     check(zs_ and us_ and steps.index(zs_[-1]) < steps.index(us_[0]) and all(x["raw"] == FINAL.get("n") for x in us_)
           and us_[-1]["done"] == us_[-1]["total"], "« %s » : barre : compression, puis envoi compressé jusqu'au bout" % how)
     check(replies and replies[-1][0] is True and "annul" not in replies[-1][1].lower(), "« %s » : réponse %r" % (how, replies[-1][1][:90] if replies else None))
+    check(replies and re.search(r"Envoi compressé : \d+ Mo en \d+ s \(\d+,\d\d Mo/s\), \d+ Mo sur la U1\.$", replies[-1][1])
+          and all(x.get("sp") is True for x in us_), "« %s » : durée de l'envoi à la fin du message (%r), vitesse dans la barre" % (how, replies[-1][1][-70:] if replies else None))
 mb.u1_prepare = _prep0
 W.window = FW(); W._stage = None
 W._up(10, 20, {"stage": "zip"})
@@ -326,6 +328,29 @@ check(W._stage == "zip" and W.window.posts[-1] == {"type": "step", "stage": "zip
 W._step_t = 0; W._up(5, 29, {"raw": 98}); W._step_t = 0; W._up(5, 98, {"plain": True}); W._step_t = 0; W._up(1, 2)
 check(W.window.posts[-3]["raw"] == 98 and W.window.posts[-2]["plain"] is True and "raw" not in W.window.posts[-1] and W._stage == "upload",
       "envoi : taille d'origine, « sans compression », appel d'avant inchangé")
+U = {"t0": 0.0, "t1": 112.0, "d0": 0, "total": 28 * 10**6, "raw": 99 * 10**6}
+check(mb.upload_summary(U) == "Envoi compressé : 28 Mo en 1 min 52 s (0,25 Mo/s), 99 Mo sur la U1.", "résumé : %r" % mb.upload_summary(U))
+check(mb.upload_summary(dict(U, raw=None, t1=45.0, total=10**7)) == "Envoi : 10 Mo en 45 s (0,22 Mo/s).", "résumé sans compression : %r" % mb.upload_summary(dict(U, raw=None, t1=45.0, total=10**7)))
+check(abs(float(mb.upload_summary(dict(U, d0=7 * 10**6, t1=84.0)).split("(")[1].split(" ")[0].replace(",", ".")) - 0.25) < 0.005,
+      "résumé : le premier morceau (avant le premier avancement) est compté dans la durée")
+mb._LANG["v"] = "en"; en_ = mb.upload_summary(U); mb._LANG["v"] = "fr"
+check(en_ == "Compressed upload: 28 MB in 1 min 52 s (0.25 MB/s), 99 MB on the U1.", "résumé en anglais : %r" % en_)
+check(mb.fmt_dur(3) == "3 s" and mb.fmt_dur(60) == "1 min 00 s" and mb.fmt_dur(3725) == "62 min 05 s", "durées : 3 s, 1 min 00 s, 62 min 05 s")
+W._upst = None; W.window = FW(); rp = []
+W._up(1 << 20, 3 << 20, {"raw": 9 << 20}); time.sleep(0.3); W._step_t = 0; W._up(3 << 20, 3 << 20, {"raw": 9 << 20})
+W._reply(True, "Impression lancée avec Comme chargé.", final=True)
+t1_ = W.window.posts[-1]["text"]
+W._reply(True, "Autre message.")
+check(t1_.startswith("Impression lancée avec Comme chargé. Envoi compressé : 3 Mo en ") and t1_.endswith("Mo sur la U1.") and W.window.posts[-1]["text"] == "Autre message.",
+      "message de fin : durée ajoutée une seule fois (%r)" % t1_)
+W._upst = None; W._up(1 << 20, 3 << 20); W._up(3 << 20, 3 << 20); W._reply(True, "Envoi annulé : rien n'a été lancé sur la U1.")
+check(W.window.posts[-1]["text"] == "Envoi annulé : rien n'a été lancé sur la U1.", "annulation : pas de durée")
+st = mb.load_settings(); st["upload_stats"] = False; mb.save_settings(st)
+W._upst = None; W._step_t = 0; W._up(1 << 20, 3 << 20); W._step_t = 0; W._up(3 << 20, 3 << 20); sp_ = W.window.posts[-1].get("sp"); W._reply(True, "Impression lancée avec X.", final=True)
+check(W.window.posts[-1]["text"] == "Impression lancée avec X." and sp_ is None and mb.load_settings()["upload_stats"] is False,
+      "option « Temps et vitesse de l'envoi » décochée : ni vitesse dans la barre, ni durée à la fin")
+st = mb.load_settings(); st["upload_stats"] = True; mb.save_settings(st)
+check("upload_stats" in mb.SETUP_OPTS and mb.load_settings()["upload_stats"] is True, "option gardée, cochée par défaut")
 
 # ---------------------------------------------------------------- 5. pages
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
@@ -364,6 +389,18 @@ with sync_playwright() as pw:
         r3 = pg.evaluate(READ)
         send({"type": "step", "stage": "upload", "done": 10 * 10**6, "total": 98 * 10**6, "plain": True}); pg.wait_for_timeout(600)
         r4 = pg.evaluate(READ)
+        send({"type": "step", "stage": "upload", "done": 12 * 10**6, "total": 98 * 10**6, "plain": True}); pg.wait_for_timeout(300)
+        r4b = pg.evaluate(READ)
+        stepT = pg.evaluate("Date.now()")
+        send({"type": "step", "stage": "zip", "done": 98 * 10**6, "total": 98 * 10**6}); pg.wait_for_timeout(100)
+        send({"type": "step", "stage": "upload", "done": 1 * 10**6, "total": 28 * 10**6, "raw": 98 * 10**6, "sp": True}); pg.wait_for_timeout(2300)
+        send({"type": "step", "stage": "upload", "done": 10 * 10**6, "total": 28 * 10**6, "raw": 98 * 10**6, "sp": True}); pg.wait_for_timeout(600)
+        r6 = pg.evaluate(READ)
+        sp_ok = {"fr": r"^10 / 28 Mo · 35 % · \d+,\d\d Mo/s · reste \d+ s$", "en": r"^10 / 28 MB · 35 % · \d+\.\d\d MB/s · \d+ s left$",
+                 "de": r"^10 / 28 MB · 35 % · \d+,\d\d MB/s · noch \d+ s$", "zh": r"^10 / 28 MB · 35 % · \d+\.\d\d MB/s · 剩余 \d+ s$",
+                 "es": r"^10 / 28 MB · 35 % · \d+,\d\d MB/s · faltan \d+ s$", "it": r"^10 / 28 MB · 35 % · \d+,\d\d MB/s · mancano \d+ s$",
+                 "ja": r"^10 / 28 MB · 35 % · \d+\.\d\d MB/s · 残り \d+ s$"}[lang]
+        check(re.match(sp_ok, r6["n"] or "") and "Mo/s" not in r4b["n"] and "MB/s" not in r4b["n"], lang + " : vitesse et temps restant « %s » (pas sans l'option)" % r6["n"])
         txts = [r1["p"], r2["p"], r3["p"], r4["p"]]
         if lang in TX:
             t = TX[lang]
@@ -381,6 +418,12 @@ with sync_playwright() as pw:
         r5 = pg.evaluate(READ)
         check([m_ for m_ in pg.evaluate("window.__p") if m_.get("a") == "cancel"] and r5["x"]["hidden"]
               and (r5["p"] == TX[lang][4] if lang in TX else r5["p"] != TX["fr"][4]), lang + " : « Annuler » pendant la compression → %r" % r5["p"])
+        send({"type": "done", "ok": True, "final": True,
+              "text": "Impression lancée avec Comme chargé. Envoi compressé : 28 Mo en 1 min 52 s (0,25 Mo/s), 99 Mo sur la U1."}); pg.wait_for_timeout(300)
+        mt = pg.evaluate("(document.querySelector('.bar .msg')||{}).textContent||''")
+        exp_ = {"fr": "Envoi compressé : 28 Mo en 1 min 52 s (0,25 Mo/s), 99 Mo sur la U1.", "en": "Compressed upload: 28 MB in 1 min 52 s (0,25 MB/s), 99 MB on the U1.",
+                "de": "Komprimierter Versand: 28 MB in 1 min 52 s (0,25 MB/s), 99 MB auf der U1."}.get(lang)
+        check((exp_ in mt) if exp_ else ("Envoi compressé" not in mt and "28 MB" in mt and "99 MB" in mt), lang + " : message de fin : %r" % mt[-90:])
         check(not errs, lang + " : fenêtre sans erreur JS %s" % errs[:2])
         pg.close()
     # Options et Bienvenue
@@ -393,9 +436,13 @@ with sync_playwright() as pw:
         box = pg.evaluate("(()=>{var i=document.querySelector('[data-o=zip_upload]');return i?[i.checked,i.closest('label').innerText]:null})()")
         exp = {"fr": "Envoi compressé (plus rapide)", "en": "Compressed upload (faster)", "de": "Komprimierter Versand (schneller)"}[lang]
         check(box and box[0] is True and exp in box[1], lang + " : option « %s » dans Options, cochée" % exp)
+        box2 = pg.evaluate("(()=>{var i=document.querySelector('[data-o=upload_stats]');return i?[i.checked,i.closest('label').innerText]:null})()")
+        exp2 = {"fr": "Temps et vitesse de l’envoi", "en": "Upload time and speed", "de": "Dauer und Geschwindigkeit des Versands"}[lang]
+        check(box2 and box2[0] is True and exp2 in box2[1], lang + " : option « %s » dans Options, cochée" % exp2)
         pg.click("[data-o=zip_upload]"); pg.evaluate("window.__p.length=0"); pg.click("#save"); pg.wait_for_timeout(100)
         sv = [m_ for m_ in pg.evaluate("window.__p") if m_.get("a") == "save"]
-        check(sv and (sv[-1].get("opts") or {}).get("zip_upload") is False, lang + " : décochée puis « Enregistrer » → zip_upload: false")
+        check(sv and (sv[-1].get("opts") or {}).get("zip_upload") is False and (sv[-1].get("opts") or {}).get("upload_stats") is True,
+              lang + " : décochée puis « Enregistrer » → zip_upload: false (upload_stats reste true)")
         check(not errs, lang + " : Options sans erreur JS %s" % errs[:2])
         pg.close()
     br.close()

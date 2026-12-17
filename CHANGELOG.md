@@ -10,8 +10,9 @@ Toutes les versions précédentes sont dans `versions\` : pour revenir en arriè
   - Barre d'envoi : « Compression du fichier pour l'envoi », « Envoi compressé sur la U1 (98 → 29 Mo) », puis « La U1 décompresse… ». « ✕ Annuler » marche aussi pendant la compression.
   - Si la U1 refuse le fichier zippé ou ne le dézippe pas en entier, Bridge renvoie tout de suite le fichier normal (et envoie normalement à cette U1 pendant 1 h).
   - Options › Préparation : « Envoi compressé (plus rapide) », cochée par défaut.
+- **Temps et vitesse de l'envoi** (Options › Préparation, cochée par défaut) : pendant l'envoi, la barre affiche la vitesse et le temps restant (« 9 / 28 Mo · 33 % · 0,25 Mo/s · reste 1 min 15 s ») ; à la fin, le message dit combien de temps l'envoi a pris (« Envoi compressé : 28 Mo en 1 min 52 s (0,25 Mo/s), 99 Mo sur la U1. »).
 - Écran « Bienvenue » de la version : l'envoi plus rapide annoncé.
-- Tests : 87 suites OK (nouvelle : envoi_zip_test ; le dézippage y est fait par le metadata.py du Moonraker de la U1, firmware 2.00).
+- Tests : 87 suites OK (nouvelle : envoi_zip_test, 138 vérifications ; le dézippage y est fait par le metadata.py du Moonraker de la U1, firmware 2.00).
 
 ## 0.70.1 (14/12/2026)
 - **Sons rigolos par défaut** (Options › Alertes › Sons) : fin d'impression → **« Fanfare 8-bit »**, pause ou erreur → **« Trombone triste »**. Deux autres au choix : **« Ta-da ! »** et **« Boing boing »**. Ils sont fabriqués par le code de Bridge (aucun fichier audio dans le plugin) et écrits dans le dossier « sons » de Bridge la première fois qu'ils servent.
