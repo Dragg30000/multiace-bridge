@@ -4,6 +4,10 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.3 (18/12/2026)
+- **« Avant de trancher » et « Dernières impressions » se déplient de nouveau en vue réduite** : un panneau resté en vue réduite (réglage d'avant la 0.69.0, quand il y avait le bouton « Réduire / Agrandir ») cachait toujours le contenu de ces deux cartes : le clic tournait la flèche, mais rien ne s'affichait. En vue réduite, elles sont maintenant repliées au départ et un clic les déplie. Vue normale : inchangée.
+- Tests : 88 suites OK (nouvelle : depli_test).
+
 ## 0.70.2 (17/12/2026)
 - **Envoi compressé, 3 à 4 fois plus rapide** : la U1 n'a que le Wi-Fi 2,4 GHz, et un gros G-code mettait plusieurs minutes à arriver (98 Mo à environ 0,25 Mo/s ≈ 6 min 30). Le fichier part maintenant zippé (format « .ufp ») : le Moonraker de la U1 le dézippe lui-même et ne lance l'impression qu'une fois le fichier prêt. Mesuré sur un export de 100 Mo : 29 Mo à envoyer au lieu de 100. Sur la U1, c'est exactement le même G-code.
   - Pour Lancer, Envoyer sans lancer et Mettre en file multiACE, dès 2 Mo.

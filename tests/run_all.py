@@ -114,6 +114,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("alertes_test")
         if "def arm(self, i, temp, left, now):" in _src:   # 0.70.0 : relance du séchage vérifiée et réessayée
             tests.append("relance_test")
+        if "function isFolded(k)" in _src:   # 0.70.3 : cartes dépliables en vue réduite
+            tests.append("depli_test")
         if "def make_ufp(" in _src:        # 0.70.2 : envoi compressé (.ufp)
             tests.append("envoi_zip_test")
         if "def fun_sound_wav(" in _src:   # 0.70.1 : sons rigolos par défaut, liste par ligne dans Options › Alertes
