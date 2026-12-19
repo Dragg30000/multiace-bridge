@@ -333,6 +333,28 @@ final class MakerWorldView extends ScrollView {
         }
     }
 
+    /** Efface la copie locale d'un G-code envoyé (seulement dans la bibliothèque de l'appli). */
+    private boolean removeSentGcode(File file) {
+        try {
+            if (file == null || !file.getName().toLowerCase(Locale.ROOT).endsWith(".gcode")
+                    || !libraryDir(getContext()).getCanonicalPath()
+                            .equals(file.getParentFile().getCanonicalPath())
+                    || !file.delete()) {
+                return false;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        if (selected != null && file.getAbsolutePath().equals(selected.getAbsolutePath())) {
+            selected = null;
+            selectedSummary = null;
+            selectedGcode = null;
+            renderDetail();
+        }
+        refreshLibrary(null);
+        return true;
+    }
+
     private void confirmDelete(final File file) {
         new AlertDialog.Builder(getContext())
                 .setTitle(I18n.t("Supprimer ce fichier ?"))
@@ -1800,6 +1822,10 @@ final class MakerWorldView extends ScrollView {
                         if (uploadProgressText != null) {
                             uploadProgressText.setText("");
                         }
+                        // Comme Bridge 0.70.4 : une fois le G-code bien
+                        // arrivé sur la U1, la copie du téléphone est
+                        // effacée (rien n'est effacé si l'envoi échoue).
+                        final boolean cleaned = okUploaded && removeSentGcode(file);
                         if (okStarted) {
                             setStatus(I18n.t("Impression lancée : ") + file.getName()
                                     + I18n.t(". Surveille la première couche."));
@@ -1822,6 +1848,11 @@ final class MakerWorldView extends ScrollView {
                                     && listener != null) {
                                 listener.onOpenWebMultiAce();
                             }
+                        }
+                        if (cleaned) {
+                            Toast.makeText(getContext(),
+                                    I18n.t("G-code effacé du téléphone : il est maintenant sur l’imprimante (Fichiers)."),
+                                    Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
