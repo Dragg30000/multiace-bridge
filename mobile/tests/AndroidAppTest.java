@@ -20,6 +20,7 @@ public final class AndroidAppTest {
     public static void main(String[] args) {
         pa();
         spoolTable();
+        spoolsLogic();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -57,6 +58,45 @@ public final class AndroidAppTest {
         check(PaLogic.badge(0.03).startsWith("✓") && PaLogic.badge(null).startsWith("✗"), "textes des pastilles");
         check(PaLogic.detail(0.035, true).contains("0.0350"), "PA affiché à 4 décimales");
         check(PaLogic.formatDiameter(0.25).equals("0.25") && PaLogic.formatDiameter(0.4).equals("0.4"), "%g");
+    }
+
+    static void spoolsLogic() {
+        check(SpoolsLogic.group("#000000") == 0 && SpoolsLogic.group("#FFFFFF") == 1 && SpoolsLogic.group("#E53935") == 2
+                && SpoolsLogic.group("#FDD835") == 3 && SpoolsLogic.group("#43A047") == 4 && SpoolsLogic.group("#1E88E5") == 5
+                && SpoolsLogic.group("#6D4C41") == 6 && SpoolsLogic.group("") == 7, "familles de couleur comme Bridge");
+        AceStateParser.State st = AceStateParser.parse(STATE);
+        java.util.Map<String, java.util.List<AceStateParser.Spool>> b =
+                SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_COLOR, 1, 1);
+        check(b.keySet().toString().equals("[Noir et gris, Rouge et rose, Vert]"), "blocs par couleur : " + b.keySet());
+        b = SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_PLACE, 1, 1);
+        check(b.keySet().toString().equals("[ACE 1, En stock]") && b.get("ACE 1").size() == 2, "blocs par emplacement : " + b.keySet());
+        b = SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_WEIGHT, 1, 1);
+        check(b.get("Du plus vide au plus plein").get(0).id.equals("4"), "du plus vide au plus plein");
+        check(SpoolsLogic.filter(st.spools, SpoolsLogic.FILTER_LOW).size() == 0
+                && SpoolsLogic.filter(st.spools, SpoolsLogic.FILTER_IN).size() == 2
+                && SpoolsLogic.filter(st.spools, "m:PETG").size() == 1, "filtres");
+        check(SpoolsLogic.materials(st.spools).toString().equals("[PETG, PLA]"), "puces matières");
+        String add = SpoolsLogic.addJson("#ff0000", "pla", "Sun\"lu;", "PLA #10", 1000);
+        check(add.equals("{\"name\":\"ACE_SPOOL_ADD\",\"args\":{\"MATERIAL\":\"PLA\",\"COLOR\":\"FF0000\",\"VENDOR\":\"Sunlu\",\"LABEL\":\"PLA 10\",\"WEIGHT\":1000}}"),
+                "ACE_SPOOL_ADD nettoyé : " + add);
+        check(SpoolsLogic.setJson("3", null, 500).equals("{\"name\":\"ACE_SPOOL_SET\",\"args\":{\"ID\":\"3\",\"WEIGHT\":500}}"),
+                "ACE_SPOOL_SET poids");
+        check(SpoolsLogic.setJson("3", null, null) == null, "rien à changer");
+        boolean refused = false;
+        try {
+            SpoolsLogic.setJson("3", "  ", null);
+        } catch (IllegalArgumentException e) {
+            refused = true;
+        }
+        check(refused, "nom vide refusé");
+        AceStateParser.Spool rouge = null;
+        for (AceStateParser.Spool sp : st.spools) {
+            if (sp.id.equals("3")) {
+                rouge = sp;
+            }
+        }
+        check(rouge != null && SpoolsLogic.paSummary(rouge).contains("0.4 mm standard = 0.0350"), "PA lisible");
+        check(rouge != null && rouge.name.equals("Rouge Elegoo"), "nom de la bobine");
     }
 
     static void spoolTable() {

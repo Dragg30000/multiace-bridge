@@ -83,8 +83,11 @@ final class AceStateParser {
         String color = "";             // "#RRGGBB" ou ""
         String material = "";
         String vendor = "";
+        String subtype = "";
         double weightGrams = Double.NaN;
+        double initialGrams = Double.NaN;
         int aceIndex = -1;             // voie où elle est posée, -1 en stock
+        int feederHead = -1;           // posée sur le chargeur latéral de cette tête (« h0 »), sinon -1
         int slotIndex = -1;
         final Map<String, Double> paMatrix = new java.util.LinkedHashMap<>();
 
@@ -452,7 +455,9 @@ final class AceStateParser {
                 if (sid.endsWith(".0")) {
                     sid = sid.substring(0, sid.length() - 2);
                 }
-                where.put(sid, e.getKey());
+                if (!where.containsKey(sid) || !e.getKey().startsWith("h")) {
+                    where.put(sid, e.getKey());
+                }
             }
         }
         state.spools = new ArrayList<>();
@@ -463,17 +468,30 @@ final class AceStateParser {
             }
             Spool sp = new Spool();
             sp.id = String.valueOf(e.getKey());
-            sp.name = firstString(m, "name", "label");
-            sp.color = normalizeColor(firstString(m, "color"));
+            Object rawId = m.get("id");
+            if (rawId != null) {
+                String rid = String.valueOf(rawId).trim();
+                sp.id = rid.endsWith(".0") ? rid.substring(0, rid.length() - 2) : rid;
+            }
+            sp.name = firstString(m, "label", "name");
+            String col = firstString(m, "color");
+            sp.color = normalizeColor(col.isEmpty() || col.startsWith("#") ? col : "#" + col);
             sp.material = firstString(m, "material", "type");
             sp.vendor = firstString(m, "vendor", "brand");
+            sp.subtype = firstString(m, "subtype");
+            double gi = firstDouble(m, Double.NaN, "weight_initial_g");
+            if (!Double.isNaN(gi) && gi > 0) {
+                sp.initialGrams = gi;
+            }
             double g = firstDouble(m, Double.NaN, "weight_g", "remaining_weight", "remaining_g");
             if (!Double.isNaN(g) && g >= 0) {
                 sp.weightGrams = g;
             }
             readPaMatrix(m, sp.paMatrix);
             String key = where.get(sp.id);
-            if (key != null) {
+            if (key != null && key.matches("h[0-3]")) {
+                sp.feederHead = key.charAt(1) - '0';
+            } else if (key != null) {
                 String[] parts = key.split("_");
                 if (parts.length == 2) {
                     try {

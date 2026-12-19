@@ -61,6 +61,8 @@ final class MultiAceNativeView extends LinearLayout {
         void onOpenWebPage();
         /** État brut lu par l'onglet : partagé avec l'Accueil (cache). */
         void onStateJson(String json);
+        /** Appli Android 1.1 : ouvrir « Mes bobines ». */
+        void onOpenSpools();
     }
 
     private static final int COLOR_BG = Color.rgb(11, 13, 16);       // #0B0D10
@@ -166,6 +168,25 @@ final class MultiAceNativeView extends LinearLayout {
         addView(content, new LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
+        Button spoolsButton = new Button(context);
+        spoolsButton.setText("Mes bobines : stock, poids, noms");
+        spoolsButton.setAllCaps(false);
+        spoolsButton.setTextColor(COLOR_TEXT);
+        spoolsButton.setTextSize(15);
+        spoolsButton.setBackground(rounded(Color.rgb(20, 70, 66), 12));
+        spoolsButton.setPadding(dp(16), dp(13), dp(16), dp(13));
+        spoolsButton.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (listener != null) {
+                    listener.onOpenSpools();
+                }
+            }
+        });
+        LayoutParams spoolsParams = new LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        spoolsParams.topMargin = dp(16);
+        addView(spoolsButton, spoolsParams);
+
         webButton = new Button(context);
         webButton.setText("Page web MultiACE");
         webButton.setAllCaps(false);
@@ -184,7 +205,7 @@ final class MultiAceNativeView extends LinearLayout {
         });
         LayoutParams webParams = new LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        webParams.topMargin = dp(16);
+        webParams.topMargin = dp(8);
         addView(webButton, webParams);
 
         render();

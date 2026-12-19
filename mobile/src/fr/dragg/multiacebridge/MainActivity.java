@@ -89,6 +89,7 @@ public class MainActivity extends Activity {
     private static final int TAB_FIRMWARE = 8;
     private static final int TAB_MAINTENANCE = 9;
     private static final int TAB_MAKER = 10;
+    private static final int TAB_SPOOLS = 11;
 
     private WebView webView;
     private ScrollView dashboardScroll;
@@ -99,6 +100,7 @@ public class MainActivity extends Activity {
     private MediaView mediaView;
     private FirmwareView firmwareView;
     private MaintenanceView maintenanceView;
+    private SpoolsView spoolsView;
     private MakerWorldView makerView;
     /** WebView sur la page officielle MakerWorld (v8.0). */
     private boolean makerWorldMode;
@@ -408,6 +410,7 @@ public class MainActivity extends Activity {
         aceView.setServerUrl(serverUrl);
         aceView.setListener(new MultiAceNativeView.Listener() {
             @Override public void onOpenWebPage() { goWebMultiAce(); }
+            @Override public void onOpenSpools() { goSpools(); }
             @Override public void onStateJson(String json) {
                 // Cache partagé : l'Accueil affiche les couleurs des
                 // têtes sans relire l'état tout de suite.
@@ -463,6 +466,13 @@ public class MainActivity extends Activity {
         maintenanceView.setServerUrl(serverUrl);
         maintenanceView.setVisibility(View.GONE);
         content.addView(maintenanceView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Appli Android 1.1 : « Mes bobines » (menu Plus et onglet MultiACE).
+        spoolsView = new SpoolsView(this);
+        spoolsView.setServerUrl(serverUrl);
+        spoolsView.setVisibility(View.GONE);
+        content.addView(spoolsView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // MakerWorld → U1 (v8.0, menu Plus).
@@ -1346,6 +1356,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void goSpools() {
+        if (serverUrl != null) {
+            spoolsView.setServerUrl(serverUrl);
+            showTab(TAB_SPOOLS);
+        }
+    }
+
     private void goMaintenance() {
         if (serverUrl != null) {
             showTab(TAB_MAINTENANCE);
@@ -1416,6 +1433,7 @@ public class MainActivity extends Activity {
                 {R.drawable.ic_nav_camera, "Photos et timelapses", new Runnable() { @Override public void run() { goMedia(); } }}});
         moreSection(root, sheet, "Imprimer", new Object[][]{
                 {R.drawable.ic_nav_slicer, "MakerWorld → U1", new Runnable() { @Override public void run() { goMakerWorld(); } }},
+                {R.drawable.ic_nav_multiace, "Mes bobines", new Runnable() { @Override public void run() { goSpools(); } }},
                 {R.drawable.ic_nav_multiace, "Page web MultiACE", new Runnable() { @Override public void run() { goWebMultiAce(); } }}});
         moreSection(root, sheet, "Entretien et mises à jour", new Object[][]{
                 {R.drawable.ic_more_wrench, "Entretien", new Runnable() { @Override public void run() { goMaintenance(); } }},
@@ -1584,6 +1602,7 @@ public class MainActivity extends Activity {
         firmwareView.setVisibility(tab == TAB_FIRMWARE ? View.VISIBLE : View.GONE);
         maintenanceView.setVisibility(
                 tab == TAB_MAINTENANCE ? View.VISIBLE : View.GONE);
+        spoolsView.setVisibility(tab == TAB_SPOOLS ? View.VISIBLE : View.GONE);
         if (makerView != null) {
             makerView.setVisibility(tab == TAB_MAKER ? View.VISIBLE : View.GONE);
         }
@@ -1615,6 +1634,13 @@ public class MainActivity extends Activity {
     private void updatePolling() {
         if (dashboardView == null) {
             return;
+        }
+        if (spoolsView != null) {
+            if (activityResumed && currentTab == TAB_SPOOLS && serverUrl != null) {
+                spoolsView.start();
+            } else {
+                spoolsView.stop();
+            }
         }
         boolean homeVisible = activityResumed && currentTab == TAB_HOME
                 && serverUrl != null;
@@ -1724,6 +1750,8 @@ public class MainActivity extends Activity {
             firmwareView.start();
         } else if (currentTab == TAB_MAINTENANCE) {
             maintenanceView.start();
+        } else if (currentTab == TAB_SPOOLS) {
+            spoolsView.refresh();
         } else if (currentTab == TAB_MAKER) {
             makerView.setAceStateJson(lastAceStateJson);
             makerView.start();
@@ -3545,6 +3573,9 @@ public class MainActivity extends Activity {
         if (maintenanceView != null) {
             maintenanceView.setServerUrl(serverUrl);
             maintenanceView.refresh();
+        }
+        if (spoolsView != null) {
+            spoolsView.setServerUrl(serverUrl);
         }
         if (makerView != null) {
             makerView.setServerUrl(serverUrl);
