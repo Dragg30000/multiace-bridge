@@ -692,7 +692,7 @@ final class MultiAceNativeView extends LinearLayout {
         showDialog(builder.create());
     }
 
-    private void showDialog(AlertDialog dialog) {
+    private void showDialog(android.app.Dialog dialog) {
         boolean counted = false;
         try {
             openDialogs++;
@@ -878,27 +878,12 @@ final class MultiAceNativeView extends LinearLayout {
             toast(I18n.t("Aucune bobine enregistrée dans multiACE. Ajoute-en dans « Mes bobines »."));
             return;
         }
-        final java.util.List<AceStateParser.Spool> list = SpoolsLogic.pickOrder(lastState.spools);
-        final CharSequence[] labels = new CharSequence[list.size()];
-        for (int i = 0; i < list.size(); i++) {
-            AceStateParser.Spool sp = list.get(i);
-            String grams = Double.isNaN(sp.weightGrams) ? ""
-                    : " · " + Math.round(sp.weightGrams) + " g";
-            String mat = (sp.material + " " + sp.vendor).trim();
-            boolean here = sp.aceIndex == slot.aceIndex && sp.slotIndex == slot.slotIndex;
-            labels[i] = swatchLabel(sp.color, SpoolsLogic.title(sp)
-                    + (mat.isEmpty() ? "" : " — " + mat) + grams
-                    + " (" + (here ? I18n.t("déjà ici") + "  ✓" : SpoolsLogic.placeText(sp)) + ")");
-        }
-        showDialog(new AlertDialog.Builder(getContext())
-                .setTitle(I18n.t("Bobines enregistrées") + " — ACE " + display(slot.aceIndex)
-                        + ", slot " + display(slot.slotIndex))
-                .setItems(labels, new DialogInterface.OnClickListener() {
-                    @Override public void onClick(DialogInterface dialog, int which) {
-                        confirmSpoolAssign(slot, list.get(which));
+        showDialog(SpoolPickerSheet.create(getContext(), lastState.spools,
+                slot.aceIndex, slot.slotIndex, new SpoolPickerSheet.Listener() {
+                    @Override public void onPick(AceStateParser.Spool sp) {
+                        confirmSpoolAssign(slot, sp);
                     }
-                })
-                .setNegativeButton(I18n.t("Annuler"), null));
+                }));
     }
 
     private void confirmSpoolAssign(final AceStateParser.Slot slot, final AceStateParser.Spool sp) {

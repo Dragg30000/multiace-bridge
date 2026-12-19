@@ -24,6 +24,7 @@ public final class AndroidAppTest {
         bigCam();
         alerts();
         pickSpool();
+        smartSearch();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -179,5 +180,35 @@ public final class AndroidAppTest {
         check(acts.size() == 7 && acts.get(5).kind == AcePhotoLogic.PANEL_PICK
                 && acts.get(6).kind == AcePhotoLogic.PANEL_DETACH, "boutons du panneau slot");
         check(AcePhotoLogic.panelActions(false, -1, false, true, true).size() == 5, "sans table : inchangé");
+    }
+
+    static java.util.List<String> ids(java.util.List<AceStateParser.Spool> l) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (AceStateParser.Spool sp : l) {
+            out.add(sp.id);
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    static void smartSearch() {
+        AceStateParser.State st = AceStateParser.parse(STATE);
+        java.util.List<AceStateParser.Spool> sp = st.spools;
+        check(ids(SpoolsLogic.search(sp, "")).toString().equals("[3, 4, 7]"), "vide : tout");
+        check(ids(SpoolsLogic.search(sp, "rouge")).toString().equals("[3]"), "couleur fr");
+        check(ids(SpoolsLogic.search(sp, "red")).toString().equals("[3]"), "couleur en");
+        check(ids(SpoolsLogic.search(sp, "NOIR pla")).toString().equals("[7]"), "noir + pla");
+        check(ids(SpoolsLogic.search(sp, "petg")).toString().equals("[4]"), "matière");
+        check(ids(SpoolsLogic.search(sp, "elegoo")).toString().equals("[3]"), "marque dans le nom");
+        check(ids(SpoolsLogic.search(sp, "elego")).toString().equals("[3]"), "début de mot");
+        check(ids(SpoolsLogic.search(sp, "elgoo")).toString().equals("[3]"), "faute de frappe");
+        check(ids(SpoolsLogic.search(sp, ">500")).toString().equals("[3, 7]"), "> 500 g");
+        check(ids(SpoolsLogic.search(sp, "< 100 g")).toString().equals("[4]"), "< 100 g avec espaces");
+        check(ids(SpoolsLogic.search(sp, "1kg")).toString().equals("[7]"), "1 kg ≈");
+        check(ids(SpoolsLogic.search(sp, "stock")).toString().equals("[7]"), "en stock");
+        check(ids(SpoolsLogic.search(sp, "ace1")).toString().equals("[3, 4]"), "dans ACE 1");
+        check(ids(SpoolsLogic.search(sp, "#4")).toString().equals("[4]"), "numéro");
+        check(SpoolsLogic.search(sp, "bleu").isEmpty(), "aucun bleu");
+        check(SpoolsLogic.closeEnough("anycubic", "anycubik") && !SpoolsLogic.closeEnough("pla", "abs"), "distance 1");
     }
 }

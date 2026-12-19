@@ -451,4 +451,162 @@ final class SpoolsLogic {
         out.add(assignJson(ace, slot, sid));
         return out;
     }
+
+    // ------------------------------------------------ Recherche intelligente
+
+    /** Mots de couleur (toutes langues de l'appli) → famille GROUPS. */
+    private static final String[][] COLOR_WORDS = {
+            {"0", "noir", "black", "schwarz", "negro", "nero", "gris", "grey", "gray", "grau", "grigio", "argent", "silver", "anthracite", "黑", "灰", "黒", "グレー"},
+            {"1", "blanc", "white", "weiss", "blanco", "bianco", "beige", "creme", "cream", "ivoire", "ivory", "白", "ホワイト"},
+            {"2", "rouge", "red", "rot", "rojo", "rosso", "rose", "pink", "rosa", "bordeaux", "magenta", "fuchsia", "红", "赤", "ピンク"},
+            {"3", "orange", "naranja", "arancione", "jaune", "yellow", "gelb", "amarillo", "giallo", "or", "gold", "dore", "黄", "橙", "オレンジ"},
+            {"4", "vert", "green", "grun", "gruen", "verde", "olive", "kaki", "khaki", "绿", "緑"},
+            {"5", "bleu", "blue", "blau", "azul", "blu", "violet", "purple", "lila", "viola", "morado", "cyan", "turquoise", "marine", "navy", "蓝", "紫", "青"},
+            {"6", "marron", "brown", "braun", "marron", "brun", "chocolat", "bois", "wood", "棕", "茶"},
+    };
+
+    static String norm(String text) {
+        if (text == null) {
+            return "";
+        }
+        String d = java.text.Normalizer.normalize(text.trim(), java.text.Normalizer.Form.NFD);
+        return d.replaceAll("\\p{Mn}+", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** Famille de couleur nommée par ce mot, ou -1. */
+    static int colorWord(String token) {
+        for (String[] row : COLOR_WORDS) {
+            for (int k = 1; k < row.length; k++) {
+                if (row[k].equals(token) || (token.length() >= 4 && row[k].startsWith(token))) {
+                    return Integer.parseInt(row[0]);
+                }
+            }
+        }
+        return -1;
+    }
+
+    /** Une faute de frappe au plus (insertion, suppression, substitution). */
+    static boolean closeEnough(String a, String b) {
+        if (Math.abs(a.length() - b.length()) > 1) {
+            return false;
+        }
+        int i = 0;
+        int j = 0;
+        int edits = 0;
+        while (i < a.length() && j < b.length()) {
+            if (a.charAt(i) == b.charAt(j)) {
+                i++;
+                j++;
+                continue;
+            }
+            if (++edits > 1) {
+                return false;
+            }
+            if (a.length() > b.length()) {
+                i++;
+            } else if (a.length() < b.length()) {
+                j++;
+            } else {
+                i++;
+                j++;
+            }
+        }
+        return edits + (a.length() - i) + (b.length() - j) <= 1;
+    }
+
+    /** Texte cherchable d'une bobine : nom, couleur, matière, marque, sous-type, n°, emplacement. */
+    static String haystack(AceStateParser.Spool sp) {
+        return norm(sp.name + " " + BridgeColors.name(sp.color) + " " + sp.material + " " + sp.vendor
+                + " " + sp.subtype + " #" + sp.id + " " + placeText(sp) + " " + sp.color);
+    }
+
+    /** Vrai si un mot du texte commence par le jeton, ou lui ressemble (1 faute, jeton de 4+ lettres). */
+    private static boolean wordMatch(String hay, String token) {
+        if (hay.contains(token)) {
+            return true;
+        }
+        if (token.length() < 4) {
+            return false;
+        }
+        for (String w : hay.split("[^\\p{L}\\p{N}+]+")) {
+            if (w.length() >= 3 && (closeEnough(w, token)
+                    || (w.length() > token.length() && closeEnough(w.substring(0, token.length()), token)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Un jeton de recherche correspond-il à la bobine ?
+     * « rouge », « red » : famille de couleur ; « >500 », « <100g », « 750g » (±15 %) : poids ;
+     * « vide », « plein » ; « stock », « ace2 » ; « #12 » : numéro ; sinon texte, fautes tolérées.
+     */
+    static boolean tokenMatches(AceStateParser.Spool sp, String token) {
+        String t = token;
+        double g = sp.weightGrams;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("([<>]=?)?\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|g)").matcher(t);
+        java.util.regex.Matcher cmp = java.util.regex.Pattern
+                .compile("([<>]=?)\\s*(\\d+(?:[.,]\\d+)?)\\s*(kg|g)?").matcher(t);
+        if (cmp.matches() || m.matches()) {
+            java.util.regex.Matcher mm = cmp.matches() ? cmp : m;
+            double v = Double.parseDouble(mm.group(2).replace(',', '.'));
+            if ("kg".equals(mm.group(3))) {
+                v *= 1000;
+            }
+            if (Double.isNaN(g)) {
+                return false;
+            }
+            String op = mm.group(1);
+            if (op == null) {
+                return Math.abs(g - v) <= Math.max(25, v * 0.15);
+            }
+            return op.startsWith(">") ? (op.length() == 2 ? g >= v : g > v) : (op.length() == 2 ? g <= v : g < v);
+        }
+        if (t.equals("vide") || t.equals("vides") || t.equals("empty") || t.equals("low") || t.equals("leer")) {
+            return isLow(sp);
+        }
+        if (t.equals("plein") || t.equals("pleine") || t.equals("full") || t.equals("neuve") || t.equals("new")) {
+            return fraction(sp) >= 0.9f;
+        }
+        if (t.equals("stock") || t.equals("libre") || t.equals("free")) {
+            return !sp.inAce() && sp.feederHead < 0;
+        }
+        java.util.regex.Matcher ace = java.util.regex.Pattern.compile("(?:ace|mmu)(\\d)?").matcher(t);
+        if (ace.matches()) {
+            return sp.inAce() && (ace.group(1) == null || sp.aceIndex + 1 == Integer.parseInt(ace.group(1)));
+        }
+        if (t.matches("#\\d+")) {
+            return sp.id.equals(t.substring(1));
+        }
+        int fam = colorWord(t);
+        if (fam >= 0 && group(sp.color) == fam) {
+            return true;
+        }
+        return wordMatch(haystack(sp), t);
+    }
+
+    /** Recherche : tous les mots doivent correspondre (« pla rouge >300 », « elegoo noir », « petg stock »). */
+    static List<AceStateParser.Spool> search(List<AceStateParser.Spool> spools, String query) {
+        List<AceStateParser.Spool> out = new ArrayList<>();
+        if (spools == null) {
+            return out;
+        }
+        String q = norm(query).replaceAll("([<>]=?)\\s+(\\d)", "$1$2").replaceAll("(\\d)\\s+(kg|g)\\b", "$1$2");
+        String[] tokens = q.isEmpty() ? new String[0] : q.split("\\s+");
+        for (AceStateParser.Spool sp : spools) {
+            boolean ok = true;
+            for (String t : tokens) {
+                if (!t.isEmpty() && !tokenMatches(sp, t)) {
+                    ok = false;
+                    break;
+                }
+            }
+            if (ok) {
+                out.add(sp);
+            }
+        }
+        return out;
+    }
 }

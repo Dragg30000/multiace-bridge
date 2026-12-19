@@ -66,6 +66,8 @@ final class SpoolsView extends ScrollView {
         }
     };
 
+    private String query = "";
+
     SpoolsView(Context context) {
         super(context);
         setFillViewport(true);
@@ -97,6 +99,33 @@ final class SpoolsView extends ScrollView {
         intro.setTextSize(13);
         intro.setPadding(0, dp(4), 0, dp(8));
         content.addView(intro);
+
+        final android.widget.EditText search = new android.widget.EditText(context);
+        search.setSingleLine(true);
+        search.setHint("🔎 " + I18n.t("rouge, PETG, elegoo, >500g, stock, ace2…"));
+        search.setHintTextColor(Color.rgb(110, 116, 128));
+        search.setTextColor(COLOR_TEXT);
+        search.setTextSize(15);
+        search.setPadding(dp(14), dp(10), dp(14), dp(10));
+        GradientDrawable sbg = rounded(COLOR_CARD, 14);
+        sbg.setStroke(dp(1), Color.rgb(58, 63, 72));
+        search.setBackground(sbg);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        slp.bottomMargin = dp(8);
+        content.addView(search, slp);
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override public void afterTextChanged(android.text.Editable s) {
+                query = s.toString();
+                render();
+            }
+        });
 
         sortRow = new LinearLayout(context);
         content.addView(scrolling(sortRow));
@@ -208,7 +237,7 @@ final class SpoolsView extends ScrollView {
             status.setText(I18n.t("Cette version de multiACE ne tient pas de table des bobines."));
             return;
         }
-        List<AceStateParser.Spool> shown = SpoolsLogic.filter(spools, filter);
+        List<AceStateParser.Spool> shown = SpoolsLogic.search(SpoolsLogic.filter(spools, filter), query);
         Map<String, List<AceStateParser.Spool>> blocks = SpoolsLogic.blocks(shown, sort,
                 Math.max(state.aces.size(), 1), state.displayIndexBase);
         if (blocks.isEmpty()) {
