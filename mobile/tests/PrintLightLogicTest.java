@@ -52,7 +52,7 @@ public final class PrintLightLogicTest {
         check("cavity_led découverte principale, libellé cavité",
                 d.lights.size() == 1
                         && "cavity_led".equals(d.lights.get(0).configName)
-                        && "Lumière cavité".equals(d.lights.get(0).label));
+                        && "Lumière chambre".equals(d.lights.get(0).label));
     }
 
     private static void settingOff() {

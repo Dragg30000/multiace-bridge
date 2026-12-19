@@ -241,6 +241,12 @@ final class BigCamView extends ScrollView {
         }
     }
 
+    /** Bouton ↻ : image et données relues tout de suite. */
+    void refresh() {
+        stop();
+        start();
+    }
+
     void stop() {
         running = false;
         handler.removeCallbacks(shotTick);

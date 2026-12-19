@@ -311,7 +311,13 @@ public class MainActivity extends Activity {
         refreshButton.setPadding(dp(14), dp(2), dp(2), dp(2));
         refreshButton.setClickable(true);
         refreshButton.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { refreshCurrent(); }
+            @Override public void onClick(View v) {
+                // Retour visible : le ↻ tourne, même si rien ne change à l'écran.
+                v.animate().cancel();
+                v.setRotation(0f);
+                v.animate().rotation(360f).setDuration(600).start();
+                refreshCurrent();
+            }
         });
         header.addView(refreshButton, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1292,6 +1298,9 @@ public class MainActivity extends Activity {
             openExternal(uri);
             return true;
         }
+        if (openSlicerLink(uri)) {
+            return true;
+        }
         // tel:, mailto:, intent:, etc. : déléguer au système.
         openExternal(uri);
         return true;
@@ -1747,7 +1756,14 @@ public class MainActivity extends Activity {
                 tailscaleGate.reset();
                 maybeAutoConnectTailscale();
             }
-            interruptDashboardThreads();
+            // ↻ : vraie relance (une requête bloquée n'est pas coupée par
+            // un simple interrupt) : connexions fermées, boucles relancées.
+            if (dashboardRunning) {
+                stopDashboardPolling();
+                startDashboardPolling();
+            } else {
+                interruptDashboardThreads();
+            }
             // ↻ recharge toujours le WebRTC de l'Accueil en premier,
             // y compris depuis le repli snapshot temporaire.
             startHomeCamera(true);
@@ -1769,6 +1785,8 @@ public class MainActivity extends Activity {
             maintenanceView.start();
         } else if (currentTab == TAB_SPOOLS) {
             spoolsView.refresh();
+        } else if (currentTab == TAB_BIGCAM) {
+            bigCamView.refresh();
         } else if (currentTab == TAB_MAKER) {
             makerView.setAceStateJson(lastAceStateJson);
             makerView.start();
@@ -4339,11 +4357,43 @@ public class MainActivity extends Activity {
         if (uri == null) {
             return;
         }
+        if (openSlicerLink(uri)) {
+            return;
+        }
         String scheme = uri.getScheme();
         if (!"content".equals(scheme) && !"file".equals(scheme)) {
             return;
         }
         importUriToLibrary(uri, false);
+    }
+
+    /**
+     * Bridge à la place de Bambu Studio / Orca / Prusa / Cura : un bouton
+     * « Ouvrir dans le slicer » (MakerWorld, Printables…) ou un lien de
+     * modèle MakerWorld arrive ici. Le fichier est téléchargé dans la
+     * bibliothèque puis ouvert dans l'écran MakerWorld → U1.
+     */
+    private boolean openSlicerLink(Uri uri) {
+        String link = uri.toString();
+        if (MakerWorldLogic.isSlicerScheme(uri.getScheme())) {
+            String file = MakerWorldLogic.slicerLinkFileUrl(link);
+            if (file == null) {
+                Toast.makeText(this, I18n.t("Lien de slicer reçu, mais sans fichier à télécharger."),
+                        Toast.LENGTH_LONG).show();
+                return true;
+            }
+            if (serverUrl != null && makerView != null) {
+                goMakerWorld();
+            }
+            downloadMakerWorldFile(file, webView != null
+                    ? webView.getSettings().getUserAgentString() : null, null, null);
+            return true;
+        }
+        if (MakerWorldLogic.isMakerWorldModelPage(link) && !makerWorldMode) {
+            openMakerWorldPage(link);
+            return true;
+        }
+        return false;
     }
 
     /** Copie un Uri (import ou partage) dans la bibliothèque locale. */

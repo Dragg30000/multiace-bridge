@@ -101,6 +101,33 @@
                 <data android:mimeType="text/x-gcode" />
                 <data android:mimeType="application/x-gcode" />
             </intent-filter>
+            <!-- Bridge à la place de Bambu Studio / Orca / Prusa / Cura :
+                 boutons « Ouvrir dans le slicer » de MakerWorld, Printables… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bambustudio" />
+                <data android:scheme="bambustudioopen" />
+                <data android:scheme="orcaslicer" />
+                <data android:scheme="prusaslicer" />
+                <data android:scheme="cura" />
+                <data android:scheme="snapmakerorca" />
+                <data android:scheme="bambuhandy" />
+                <data android:scheme="bambulab" />
+            </intent-filter>
+            <!-- Liens de modèles MakerWorld (Android les propose à Bridge si
+                 « Ouvrir les liens compatibles » est activé pour l'appli). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="makerworld.com" />
+                <data android:host="www.makerworld.com" />
+                <data android:pathPattern="/.*/models/.*" />
+                <data android:pathPattern="/models/.*" />
+            </intent-filter>
         </activity>
 
         <activity

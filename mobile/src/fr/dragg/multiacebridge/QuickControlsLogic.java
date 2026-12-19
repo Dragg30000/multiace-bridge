@@ -637,7 +637,7 @@ final class QuickControlsLogic {
     static String lightLabel(String configName) {
         String lower = configName.toLowerCase(Locale.ROOT);
         if (lower.contains("chamber") || lower.contains("cavity")) {
-            return I18n.t("Lumière cavité");
+            return I18n.t("Lumière chambre");
         }
         if (lower.contains("case") || lower.contains("enclosure")) {
             return I18n.t("Lumière boîtier");
@@ -670,7 +670,7 @@ final class QuickControlsLogic {
             return I18n.t("Circulation");
         }
         if (lower.contains("chamber") || lower.contains("cavity")) {
-            return I18n.t("Cavité");
+            return I18n.t("Chambre");
         }
         if (lower.contains("top_cover") || lower.contains("topcover")
                 || lower.contains("cover") || lower.contains("lid")
@@ -730,7 +730,7 @@ final class QuickControlsLogic {
     private static String translateWord(String word) {
         switch (word) {
             case "fan": return "ventilateur";
-            case "chamber": case "cavity": return "cavité";
+            case "chamber": case "cavity": return "chambre";
             case "exhaust": return "extraction";
             case "auxiliary": case "aux": return "auxiliaire";
             case "part": case "model": return "pièce";

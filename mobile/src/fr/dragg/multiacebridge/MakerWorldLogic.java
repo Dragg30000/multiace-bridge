@@ -632,4 +632,72 @@ final class MakerWorldLogic {
         }
         return s;
     }
+
+    // ---------------- « Ouvrir dans Bambu Studio / Orca / Prusa / Cura » → Bridge
+
+    /** Schémas des boutons « Ouvrir dans le slicer » de MakerWorld, Printables, Thingiverse… */
+    static final String[] SLICER_SCHEMES = {"bambustudio", "bambustudioopen", "orcaslicer",
+            "prusaslicer", "cura", "snapmakerorca", "bambuhandy", "bambulab"};
+
+    static boolean isSlicerScheme(String scheme) {
+        if (scheme == null) {
+            return false;
+        }
+        for (String s : SLICER_SCHEMES) {
+            if (s.equalsIgnoreCase(scheme)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Adresse https du fichier dans un lien « ouvrir dans le slicer » :
+     * bambustudio://open?file=URL, orcaslicer://open?file=URL,
+     * bambustudioopen://URL-encodée… null si rien d'utilisable (jamais http ni autre schéma).
+     */
+    static String slicerLinkFileUrl(String link) {
+        if (link == null) {
+            return null;
+        }
+        String l = link.trim();
+        int colon = l.indexOf(':');
+        if (colon <= 0 || !isSlicerScheme(l.substring(0, colon))) {
+            return null;
+        }
+        String rest = l.substring(colon + 1);
+        String candidate = null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("[?&](?:file|url|path)=([^&#]+)").matcher(rest);
+        if (m.find()) {
+            candidate = m.group(1);
+        } else {
+            candidate = rest.replaceFirst("^//", "").replaceFirst("^open/?", "");
+        }
+        try {
+            for (int k = 0; k < 3 && candidate.matches("(?i)https?%3a.*"); k++) {
+                candidate = java.net.URLDecoder.decode(candidate, "UTF-8");
+            }
+            if (candidate.matches("(?i)https?%3a.*")) {
+                return null;
+            }
+        } catch (Exception e) {
+            return null;
+        }
+        if (candidate.toLowerCase(Locale.ROOT).startsWith("https://")) {
+            java.net.URI u;
+            try {
+                u = new java.net.URI(candidate.replace(" ", "%20"));
+            } catch (Exception e) {
+                return null;
+            }
+            return u.getHost() == null ? null : candidate;
+        }
+        return null;
+    }
+
+    /** Lien de page de modèle MakerWorld (https://makerworld.com/…/models/…). */
+    static boolean isMakerWorldModelPage(String url) {
+        return url != null && url.matches("(?i)https://([a-z0-9-]+\\.)?makerworld\\.com(\\.cn)?/.*models/.*");
+    }
 }

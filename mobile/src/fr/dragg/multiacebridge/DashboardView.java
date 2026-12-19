@@ -276,7 +276,7 @@ final class DashboardView extends LinearLayout {
         commandRow.setOrientation(HORIZONTAL);
         commandNozzle = commandCell(commandRow, I18n.t("Buse"));
         commandBed = commandCell(commandRow, I18n.t("Plateau"));
-        commandChamber = commandCell(commandRow, I18n.t("Cavité"));
+        commandChamber = commandCell(commandRow, I18n.t("Chambre"));
         commandCard.addView(commandRow);
         addCard(commandCard);
 
@@ -493,7 +493,7 @@ final class DashboardView extends LinearLayout {
         chamberRow.setOrientation(HORIZONTAL);
         chamberRow.setPadding(0, dp(7), 0, dp(2));
         TextView chamberLabel = new TextView(context);
-        chamberLabel.setText(I18n.t("Cavité"));
+        chamberLabel.setText(I18n.t("Chambre"));
         chamberLabel.setTextColor(COLOR_MUTED);
         chamberLabel.setTextSize(14);
         chamberRow.addView(chamberLabel,

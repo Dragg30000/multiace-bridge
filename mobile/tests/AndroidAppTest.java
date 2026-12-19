@@ -25,6 +25,7 @@ public final class AndroidAppTest {
         alerts();
         pickSpool();
         smartSearch();
+        slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -210,5 +211,20 @@ public final class AndroidAppTest {
         check(ids(SpoolsLogic.search(sp, "#4")).toString().equals("[4]"), "numéro");
         check(SpoolsLogic.search(sp, "bleu").isEmpty(), "aucun bleu");
         check(SpoolsLogic.closeEnough("anycubic", "anycubik") && !SpoolsLogic.closeEnough("pla", "abs"), "distance 1");
+    }
+
+    static void slicerLinks() {
+        String f = "https://makerworld.bblmw.com/makerworld/model/x/a%20b.3mf?e=1";
+        String enc = "https%3A%2F%2Fmakerworld.bblmw.com%2Fmakerworld%2Fmodel%2Fx%2Fa%2520b.3mf%3Fe%3D1";
+        check(f.equals(MakerWorldLogic.slicerLinkFileUrl("bambustudio://open?file=" + enc)), "bambustudio://open?file=");
+        check(f.equals(MakerWorldLogic.slicerLinkFileUrl("orcaslicer://open?file=" + enc)), "orcaslicer://");
+        check(f.equals(MakerWorldLogic.slicerLinkFileUrl("bambustudioopen://" + enc)), "bambustudioopen://");
+        check("https://files.printables.com/m.3mf".equals(
+                MakerWorldLogic.slicerLinkFileUrl("prusaslicer://open?file=https%3A%2F%2Ffiles.printables.com%2Fm.3mf")), "prusaslicer");
+        check(MakerWorldLogic.slicerLinkFileUrl("bambustudio://open?file=http%3A%2F%2Fx.com%2Fa.3mf") == null, "http refusé");
+        check(MakerWorldLogic.slicerLinkFileUrl("bambustudio://open?file=file%3A%2F%2F%2Fsdcard%2Fa") == null, "file refusé");
+        check(MakerWorldLogic.slicerLinkFileUrl("https://makerworld.com/a.3mf") == null, "pas un schéma de slicer");
+        check(MakerWorldLogic.isMakerWorldModelPage("https://makerworld.com/fr/models/123456-truc")
+                && !MakerWorldLogic.isMakerWorldModelPage("https://makerworld.com/fr/"), "page de modèle MakerWorld");
     }
 }

@@ -337,7 +337,7 @@ public final class AceQuickControlsTest {
         check("découverte pin/fan_generic seuls", pinOnly.lights.size() == 1
                 && pinOnly.lights.get(0).kind
                         == QuickControlsLogic.LightKind.OUTPUT_PIN
-                && "Lumière cavité".equals(pinOnly.lights.get(0).label)
+                && "Lumière chambre".equals(pinOnly.lights.get(0).label)
                 && pinOnly.fans.size() == 1 && pinOnly.fans.get(0).generic
                 && "Auxiliaire".equals(pinOnly.fans.get(0).label));
         QuickControlsLogic.Discovery notLights = QuickControlsLogic.discover(
@@ -509,8 +509,8 @@ public final class AceQuickControlsTest {
     private static void fanLabelsFrench() {
         check("exhaust_fan -> Extraction",
                 "Extraction".equals(QuickControlsLogic.fanLabel("exhaust_fan")));
-        check("chamber_fan -> Cavité",
-                "Cavité".equals(QuickControlsLogic.fanLabel("chamber_fan")));
+        check("chamber_fan -> Chambre",
+                "Chambre".equals(QuickControlsLogic.fanLabel("chamber_fan")));
         check("circulation_fan -> Circulation",
                 "Circulation".equals(
                         QuickControlsLogic.fanLabel("circulation_fan")));
