@@ -1375,41 +1375,155 @@ public class MainActivity extends Activity {
                 Toast.LENGTH_LONG).show();
     }
 
-    /** Menu Plus : Écran, Historique, photos, firmware, entretien… */
+    /**
+     * Menu Plus (Bridge Mobile 1.0.2) : feuille qui monte du bas, rangée par
+     * thème, avec une tuile (icône turquoise + nom) par écran. Avant : une
+     * simple liste de texte posée au milieu de l'écran.
+     */
     private void showMoreMenu() {
-        final String[] items = {"Écran de l'imprimante",
-                "Historique", "MakerWorld → U1", "Photos et timelapses",
-                "Mises à jour firmware", "Entretien",
-                "Page web MultiACE", "Vérifier les mises à jour",
-                "Réglages"};
-        new AlertDialog.Builder(this)
-                .setTitle("Plus")
-                .setItems(items, new android.content.DialogInterface.OnClickListener() {
-                    @Override public void onClick(
-                            android.content.DialogInterface dialog, int which) {
-                        if (which == 0) {
-                            goScreen();
-                        } else if (which == 1) {
-                            goHistory();
-                        } else if (which == 2) {
-                            goMakerWorld();
-                        } else if (which == 3) {
-                            goMedia();
-                        } else if (which == 4) {
-                            goFirmware();
-                        } else if (which == 5) {
-                            goMaintenance();
-                        } else if (which == 6) {
-                            goWebMultiAce();
-                        } else if (which == 7) {
-                            AppUpdateManager.checkManually(
-                                    MainActivity.this);
-                        } else {
-                            showSettings();
-                        }
-                    }
-                })
-                .show();
+        final android.app.Dialog sheet = new android.app.Dialog(this);
+        sheet.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(16), dp(10), dp(16), dp(20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(COLOR_BAR);
+        float r = dp(22);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        root.setBackground(bg);
+
+        View handle = new View(this);
+        GradientDrawable hbg = new GradientDrawable();
+        hbg.setColor(Color.rgb(70, 76, 88));
+        hbg.setCornerRadius(dp(3));
+        handle.setBackground(hbg);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(40), dp(5));
+        hlp.gravity = Gravity.CENTER_HORIZONTAL;
+        hlp.bottomMargin = dp(12);
+        root.addView(handle, hlp);
+
+        TextView title = new TextView(this);
+        title.setText("Plus");
+        title.setTextColor(COLOR_TEXT);
+        title.setTextSize(20);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        root.addView(title);
+
+        moreSection(root, sheet, "Imprimante", new Object[][]{
+                {R.drawable.ic_nav_screen, "Écran de la U1", (Runnable) this::goScreen},
+                {R.drawable.ic_nav_history, "Historique", (Runnable) this::goHistory},
+                {R.drawable.ic_nav_camera, "Photos et timelapses", (Runnable) this::goMedia}});
+        moreSection(root, sheet, "Imprimer", new Object[][]{
+                {R.drawable.ic_nav_slicer, "MakerWorld → U1", (Runnable) this::goMakerWorld},
+                {R.drawable.ic_nav_multiace, "Page web MultiACE", (Runnable) this::goWebMultiAce}});
+        moreSection(root, sheet, "Entretien et mises à jour", new Object[][]{
+                {R.drawable.ic_more_wrench, "Entretien", (Runnable) this::goMaintenance},
+                {R.drawable.ic_more_chip, "Firmware de la U1", (Runnable) this::goFirmware},
+                {R.drawable.ic_nav_refresh, "Mise à jour de l'appli",
+                        (Runnable) () -> AppUpdateManager.checkManually(MainActivity.this)}});
+
+        // Réglages : une ligne pleine largeur en bas
+        LinearLayout settings = moreTile(R.drawable.ic_nav_settings, "Réglages", true);
+        settings.setOnClickListener(v -> { sheet.dismiss(); showSettings(); });
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(16);
+        root.addView(settings, slp);
+
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(root);
+        sheet.setContentView(scroll);
+        sheet.setCanceledOnTouchOutside(true);
+        android.view.Window w = sheet.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.BOTTOM);
+            w.setDimAmount(0.6f);
+        }
+        sheet.show();
+    }
+
+    /** Une section du menu Plus : petit titre gris, puis 3 tuiles par rangée. */
+    private void moreSection(LinearLayout root, final android.app.Dialog sheet,
+                             String name, Object[][] items) {
+        TextView head = new TextView(this);
+        head.setText(name.toUpperCase(java.util.Locale.FRENCH));
+        head.setTextColor(COLOR_MUTED);
+        head.setTextSize(11);
+        head.setLetterSpacing(0.08f);
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        hl.topMargin = dp(18);
+        hl.bottomMargin = dp(8);
+        root.addView(head, hl);
+
+        LinearLayout row = null;
+        for (int i = 0; i < 3 * ((items.length + 2) / 3); i++) {
+            if (i % 3 == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (i > 0) rl.topMargin = dp(8);
+                root.addView(row, rl);
+            }
+            LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+            if (i % 3 > 0) tl.leftMargin = dp(8);
+            if (i < items.length) {
+                final Runnable action = (Runnable) items[i][2];
+                LinearLayout tile = moreTile((Integer) items[i][0], (String) items[i][1], false);
+                tile.setOnClickListener(v -> { sheet.dismiss(); action.run(); });
+                row.addView(tile, tl);
+            } else {
+                row.addView(new View(this), tl);      // case vide : garde les tuiles alignées
+            }
+        }
+    }
+
+    /** Tuile du menu Plus : carte arrondie, pastille turquoise avec l'icône, nom dessous (ou à côté). */
+    private LinearLayout moreTile(int icon, String label, boolean wide) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(wide ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+        tile.setGravity(wide ? Gravity.CENTER_VERTICAL : Gravity.CENTER);
+        tile.setPadding(dp(10), dp(14), dp(10), dp(12));
+        tile.setMinimumHeight(dp(wide ? 52 : 96));
+        GradientDrawable card = new GradientDrawable();
+        card.setColor(Color.rgb(32, 36, 45));
+        card.setStroke(dp(1), Color.rgb(44, 49, 60));
+        card.setCornerRadius(dp(16));
+        tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(Color.argb(60, 34, 179, 165)), card, null));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        tile.setContentDescription(label);
+
+        FrameLayout dot = new FrameLayout(this);
+        GradientDrawable dbg = new GradientDrawable();
+        dbg.setShape(GradientDrawable.OVAL);
+        dbg.setColor(Color.argb(46, 34, 179, 165));
+        dot.setBackground(dbg);
+        ImageView img = new ImageView(this);
+        img.setImageResource(icon);
+        img.setImageTintList(ColorStateList.valueOf(COLOR_ACCENT));
+        FrameLayout.LayoutParams il = new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER);
+        dot.addView(img, il);
+        tile.addView(dot, new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        TextView text = new TextView(this);
+        text.setText(label);
+        text.setTextColor(COLOR_TEXT);
+        text.setTextSize(wide ? 15 : 12.5f);
+        text.setMaxLines(2);
+        text.setGravity(wide ? Gravity.START : Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (wide) tl.leftMargin = dp(14); else tl.topMargin = dp(8);
+        tile.addView(text, tl);
+        return tile;
     }
 
     /**
