@@ -21,6 +21,7 @@ public final class AndroidAppTest {
         pa();
         spoolTable();
         spoolsLogic();
+        bigCam();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -97,6 +98,33 @@ public final class AndroidAppTest {
         }
         check(rouge != null && SpoolsLogic.paSummary(rouge).contains("0.4 mm standard = 0.0350"), "PA lisible");
         check(rouge != null && rouge.name.equals("Rouge Elegoo"), "nom de la bobine");
+    }
+
+    static void bigCam() {
+        String pc = "{\"state\":\"printing\",\"nozzle\":{\"temp\":219.6,\"target\":220},\"bed\":{\"temp\":60,\"target\":60},"
+                + "\"light\":100,\"detection\":true,\"speed_factor\":100,\"extrude_factor\":98,\"fan\":40,"
+                + "\"enclosure\":{\"attached\":true,\"mode\":2,\"temp\":38.2,\"desired_temp\":45,\"exhaust\":0,\"inner\":30}}";
+        BigCamLogic.Control c = BigCamLogic.parseControl(pc);
+        check(c.ok && c.printing() && c.lightLocked() && !c.enclosureLocked(), "état print-control");
+        check(BigCamLogic.temps(c).equals("Buse : 220 / 220 °C · Plateau : 60 / 60 °C · Chambre : 38 °C"), "températures : " + BigCamLogic.temps(c));
+        check(BigCamLogic.modeText(c).equals("Préchauffer la chambre · 45 °C"), "mode du capot");
+        BigCamLogic.Control idle = BigCamLogic.parseControl("{\"state\":\"standby\",\"enclosure\":{\"attached\":true,\"mode\":1}}");
+        check(idle.enclosureLocked() && Double.isNaN(idle.light), "capot en mode hors impression : verrouillé");
+        check(!BigCamLogic.parseControl("pas du json").ok, "réponse illisible");
+        BigCamLogic.Limits l = BigCamLogic.parseLimits("{\"ranges\":{\"speed\":{\"min\":20,\"max\":250}},\"babystep\":{\"used\":-0.1}}");
+        check(l.speed[0] == 20 && l.speed[1] == 250 && l.flow[0] == 50 && l.babystepUsed == -0.1, "limites");
+        check(BigCamLogic.body("babystep", 0.5).equals("{\"verb\":\"babystep\",\"value\":0.0500}"), "babystep borné à 0,05");
+        check(BigCamLogic.body("enclosure_off", 0).equals("{\"verb\":\"enclosure_off\"}"), "arrêt du capot");
+        boolean refused = false;
+        try {
+            BigCamLogic.body("G28", 1);
+        } catch (IllegalArgumentException e) {
+            refused = true;
+        }
+        check(refused, "verbe hors liste refusé");
+        check(BigCamLogic.refusal("{\"ok\":false,\"detail\":\"pas d'impression\"}").equals("pas d'impression")
+                && BigCamLogic.refusal("{\"ok\":true}") == null && BigCamLogic.queued("{\"queued\":true}"), "réponses");
+        check(BigCamLogic.zText(-0.1).equals("−0,10 mm") && BigCamLogic.zText(0).equals("0,00 mm"), "texte du babystep");
     }
 
     static void spoolTable() {

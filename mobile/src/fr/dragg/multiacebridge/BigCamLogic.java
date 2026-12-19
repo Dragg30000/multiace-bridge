@@ -1,0 +1,231 @@
+package fr.dragg.multiacebridge;
+
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Appli Android 1.1 : « Caméra en grand » de Bridge 0.66 (caméra de la U1 et
+ * commandes de multiACE 1.90+ : lumière, capot, vitesse, débit, ventilateur,
+ * babystep). Lecture de GET /multiace/api/print-control (+ /limits) et corps
+ * des POST. Logique pure, testable hors ligne.
+ */
+final class BigCamLogic {
+
+    private BigCamLogic() {
+    }
+
+    static final String[] VERBS = {"light", "exhaust", "inner", "enclosure_off", "speed", "flow", "fan", "babystep"};
+    static final String[] MODES = {"Repos", "Refroidir la chambre", "Préchauffer la chambre", "Chambre chaude"};
+    static final double BABYSTEP = 0.05;
+
+    static final class Control {
+        boolean ok;
+        String state = "";
+        double nozzleTemp = Double.NaN;
+        double nozzleTarget = Double.NaN;
+        double bedTemp = Double.NaN;
+        double bedTarget = Double.NaN;
+        double light = Double.NaN;          // 0..100, NaN : pas de lumière pilotable
+        boolean detection;
+        double speed = Double.NaN;
+        double flow = Double.NaN;
+        double fan = Double.NaN;
+        boolean enclosure;                  // capot présent
+        int enclosureMode = -1;
+        double enclosureTemp = Double.NaN;
+        double desiredTemp = Double.NaN;
+        double exhaust = Double.NaN;
+        double inner = Double.NaN;
+
+        boolean printing() {
+            return "printing".equals(state) || "paused".equals(state);
+        }
+
+        /** Le capot tourne dans un mode hors impression : il règle ses ventilateurs lui-même. */
+        boolean enclosureLocked() {
+            return !printing() && enclosureMode > 0;
+        }
+
+        boolean lightLocked() {
+            return light > 0 && detection && printing();
+        }
+    }
+
+    static final class Limits {
+        final double[] speed = {10, 300};
+        final double[] flow = {50, 150};
+        final double[] fan = {0, 100};
+        double babystepUsed = Double.NaN;
+    }
+
+    static Control parseControl(String json) {
+        Control c = new Control();
+        Map<String, Object> root;
+        try {
+            root = AceStateParser.asMap(MiniJson.parse(json));
+        } catch (RuntimeException e) {
+            return c;
+        }
+        if (root == null) {
+            return c;
+        }
+        c.ok = true;
+        c.state = str(root.get("state"));
+        Map<String, Object> n = AceStateParser.asMap(root.get("nozzle"));
+        if (n != null) {
+            c.nozzleTemp = num(n.get("temp"));
+            c.nozzleTarget = num(n.get("target"));
+        }
+        Map<String, Object> b = AceStateParser.asMap(root.get("bed"));
+        if (b != null) {
+            c.bedTemp = num(b.get("temp"));
+            c.bedTarget = num(b.get("target"));
+        }
+        c.light = num(root.get("light"));
+        c.detection = Boolean.TRUE.equals(root.get("detection"))
+                || (root.get("detection") instanceof Number && ((Number) root.get("detection")).doubleValue() != 0);
+        c.speed = num(root.get("speed_factor"));
+        c.flow = num(root.get("extrude_factor"));
+        c.fan = num(root.get("fan"));
+        Map<String, Object> e = AceStateParser.asMap(root.get("enclosure"));
+        if (e != null) {
+            c.enclosure = Boolean.TRUE.equals(e.get("attached"));
+            double m = num(e.get("mode"));
+            c.enclosureMode = Double.isNaN(m) ? -1 : (int) m;
+            c.enclosureTemp = num(e.get("temp"));
+            c.desiredTemp = num(e.get("desired_temp"));
+            c.exhaust = num(e.get("exhaust"));
+            c.inner = num(e.get("inner"));
+        }
+        return c;
+    }
+
+    static Limits parseLimits(String json) {
+        Limits l = new Limits();
+        Map<String, Object> root;
+        try {
+            root = AceStateParser.asMap(MiniJson.parse(json));
+        } catch (RuntimeException e) {
+            return l;
+        }
+        if (root == null) {
+            return l;
+        }
+        Map<String, Object> r = AceStateParser.asMap(root.get("ranges"));
+        if (r != null) {
+            range(r, "speed", l.speed);
+            range(r, "flow", l.flow);
+            range(r, "fan", l.fan);
+        }
+        Map<String, Object> bs = AceStateParser.asMap(root.get("babystep"));
+        if (bs != null) {
+            l.babystepUsed = num(bs.get("used"));
+        }
+        return l;
+    }
+
+    private static void range(Map<String, Object> r, String key, double[] out) {
+        Map<String, Object> m = AceStateParser.asMap(r.get(key));
+        if (m == null) {
+            return;
+        }
+        double lo = num(m.get("min"));
+        double hi = num(m.get("max"));
+        if (!Double.isNaN(lo) && !Double.isNaN(hi) && hi > lo) {
+            out[0] = lo;
+            out[1] = hi;
+        }
+    }
+
+    /** Corps de POST /print-control ; IllegalArgumentException si verbe ou valeur invalide (comme Bridge). */
+    static String body(String verb, double value) {
+        boolean known = false;
+        for (String v : VERBS) {
+            known |= v.equals(verb);
+        }
+        if (!known) {
+            throw new IllegalArgumentException("commande inconnue");
+        }
+        if ("enclosure_off".equals(verb)) {
+            return "{\"verb\":\"enclosure_off\"}";
+        }
+        if (Double.isNaN(value) || Double.isInfinite(value) || Math.abs(value) > 1000) {
+            throw new IllegalArgumentException("valeur invalide");
+        }
+        if ("babystep".equals(verb)) {
+            value = Math.max(-BABYSTEP, Math.min(BABYSTEP, value));
+        }
+        return "{\"verb\":\"" + verb + "\",\"value\":" + String.format(Locale.ROOT, "%.4f", value) + "}";
+    }
+
+    /** Réponse d'un POST : null si accepté, sinon le motif du refus. */
+    static String refusal(String json) {
+        try {
+            Map<String, Object> m = AceStateParser.asMap(MiniJson.parse(json));
+            if (m != null && Boolean.FALSE.equals(m.get("ok"))) {
+                String d = str(m.get("detail"));
+                return d.isEmpty() ? "refusé" : d;
+            }
+        } catch (RuntimeException ignored) {
+            // réponse vide ou non JSON : acceptée
+        }
+        return null;
+    }
+
+    static boolean queued(String json) {
+        try {
+            Map<String, Object> m = AceStateParser.asMap(MiniJson.parse(json));
+            return m != null && Boolean.TRUE.equals(m.get("queued"));
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** « +0,10 » / « −0,05 » / « 0,00 » comme Bridge. */
+    static String zText(double z) {
+        String x = String.format(Locale.ROOT, "%.2f", Math.abs(z)).replace('.', ',');
+        return (z > 0.0001 ? "+" : z < -0.0001 ? "−" : "") + x + " mm";
+    }
+
+    static String pct(double v) {
+        return Double.isNaN(v) ? "–" : Math.round(v) + " %";
+    }
+
+    static String temps(Control c) {
+        StringBuilder sb = new StringBuilder();
+        if (!Double.isNaN(c.nozzleTemp)) {
+            sb.append("Buse : ").append(deg(c.nozzleTemp)).append(" / ").append(deg(c.nozzleTarget)).append(" °C");
+        }
+        if (!Double.isNaN(c.bedTemp)) {
+            sb.append(sb.length() > 0 ? " · " : "").append("Plateau : ").append(deg(c.bedTemp)).append(" / ")
+                    .append(deg(c.bedTarget)).append(" °C");
+        }
+        if (c.enclosure && !Double.isNaN(c.enclosureTemp)) {
+            sb.append(sb.length() > 0 ? " · " : "").append("Chambre : ").append(deg(c.enclosureTemp)).append(" °C");
+        }
+        return sb.toString();
+    }
+
+    static String modeText(Control c) {
+        if (c.enclosureMode < 0 || c.enclosureMode >= MODES.length) {
+            return "";
+        }
+        String t = MODES[c.enclosureMode];
+        if ((c.enclosureMode == 1 || c.enclosureMode == 2) && !Double.isNaN(c.desiredTemp) && c.desiredTemp > 0) {
+            t += " · " + Math.round(c.desiredTemp) + " °C";
+        }
+        return t;
+    }
+
+    private static String deg(double v) {
+        return Double.isNaN(v) ? "–" : String.valueOf(Math.round(v));
+    }
+
+    private static double num(Object o) {
+        return o instanceof Number && !(o instanceof Boolean) ? ((Number) o).doubleValue() : Double.NaN;
+    }
+
+    private static String str(Object o) {
+        return o instanceof String ? (String) o : "";
+    }
+}

@@ -90,6 +90,7 @@ public class MainActivity extends Activity {
     private static final int TAB_MAINTENANCE = 9;
     private static final int TAB_MAKER = 10;
     private static final int TAB_SPOOLS = 11;
+    private static final int TAB_BIGCAM = 12;
 
     private WebView webView;
     private ScrollView dashboardScroll;
@@ -101,6 +102,7 @@ public class MainActivity extends Activity {
     private FirmwareView firmwareView;
     private MaintenanceView maintenanceView;
     private SpoolsView spoolsView;
+    private BigCamView bigCamView;
     private MakerWorldView makerView;
     /** WebView sur la page officielle MakerWorld (v8.0). */
     private boolean makerWorldMode;
@@ -473,6 +475,13 @@ public class MainActivity extends Activity {
         spoolsView.setServerUrl(serverUrl);
         spoolsView.setVisibility(View.GONE);
         content.addView(spoolsView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        // Appli Android 1.1 : « Caméra en grand » (capot, vitesse, babystep).
+        bigCamView = new BigCamView(this);
+        bigCamView.setServerUrl(serverUrl);
+        bigCamView.setVisibility(View.GONE);
+        content.addView(bigCamView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // MakerWorld → U1 (v8.0, menu Plus).
@@ -1356,6 +1365,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void goBigCam() {
+        if (serverUrl != null) {
+            bigCamView.setServerUrl(serverUrl);
+            showTab(TAB_BIGCAM);
+        }
+    }
+
     private void goSpools() {
         if (serverUrl != null) {
             spoolsView.setServerUrl(serverUrl);
@@ -1428,6 +1444,7 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         moreSection(root, sheet, "Imprimante", new Object[][]{
+                {R.drawable.ic_nav_camera, "Caméra en grand", new Runnable() { @Override public void run() { goBigCam(); } }},
                 {R.drawable.ic_nav_screen, "Écran de la U1", new Runnable() { @Override public void run() { goScreen(); } }},
                 {R.drawable.ic_nav_history, "Historique", new Runnable() { @Override public void run() { goHistory(); } }},
                 {R.drawable.ic_nav_camera, "Photos et timelapses", new Runnable() { @Override public void run() { goMedia(); } }}});
@@ -1603,6 +1620,7 @@ public class MainActivity extends Activity {
         maintenanceView.setVisibility(
                 tab == TAB_MAINTENANCE ? View.VISIBLE : View.GONE);
         spoolsView.setVisibility(tab == TAB_SPOOLS ? View.VISIBLE : View.GONE);
+        bigCamView.setVisibility(tab == TAB_BIGCAM ? View.VISIBLE : View.GONE);
         if (makerView != null) {
             makerView.setVisibility(tab == TAB_MAKER ? View.VISIBLE : View.GONE);
         }
@@ -1634,6 +1652,13 @@ public class MainActivity extends Activity {
     private void updatePolling() {
         if (dashboardView == null) {
             return;
+        }
+        if (bigCamView != null) {
+            if (activityResumed && currentTab == TAB_BIGCAM && serverUrl != null) {
+                bigCamView.start();
+            } else {
+                bigCamView.stop();
+            }
         }
         if (spoolsView != null) {
             if (activityResumed && currentTab == TAB_SPOOLS && serverUrl != null) {
@@ -3576,6 +3601,9 @@ public class MainActivity extends Activity {
         }
         if (spoolsView != null) {
             spoolsView.setServerUrl(serverUrl);
+        }
+        if (bigCamView != null) {
+            bigCamView.setServerUrl(serverUrl);
         }
         if (makerView != null) {
             makerView.setServerUrl(serverUrl);
