@@ -19,7 +19,7 @@ permissions:
 
 env:
   # Préfixe des tags de l'appli : jamais « v » seul (réservé au plugin et à Orca Cloud).
-  APP_TAG_PREFIX: mobile-v   # passage : une dernière fois « mobile-v » pour que la 1.0.2.x installée la voie
+  APP_TAG_PREFIX: android-v
 
 jobs:
   apk:
