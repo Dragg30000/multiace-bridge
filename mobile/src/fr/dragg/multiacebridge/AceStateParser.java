@@ -1102,7 +1102,7 @@ final class AceStateParser {
             return I18n.t("Présent");
         }
         if ("feeding".equals(s) || "loading".equals(s)) {
-            return "Chargement…";
+            return I18n.t("Chargement…");
         }
         if ("retracting".equals(s) || "unloading".equals(s)) {
             return I18n.t("Déchargement…");

@@ -192,10 +192,10 @@ final class WidgetLogic {
     /** Libellé d'état court pour le bandeau suivi. */
     static String trackingStateLabel(String state) {
         if ("printing".equals(state)) {
-            return "En impression";
+            return I18n.t("En impression");
         }
         if ("paused".equals(state)) {
-            return "En pause";
+            return I18n.t("En pause");
         }
         if ("standby".equals(state)) {
             return I18n.t("Prêt");
@@ -228,10 +228,10 @@ final class WidgetLogic {
         }
         if (active && remainingLabel != null && !remainingLabel.isEmpty()
                 && !"—".equals(remainingLabel)) {
-            text.append(" · reste ").append(remainingLabel);
+            text.append(I18n.t(" · reste ")).append(remainingLabel);
         }
         if (active && currentLayer >= 0) {
-            text.append(" · couche ").append(currentLayer);
+            text.append(I18n.t(" · couche ")).append(currentLayer);
             if (totalLayer > 0) {
                 text.append("/").append(totalLayer);
             }
@@ -253,12 +253,12 @@ final class WidgetLogic {
     /** Libellé du bouton Pause/Reprendre, retour d'action compris. */
     static String pauseButtonLabel(String state, String pendingAction) {
         if ("pause".equals(pendingAction)) {
-            return "⏸  Pause…";
+            return I18n.t("⏸  Pause…");
         }
         if ("resume".equals(pendingAction)) {
-            return "▶  Reprise…";
+            return I18n.t("▶  Reprise…");
         }
-        return "paused".equals(state) ? "▶  Reprendre" : "⏸  Pause";
+        return "paused".equals(state) ? I18n.t("▶  Reprendre") : I18n.t("⏸  Pause");
     }
 
     /** Bouton actif seulement en impression/pause et hors commande. */
@@ -290,7 +290,7 @@ final class WidgetLogic {
                     : I18n.t("Reprise impossible · réessaie");
         }
         if ("paused".equals(stateAfter)) {
-            return "En pause";
+            return I18n.t("En pause");
         }
         if ("printing".equals(stateAfter)) {
             return I18n.t("Impression reprise");
@@ -514,7 +514,7 @@ final class WidgetLogic {
         if (cadence == 60_000L) {
             return "1 minute";
         }
-        return (cadence / 1000L) + " secondes";
+        return (cadence / 1000L) + I18n.t(" secondes");
     }
 
     /**

@@ -272,7 +272,7 @@ final class MakerWorldLogic {
                 if (sb.length() > 0) {
                     sb.append("\n");
                 }
-                sb.append("Filament : ");
+                sb.append(I18n.t("Filament : "));
                 if (filamentMm > 0) {
                     sb.append(filamentMm >= 1000
                             ? fmt(filamentMm / 1000.0, 2) + " m"
@@ -699,5 +699,21 @@ final class MakerWorldLogic {
     /** Lien de page de modèle MakerWorld (https://makerworld.com/…/models/…). */
     static boolean isMakerWorldModelPage(String url) {
         return url != null && url.matches("(?i)https://([a-z0-9-]+\\.)?makerworld\\.com(\\.cn)?/.*models/.*");
+    }
+
+    /**
+     * Lien utile dans un texte partagé (« Regarde ce modèle … https://makerworld.com/… ») :
+     * un lien « ouvrir dans le slicer », sinon le premier lien https MakerWorld. null sinon.
+     */
+    static String sharedModelLink(String text) {
+        if (text == null) {
+            return null;
+        }
+        Matcher m = Pattern.compile("(?i)\\b(?:bambustudio|bambustudioopen|orcaslicer|prusaslicer|cura|bambuhandy|bambulab):[^\\s]+").matcher(text);
+        if (m.find() && slicerLinkFileUrl(m.group()) != null) {
+            return m.group();
+        }
+        m = Pattern.compile("(?i)https://[a-z0-9.-]*makerworld\\.com(?:\\.cn)?/[^\\s\"'<>]*").matcher(text);
+        return m.find() ? m.group().replaceAll("[).,;!?]+$", "") : null;
     }
 }

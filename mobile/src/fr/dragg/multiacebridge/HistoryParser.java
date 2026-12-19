@@ -275,13 +275,13 @@ final class HistoryParser {
             return I18n.t("Erreur");
         }
         if ("in_progress".equals(normalized) || "printing".equals(normalized)) {
-            return "En cours";
+            return I18n.t("En cours");
         }
         if ("paused".equals(normalized)) {
-            return "En pause";
+            return I18n.t("En pause");
         }
         if ("standby".equals(normalized)) {
-            return "En attente";
+            return I18n.t("En attente");
         }
         if ("klippy_shutdown".equals(normalized)) {
             return I18n.t("Interrompue (arrêt Klippy)");

@@ -370,7 +370,7 @@ public class CameraWidgetProvider extends AppWidgetProvider {
     private void showRefreshing(Context context, int[] appWidgetIds) {
         try {
             Content content = cachedContent(context, PrinterProfiles.activeUrl(context));
-            content.status = "Actualisation…";
+            content.status = I18n.t("Actualisation…");
             content.useFeedback = false;
             pushContent(context, appWidgetIds, content);
         } catch (Throwable ignored) {
@@ -508,7 +508,7 @@ public class CameraWidgetProvider extends AppWidgetProvider {
                             prefs.getLong(PREF_LAST_SUCCESS, 0L));
         } else {
             content.tracking = I18n.t("Suivi d'impression…");
-            content.status = "Chargement…";
+            content.status = I18n.t("Chargement…");
         }
         return content;
     }
@@ -630,7 +630,7 @@ public class CameraWidgetProvider extends AppWidgetProvider {
                 pushCached(context, ids, null);
                 return;
             }
-            setFeedback(context, "Capture…");
+            setFeedback(context, I18n.t("Capture…"));
             pushCached(context, ids, null);
             long deadline = SystemClock.elapsedRealtime() + WidgetLogic.FETCH_BUDGET_MS;
             byte[] jpeg = fetchCameraBytes(serverUrl, deadline);
@@ -761,7 +761,7 @@ public class CameraWidgetProvider extends AppWidgetProvider {
         views.setBoolean(R.id.widget_pause, "setEnabled", pauseEnabled);
         views.setFloat(R.id.widget_pause, "setAlpha", pauseEnabled ? 1f : 0.45f);
         views.setTextViewText(R.id.widget_capture,
-                CAPTURING.get() ? "📷  Capture…" : "📷  Capture");
+                CAPTURING.get() ? I18n.t("📷  Capture…") : I18n.t("📷  Capture"));
         views.setOnClickPendingIntent(R.id.widget_root, openCameraPendingIntent(context, widgetId));
         views.setOnClickPendingIntent(R.id.widget_image, openCameraPendingIntent(context, widgetId));
         views.setOnClickPendingIntent(R.id.widget_refresh, refreshPendingIntent(context, widgetId));

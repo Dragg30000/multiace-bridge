@@ -194,14 +194,14 @@ final class BigCamLogic {
     static String temps(Control c) {
         StringBuilder sb = new StringBuilder();
         if (!Double.isNaN(c.nozzleTemp)) {
-            sb.append("Buse : ").append(deg(c.nozzleTemp)).append(" / ").append(deg(c.nozzleTarget)).append(" °C");
+            sb.append(I18n.t("Buse : ")).append(deg(c.nozzleTemp)).append(" / ").append(deg(c.nozzleTarget)).append(" °C");
         }
         if (!Double.isNaN(c.bedTemp)) {
-            sb.append(sb.length() > 0 ? " · " : "").append("Plateau : ").append(deg(c.bedTemp)).append(" / ")
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("Plateau : ")).append(deg(c.bedTemp)).append(" / ")
                     .append(deg(c.bedTarget)).append(" °C");
         }
         if (c.enclosure && !Double.isNaN(c.enclosureTemp)) {
-            sb.append(sb.length() > 0 ? " · " : "").append("Chambre : ").append(deg(c.enclosureTemp)).append(" °C");
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("Chambre : ")).append(deg(c.enclosureTemp)).append(" °C");
         }
         return sb.toString();
     }

@@ -86,7 +86,7 @@ final class SpoolsView extends ScrollView {
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
-        TextView add = chip("+ Ajouter", true);
+        TextView add = chip(I18n.t("+ Ajouter"), true);
         add.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { onAdd(); }
         });
@@ -246,7 +246,7 @@ final class SpoolsView extends ScrollView {
                     : I18n.t("Aucune bobine pour ce filtre."));
             return;
         }
-        status.setText(spools.size() + (spools.size() > 1 ? " bobines" : " bobine") + I18n.t(" dans la table de multiACE."));
+        status.setText(spools.size() + (spools.size() > 1 ? I18n.t(" bobines") : I18n.t(" bobine")) + I18n.t(" dans la table de multiACE."));
         for (Map.Entry<String, List<AceStateParser.Spool>> e : blocks.entrySet()) {
             TextView h = new TextView(getContext());
             h.setText(e.getKey() + " (" + e.getValue().size() + ")");
@@ -350,7 +350,7 @@ final class SpoolsView extends ScrollView {
         final EditText weight = field(box, I18n.t("Poids restant (g)"),
                 Double.isNaN(sp.weightGrams) ? "" : String.valueOf(Math.round(sp.weightGrams)), true);
         TextView note = new TextView(getContext());
-        note.setText("Bobine #" + sp.id + " · " + SpoolsLogic.paSummary(sp)
+        note.setText(I18n.t("Bobine #") + sp.id + " · " + SpoolsLogic.paSummary(sp)
                 + I18n.t("\nPour la poser sur une voie, utilise l'onglet MultiACE."));
         note.setTextColor(COLOR_MUTED);
         note.setTextSize(12);
@@ -379,7 +379,7 @@ final class SpoolsView extends ScrollView {
                             toast(I18n.t("Rien à changer."));
                             return;
                         }
-                        send(json, "Bobine #" + sp.id + I18n.t(" mise à jour"));
+                        send(json, I18n.t("Bobine #") + sp.id + I18n.t(" mise à jour"));
                     }
                 })
                 .show();
@@ -392,7 +392,7 @@ final class SpoolsView extends ScrollView {
         }
         final String[] picked = {"#FFFFFF", "PLA"};
         LinearLayout box = form();
-        final TextView colorBtn = chip("Couleur : Blanc", false);
+        final TextView colorBtn = chip(I18n.t("Couleur : Blanc"), false);
         colorBtn.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 final String[][] choices = AcePhotoLogic.COLOR_CHOICES;
@@ -404,7 +404,7 @@ final class SpoolsView extends ScrollView {
                         .setItems(labels, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int i) {
                                 picked[0] = choices[i][1];
-                                colorBtn.setText("Couleur : " + choices[i][0]);
+                                colorBtn.setText(I18n.t("Couleur : ") + choices[i][0]);
                             }
                         }).show();
             }
@@ -429,7 +429,7 @@ final class SpoolsView extends ScrollView {
         box.addView(matBtn, mlp);
         final EditText brand = field(box, I18n.t("Marque"), "", false);
         final EditText name = field(box, I18n.t("Nom de la bobine"), "", false);
-        final EditText weight = field(box, "Poids (g)", "1000", true);
+        final EditText weight = field(box, I18n.t("Poids (g)"), "1000", true);
         new AlertDialog.Builder(getContext())
                 .setTitle(I18n.t("Nouvelle bobine (en stock)"))
                 .setView(box)

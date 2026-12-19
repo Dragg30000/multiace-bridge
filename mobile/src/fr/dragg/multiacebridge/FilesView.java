@@ -245,7 +245,7 @@ final class FilesView extends LinearLayout {
         LinearLayout sortRow = new LinearLayout(context);
         sortRow.setOrientation(HORIZONTAL);
         TextView sortLabel = new TextView(context);
-        sortLabel.setText("Trier :");
+        sortLabel.setText(I18n.t("Trier :"));
         sortLabel.setTextColor(COLOR_MUTED);
         sortLabel.setTextSize(13);
         sortLabel.setPadding(dp(2), 0, dp(8), 0);
@@ -528,11 +528,11 @@ final class FilesView extends LinearLayout {
             subtitleText.setText(I18n.t("G-codes sur l’imprimante"));
         } else if (displayed.size() == files.size()) {
             subtitleText.setText(files.size()
-                    + (files.size() != 1 ? " fichiers" : " fichier")
-                    + " • tri " + sortMode.label().toLowerCase(java.util.Locale.FRANCE));
+                    + (files.size() != 1 ? I18n.t(" fichiers") : I18n.t(" fichier"))
+                    + I18n.t(" • tri ") + sortMode.label().toLowerCase(java.util.Locale.FRANCE));
         } else {
-            subtitleText.setText(displayed.size() + " sur " + files.size()
-                    + " fichiers • tri "
+            subtitleText.setText(displayed.size() + I18n.t(" sur ") + files.size()
+                    + I18n.t(" fichiers • tri ")
                     + sortMode.label().toLowerCase(java.util.Locale.FRANCE));
         }
 
@@ -757,7 +757,7 @@ final class FilesView extends LinearLayout {
         }
         if (metadata.filamentTotalMm > 0) {
             card.filamentChip.setText(FilesParser
-                    .formatFilament(metadata.filamentTotalMm) + " filament");
+                    .formatFilament(metadata.filamentTotalMm) + I18n.t(" filament"));
             card.filamentChip.setVisibility(VISIBLE);
             any = true;
         } else {
@@ -849,8 +849,8 @@ final class FilesView extends LinearLayout {
     private void showDetailsDialog(FilesParser.GcodeFile file,
                                    FilesParser.Metadata metadata) {
         StringBuilder message = new StringBuilder();
-        message.append("Chemin : ").append(file.path);
-        message.append("\nTaille : ")
+        message.append(I18n.t("Chemin : ")).append(file.path);
+        message.append(I18n.t("\nTaille : "))
                 .append(FilesParser.formatSize(file.sizeBytes));
         message.append(I18n.t("\nModifié : "))
                 .append(FilesParser.formatDate(file.modifiedSeconds));
@@ -862,7 +862,7 @@ final class FilesView extends LinearLayout {
                         .formatEstimatedTime(metadata.estimatedTimeSeconds));
             }
             if (metadata.filamentTotalMm > 0) {
-                message.append("\nFilament : ").append(FilesParser
+                message.append(I18n.t("\nFilament : ")).append(FilesParser
                         .formatFilament(metadata.filamentTotalMm));
             }
             if (metadata.filamentWeightGrams > 0) {
@@ -871,7 +871,7 @@ final class FilesView extends LinearLayout {
                                 metadata.filamentWeightGrams)).append(" g");
             }
             if (metadata.layerCount > 0) {
-                message.append("\nCouches : ").append(metadata.layerCount);
+                message.append(I18n.t("\nCouches : ")).append(metadata.layerCount);
             }
             if (metadata.objectHeightMm > 0) {
                 message.append(I18n.t("\nHauteur objet : "))
@@ -1101,7 +1101,7 @@ final class FilesView extends LinearLayout {
                 continue;
             }
             metadataQueued.add(key);
-            card.durationChip.setText("Infos…");
+            card.durationChip.setText(I18n.t("Infos…"));
             card.durationChip.setTextColor(COLOR_MUTED);
             card.durationChip.setVisibility(VISIBLE);
             card.filamentChip.setVisibility(GONE);
@@ -1234,7 +1234,7 @@ final class FilesView extends LinearLayout {
                 if (metadata.estimatedTimeSeconds > 0) {
                     message.append(" • ");
                 }
-                message.append("Filament : ")
+                message.append(I18n.t("Filament : "))
                         .append(FilesParser.formatFilament(
                                 metadata.filamentTotalMm));
             }

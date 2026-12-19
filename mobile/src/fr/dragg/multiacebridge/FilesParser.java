@@ -54,7 +54,7 @@ final class FilesParser {
             int slash = clean.lastIndexOf('/');
             String base = slash >= 0
                     ? clean.substring(slash + 1) : clean;
-            return base.isEmpty() ? "Fichier G-code" : base;
+            return base.isEmpty() ? I18n.t("Fichier G-code") : base;
         }
 
         /** Sous-dossier (sans slash final), ou "" à la racine. */
@@ -323,8 +323,8 @@ final class FilesParser {
 
         String label() {
             switch (this) {
-                case NAME: return "Nom";
-                case SIZE: return "Taille";
+                case NAME: return I18n.t("Nom");
+                case SIZE: return I18n.t("Taille");
                 default: return I18n.t("Récents");
             }
         }

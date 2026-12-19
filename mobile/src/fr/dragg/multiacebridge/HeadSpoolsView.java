@@ -67,7 +67,7 @@ final class HeadSpoolsView extends View {
     /** Redessine seulement si quelque chose de visible a changé (pas de clignotement). */
     void commit() {
         StringBuilder sb = new StringBuilder().append(active);
-        StringBuilder desc = new StringBuilder("Filament :");
+        StringBuilder desc = new StringBuilder(I18n.t("Filament :"));
         for (int i = 0; i < 4; i++) {
             sb.append('|').append(colors[i]).append(',').append(materials[i]).append(',').append(empty[i]);
             desc.append(" T").append(i + 1).append(' ').append(empty[i] ? "vide" : label(i));

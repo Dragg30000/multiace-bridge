@@ -71,7 +71,7 @@ public class PrintWidgetProvider extends AppWidgetProvider {
 
     /** Contenu rendu du widget (une seule imprimante : l'active). */
     private static final class Content {
-        String title = "Impression Snapmaker";
+        String title = I18n.t("Impression Snapmaker");
         String state = "—";
         int percent = -1; // -1 : pas de barre ni de gros pourcentage
         String detail = "";
@@ -318,8 +318,8 @@ public class PrintWidgetProvider extends AppWidgetProvider {
         if (status.isActiveJob()) {
             double remaining = status.remainingSeconds();
             if (remaining >= 0) {
-                content.detail = "Restant " + PrinterStatus.formatDuration(remaining)
-                        + " · fin " + status.estimatedFinishClock(status.receivedAtMillis);
+                content.detail = I18n.t("Restant ") + PrinterStatus.formatDuration(remaining)
+                        + I18n.t(" · fin ") + status.estimatedFinishClock(status.receivedAtMillis);
             } else {
                 content.detail = I18n.t("Temps restant inconnu");
             }
@@ -337,7 +337,7 @@ public class PrintWidgetProvider extends AppWidgetProvider {
             return I18n.t("Impression en cours");
         }
         if (status.isPaused()) {
-            return "En pause";
+            return I18n.t("En pause");
         }
         if ("standby".equals(status.state)) {
             return I18n.t("Libre");

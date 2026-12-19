@@ -282,7 +282,7 @@ final class MaintenanceLogic {
             label.append(I18n.t("ajustement manuel +"))
                     .append(formatHours(state.manualAdjustHours))
                     .append(" / +").append(state.manualAdjustCount)
-                    .append(" impression(s)");
+                    .append(I18n.t(" impression(s)"));
         }
         return label.toString();
     }
@@ -304,8 +304,8 @@ final class MaintenanceLogic {
                 ? String.valueOf((long) threshold)
                 : String.format(java.util.Locale.FRANCE, "%.1f", threshold);
         return reminder.type == ThresholdType.DAYS
-                ? I18n.t("tous les ") + value + " jours"
-                : I18n.t("toutes les ") + value + " h d'impression";
+                ? I18n.t("tous les ") + value + I18n.t(" jours")
+                : I18n.t("toutes les ") + value + I18n.t(" h d'impression");
     }
 
     // ------------------------------------------------------ Sérialisation

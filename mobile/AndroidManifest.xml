@@ -116,6 +116,13 @@
                 <data android:scheme="bambuhandy" />
                 <data android:scheme="bambulab" />
             </intent-filter>
+            <!-- Bouton « Partager » d'un modèle dans Bambu Handy / MakerWorld :
+                 le lien du modèle arrive en texte. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
             <!-- Liens de modèles MakerWorld (Android les propose à Bridge si
                  « Ouvrir les liens compatibles » est activé pour l'appli). -->
             <intent-filter>

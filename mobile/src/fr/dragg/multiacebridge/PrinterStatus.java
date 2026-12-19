@@ -254,7 +254,7 @@ final class PrinterStatus {
             return percent >= 0 ? I18n.t("Occupé • ") + percent + " %" : I18n.t("Occupé");
         }
         if (isPaused()) {
-            return "En pause";
+            return I18n.t("En pause");
         }
         if ("standby".equals(state)) {
             return I18n.t("Libre");

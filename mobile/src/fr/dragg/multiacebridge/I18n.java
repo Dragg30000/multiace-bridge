@@ -21,9 +21,10 @@ final class I18n {
     private I18n() {
     }
 
-    static final String[] LANGS = {"auto", "fr", "en", "de", "zh", "es", "it", "ja"};
-    static final String[] LANG_NAMES = {"Automatique (langue du téléphone)", "Français", "English", "Deutsch",
-            "中文", "Español", "Italiano", "日本語"};
+    // Langues prêtes (fichier complet dans assets/i18n). Les autres
+    // (de, zh, es, it, ja) arrivent ensuite : pas d'appli à moitié traduite.
+    static final String[] LANGS = {"auto", "fr", "en"};
+    static final String[] LANG_NAMES = {"Automatique (langue du téléphone)", "Français", "English"};
     private static final String PREFS = "bridge_lang";
     private static final String KEY = "lang";
 
@@ -79,7 +80,7 @@ final class I18n {
             }
         }
         String sys = systemLanguage == null ? "" : systemLanguage.toLowerCase(Locale.ROOT);
-        for (String l : new String[]{"fr", "de", "zh", "es", "it", "ja"}) {
+        for (String l : LANGS) {
             if (sys.startsWith(l)) {
                 return l;
             }

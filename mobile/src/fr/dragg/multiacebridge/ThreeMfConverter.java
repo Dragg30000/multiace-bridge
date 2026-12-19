@@ -91,8 +91,8 @@ final class ThreeMfConverter {
             } else if (!hasAuthorProfile) {
                 sb.append(I18n.t("\nProfil process : aucun (réglages génériques U1 seront appliqués)"));
             }
-            sb.append("\nPlaques : ").append(plateCount);
-            sb.append("\nFilaments : ").append(filaments.size());
+            sb.append(I18n.t("\nPlaques : ")).append(plateCount);
+            sb.append(I18n.t("\nFilaments : ")).append(filaments.size());
             for (Filament f : filaments) {
                 sb.append("\n  ").append(f.index).append(". ");
                 if (!f.color.isEmpty()) {
@@ -100,27 +100,27 @@ final class ThreeMfConverter {
                 }
                 sb.append(f.type.isEmpty() ? "PLA" : f.type);
                 if (!f.nozzleTemp.isEmpty() || !f.bedTemp.isEmpty()) {
-                    sb.append(" — buse ").append(
+                    sb.append(I18n.t(" — buse ")).append(
                             f.nozzleTemp.isEmpty() ? "?" : f.nozzleTemp)
-                            .append(" °C, plateau ").append(
+                            .append(I18n.t(" °C, plateau ")).append(
                                     f.bedTemp.isEmpty() ? "?" : f.bedTemp)
                             .append(" °C");
                 }
             }
             if (!layerHeight.isEmpty()) {
-                sb.append("\nCouche : ").append(layerHeight).append(" mm");
+                sb.append(I18n.t("\nCouche : ")).append(layerHeight).append(" mm");
             }
             if (!wallLoops.isEmpty()) {
-                sb.append("\nParois : ").append(wallLoops);
+                sb.append(I18n.t("\nParois : ")).append(wallLoops);
             }
             if (!infill.isEmpty()) {
-                sb.append("\nRemplissage : ").append(infill);
+                sb.append(I18n.t("\nRemplissage : ")).append(infill);
             }
             if (!supports.isEmpty()) {
-                sb.append("\nSupports : ").append(supports);
+                sb.append(I18n.t("\nSupports : ")).append(supports);
             }
             if (!speeds.isEmpty()) {
-                sb.append("\nVitesses : ").append(speeds);
+                sb.append(I18n.t("\nVitesses : ")).append(speeds);
             }
             if (boundsWidthMm > 0 || boundsDepthMm > 0) {
                 sb.append(I18n.t("\nDimensions approx. : "))
@@ -137,7 +137,7 @@ final class ThreeMfConverter {
                 List<String> lines) {
             sb.append("\n\n").append(title).append(" :");
             if (lines == null || lines.isEmpty()) {
-                sb.append("\n- Aucun");
+                sb.append(I18n.t("\n- Aucun"));
                 return;
             }
             for (String line : lines) {
@@ -234,7 +234,7 @@ final class ThreeMfConverter {
         } catch (OutOfMemoryError e) {
             return failedSummary(tooBigMessage());
         } catch (Throwable t) {
-            return failedSummary("Fichier 3MF illisible : " + message(t));
+            return failedSummary(I18n.t("Fichier 3MF illisible : ") + message(t));
         }
     }
 

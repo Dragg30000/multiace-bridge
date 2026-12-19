@@ -226,5 +226,8 @@ public final class AndroidAppTest {
         check(MakerWorldLogic.slicerLinkFileUrl("https://makerworld.com/a.3mf") == null, "pas un schéma de slicer");
         check(MakerWorldLogic.isMakerWorldModelPage("https://makerworld.com/fr/models/123456-truc")
                 && !MakerWorldLogic.isMakerWorldModelPage("https://makerworld.com/fr/"), "page de modèle MakerWorld");
+        check("https://makerworld.com/fr/models/123-truc".equals(MakerWorldLogic.sharedModelLink(
+                "Regarde ce modèle sur MakerWorld : https://makerworld.com/fr/models/123-truc.")), "lien partagé par Handy");
+        check(MakerWorldLogic.sharedModelLink("bonjour https://example.com/a") == null, "pas de lien MakerWorld");
     }
 }

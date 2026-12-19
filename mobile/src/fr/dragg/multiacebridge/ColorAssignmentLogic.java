@@ -67,7 +67,7 @@ final class ColorAssignmentLogic {
                             && toolhead.sourceSlot >= 0) {
                         spool.sourceLabel = "ACE "
                                 + state.displayIndex(toolhead.sourceAce)
-                                + " · emplacement "
+                                + I18n.t(" · emplacement ")
                                 + state.displayIndex(toolhead.sourceSlot);
                     }
                 }

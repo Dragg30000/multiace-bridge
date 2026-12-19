@@ -185,7 +185,7 @@ final class AcePhotoLogic {
             sb.append(displaySlot);
         }
         if (empty) {
-            sb.append(" · Vide");
+            sb.append(I18n.t(" · Vide"));
         } else {
             if (material != null && !material.isEmpty()) {
                 sb.append(" · ").append(material);
@@ -196,7 +196,7 @@ final class AcePhotoLogic {
                 sb.append(" · ").append(quantity);
             }
             if (colorUnknown) {
-                sb.append(" · Couleur ?");
+                sb.append(I18n.t(" · Couleur ?"));
             }
         }
         return sb.toString();
@@ -243,7 +243,7 @@ final class AcePhotoLogic {
                     I18n.t("Emplacement vide : rien à charger."));
         }
         boolean unload = headFed >= 0;
-        String label = unload ? I18n.t("↑ Décharger") : "↓ Charger";
+        String label = unload ? I18n.t("↑ Décharger") : I18n.t("↓ Charger");
         if (!aceConnected) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
                     label, false, I18n.t("ACE non connecté."));
@@ -403,7 +403,7 @@ final class AcePhotoLogic {
                 : fedHead >= 0 ? I18n.t("déjà chargée sur T") + (fedHead + 1)
                 : swapInProgress ? I18n.t("échange en cours")
                 : !aceConnected ? I18n.t("ACE déconnecté") : "";
-        out.add(new PanelAction(PANEL_LOAD, "↓ Charger",
+        out.add(new PanelAction(PANEL_LOAD, I18n.t("↓ Charger"),
                 loadReason.isEmpty(), loadReason));
         String unloadReason = fedHead < 0 ? I18n.t("pas chargée")
                 : swapInProgress ? I18n.t("échange en cours")

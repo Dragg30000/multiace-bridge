@@ -238,7 +238,7 @@ final class QuickControlsView extends LinearLayout {
             currentText.setText(Double.isNaN(temperature) ? "—"
                     : Math.round(temperature) + " °C"
                             + (!Double.isNaN(target) && target > 0
-                                    ? " / cible " + Math.round(target) + " °C"
+                                    ? I18n.t(" / cible ") + Math.round(target) + " °C"
                                     : ""));
             if (!dirty && !Double.isNaN(target)) {
                 pendingTarget = QuickControlsLogic.clampTargetFor(
@@ -305,8 +305,8 @@ final class QuickControlsView extends LinearLayout {
         TextView hint = new TextView(context);
         hint.setText(I18n.t("Cible modifiée par +/− (pas de ")
                 + QuickControlsLogic.TEMP_STEP_C + I18n.t(" °C), puis « Envoyer » et confirmation. Bornes : buse ")
-                + QuickControlsLogic.NOZZLE_MAX_C + " °C, plateau "
-                + QuickControlsLogic.BED_MAX_C + " °C max.");
+                + QuickControlsLogic.NOZZLE_MAX_C + I18n.t(" °C, plateau ")
+                + QuickControlsLogic.BED_MAX_C + I18n.t(" °C max."));
         hint.setTextColor(COLOR_MUTED);
         hint.setTextSize(11);
         hint.setPadding(0, dp(8), 0, 0);
@@ -446,8 +446,8 @@ final class QuickControlsView extends LinearLayout {
                 }
             }
             fanStateText.setText(discovery.fans.size()
-                    + (discovery.fans.size() > 1 ? " ventilateurs" : " ventilateur")
-                    + (max >= 0 ? " • max " + max + " %" : ""));
+                    + (discovery.fans.size() > 1 ? I18n.t(" ventilateurs") : I18n.t(" ventilateur"))
+                    + (max >= 0 ? I18n.t(" • max ") + max + " %" : ""));
         }
         if (snapshot == null) {
             tempStateText.setText("—");
@@ -746,10 +746,10 @@ final class QuickControlsView extends LinearLayout {
                         String message = target == 0
                                 ? I18n.t("Éteindre le chauffage de ")
                                         + control.displayName() + " ?"
-                                : "Chauffer " + control.displayName()
+                                : I18n.t("Chauffer ") + control.displayName()
                                         + I18n.t(" à ") + target + " °C ?";
                         String positive = target == 0
-                                ? I18n.t("Oui, éteindre") : "Oui, chauffer";
+                                ? I18n.t("Oui, éteindre") : I18n.t("Oui, chauffer");
                         if (AceStateParser.isPrintActive(state)) {
                             message = I18n.t("⚠ Impression en cours")
                                     + ("paused".equals(state)
@@ -799,7 +799,7 @@ final class QuickControlsView extends LinearLayout {
                     message = target == 0
                             ? I18n.t("Chauffage de ") + control.displayName()
                                     + I18n.t(" éteint.")
-                            : "Cible " + target + I18n.t(" °C envoyée pour ")
+                            : I18n.t("Cible ") + target + I18n.t(" °C envoyée pour ")
                                     + control.displayName() + ".";
                 } catch (HttpStatusException e) {
                     String detail = AceStateParser.errorMessage(e.body);

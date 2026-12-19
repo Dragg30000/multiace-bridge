@@ -249,7 +249,7 @@ final class AppUpdateManager {
     private static void showUpdateDialog(final Activity activity,
             final AppUpdateLogic.Release release, String current) {
         StringBuilder message = new StringBuilder();
-        message.append("Version ").append(release.versionLabel())
+        message.append(I18n.t("Version ")).append(release.versionLabel())
                 .append(I18n.t(" disponible (tu as la ")).append(current)
                 .append(").");
         if (!release.notes.isEmpty()) {
@@ -270,7 +270,7 @@ final class AppUpdateManager {
                         }
                     });
         } else if (!release.htmlUrl.isEmpty()) {
-            builder.setPositiveButton("Ouvrir GitHub",
+            builder.setPositiveButton(I18n.t("Ouvrir GitHub"),
                     new DialogInterface.OnClickListener() {
                         @Override public void onClick(
                                 DialogInterface dialog, int which) {

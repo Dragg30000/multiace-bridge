@@ -104,7 +104,7 @@ public final class AlertActivity extends Activity {
         String text = in.getStringExtra(EXTRA_TEXT);
         final String url = in.getStringExtra(EXTRA_URL);
 
-        TextView app = small("multiACE Bridge – Alerte", Color.rgb(160, 166, 178));
+        TextView app = small(I18n.t("multiACE Bridge – Alerte"), Color.rgb(160, 166, 178));
         box.addView(app);
         TextView t = new TextView(this);
         t.setText((err ? "⚠ " : "✓ ") + (title == null ? "" : title));

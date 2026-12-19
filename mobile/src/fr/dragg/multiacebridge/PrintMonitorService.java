@@ -433,15 +433,15 @@ public class PrintMonitorService extends Service {
         if (status.isActiveJob()) {
             double remaining = status.remainingSeconds();
             if (remaining >= 0) {
-                text.append(" · restant ").append(PrinterStatus.formatDuration(remaining))
-                        .append(" · fin ").append(
+                text.append(I18n.t(" · restant ")).append(PrinterStatus.formatDuration(remaining))
+                        .append(I18n.t(" · fin ")).append(
                                 status.estimatedFinishClock(status.receivedAtMillis));
             }
             if (!status.filename.isEmpty()) {
                 text.append(" · ").append(baseName(status.filename));
             }
             if (TimelapseManager.isEnabled(this)) {
-                text.append(" · timelapse");
+                text.append(I18n.t(" · timelapse"));
             }
         }
         return text.toString();
@@ -644,7 +644,7 @@ public class PrintMonitorService extends Service {
             return;
         }
         NotificationChannel monitor = new NotificationChannel(
-                CHANNEL_MONITOR, "Bridge Android — surveillance",
+                CHANNEL_MONITOR, I18n.t("Bridge Android — surveillance"),
                 NotificationManager.IMPORTANCE_LOW);
         monitor.setDescription(
                 I18n.t("État discret de l'impression surveillée, sans son."));
@@ -655,7 +655,7 @@ public class PrintMonitorService extends Service {
         events.setDescription(
                 I18n.t("Impression terminée, pause, erreur, filament, coupure…"));
         NotificationChannel alerts = new NotificationChannel(
-                CHANNEL_ALERTS, "Bridge Android — alertes",
+                CHANNEL_ALERTS, I18n.t("Bridge Android — alertes"),
                 NotificationManager.IMPORTANCE_HIGH);
         alerts.setDescription(I18n.t("Fenêtre d'alerte au premier plan : pause, erreur (et fin si tu le demandes). Le son est celui choisi dans Réglages → Alertes et sons."));
         alerts.setSound(null, null);   // l'appli joue elle-même le son choisi

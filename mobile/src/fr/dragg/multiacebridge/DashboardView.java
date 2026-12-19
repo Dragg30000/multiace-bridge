@@ -182,7 +182,7 @@ final class DashboardView extends LinearLayout {
         cameraImage.setVisibility(GONE);
         cameraCard.addView(cameraImage, cameraParams);
         cameraBadge = new TextView(context);
-        cameraBadge.setText("● IMPRESSION");
+        cameraBadge.setText(I18n.t("● IMPRESSION"));
         cameraBadge.setTextColor(Color.WHITE);
         cameraBadge.setTextSize(11);
         cameraBadge.setTypeface(Typeface.DEFAULT_BOLD);
@@ -260,7 +260,7 @@ final class DashboardView extends LinearLayout {
         addCard(cameraCard);
 
         // « Commande › » : buse, plateau, cavité (toucher : contrôles rapides).
-        TextView commandTitle = sectionTitlePadded("Commande  ›");
+        TextView commandTitle = sectionTitlePadded(I18n.t("Commande  ›"));
         commandTitle.setClickable(true);
         commandTitle.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -282,7 +282,7 @@ final class DashboardView extends LinearLayout {
 
         // « Filament › » : têtes 1-4 en anneaux de Bridge (toucher une tête :
         // panneau filament ; le titre ouvre l'onglet MultiACE, avec les MMU).
-        TextView filamentTitle = sectionTitlePadded("Filament  ›");
+        TextView filamentTitle = sectionTitlePadded(I18n.t("Filament  ›"));
         filamentTitle.setClickable(true);
         filamentTitle.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -462,7 +462,7 @@ final class DashboardView extends LinearLayout {
             toolDot[i].setVisibility(GONE);
             materialRow.addView(toolDot[i], new LayoutParams(dp(12), dp(12)));
             toolMaterial[i] = new TextView(context);
-            toolMaterial[i].setText("Couleur ?");
+            toolMaterial[i].setText(I18n.t("Couleur ?"));
             toolMaterial[i].setTextColor(COLOR_MUTED);
             toolMaterial[i].setTextSize(11);
             toolMaterial[i].setSingleLine(true);
@@ -528,7 +528,7 @@ final class DashboardView extends LinearLayout {
 
         // Arrêt d'urgence.
         emergencyButton = new Button(context);
-        emergencyButton.setText("ARRÊT D'URGENCE");
+        emergencyButton.setText(I18n.t("ARRÊT D'URGENCE"));
         emergencyButton.setAllCaps(false);
         emergencyButton.setTextColor(Color.WHITE);
         emergencyButton.setTextSize(16);
@@ -695,7 +695,7 @@ final class DashboardView extends LinearLayout {
                         tool.material, state, empty);
             } else {
                 temperature = "\u2014";
-                material = "Couleur ?";
+                material = I18n.t("Couleur ?");
                 dotColor = 0;
                 empty = false;
             }

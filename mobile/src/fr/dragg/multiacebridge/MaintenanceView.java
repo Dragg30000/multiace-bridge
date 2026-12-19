@@ -140,7 +140,7 @@ final class MaintenanceView extends ScrollView {
             counters.append("\n").append(
                     MaintenanceLogic.formatHours(state.cachedTotalHours))
                     .append(I18n.t(" d'impression cumulées · "))
-                    .append(state.cachedPrintCount).append(" impression(s)");
+                    .append(state.cachedPrintCount).append(I18n.t(" impression(s)"));
             if (state.countersUpdatedAtMillis > 0) {
                 counters.append(I18n.t("\nCompteurs mis à jour le "))
                         .append(formatDate(state.countersUpdatedAtMillis));
@@ -206,15 +206,15 @@ final class MaintenanceView extends ScrollView {
         if (due) {
             detail.append(I18n.t(" · à faire maintenant"));
         } else if (remaining >= 0) {
-            detail.append(" · encore ").append(
+            detail.append(I18n.t(" · encore ")).append(
                     reminder.type == MaintenanceLogic.ThresholdType.DAYS
-                            ? Math.ceil(remaining) + " jour(s)"
+                            ? Math.ceil(remaining) + I18n.t(" jour(s)")
                             : MaintenanceLogic.formatHours(remaining));
         } else {
             detail.append(I18n.t(" · compteurs inconnus pour le moment"));
         }
         if (reminder.lastDoneAtMillis > 0) {
-            detail.append("\nDernier : ")
+            detail.append(I18n.t("\nDernier : "))
                     .append(formatDate(reminder.lastDoneAtMillis));
         }
         TextView detailText = mutedText(detail.toString());
@@ -281,7 +281,7 @@ final class MaintenanceView extends ScrollView {
         }
         layout.addView(nameInput);
         final EditText thresholdInput = new EditText(getContext());
-        thresholdInput.setHint("Seuil (nombre)");
+        thresholdInput.setHint(I18n.t("Seuil (nombre)"));
         thresholdInput.setSingleLine(true);
         thresholdInput.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -387,7 +387,7 @@ final class MaintenanceView extends ScrollView {
                 .setTitle(I18n.t("Supprimer ce rappel ?"))
                 .setMessage(reminder.name
                         + I18n.t("\nLe journal d'entretien est conservé."))
-                .setNegativeButton("Non", null)
+                .setNegativeButton(I18n.t("Non"), null)
                 .setPositiveButton(I18n.t("Supprimer"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(

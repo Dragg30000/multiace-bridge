@@ -708,7 +708,7 @@ final class QuickControlsLogic {
         java.util.regex.Matcher numbered = java.util.regex.Pattern
                 .compile("^fan\\s*(\\d+)$").matcher(cleaned);
         if (numbered.matches()) {
-            return "Ventilateur " + numbered.group(1);
+            return I18n.t("Ventilateur ") + numbered.group(1);
         }
         if (cleaned.isEmpty() || "fan".equals(cleaned)) {
             return I18n.t("Ventilateur");

@@ -209,7 +209,7 @@ final class MediaView extends ScrollView {
             }));
         } else if (TimelapsePolicy.canAssemble(session.frameCount)) {
             buttons.addView(actionButton(assembling
-                    ? "Assemblage…" : I18n.t("Assembler la vidéo"),
+                    ? I18n.t("Assemblage…") : I18n.t("Assembler la vidéo"),
                     new OnClickListener() {
                         @Override public void onClick(View v) {
                             assemble(session);
@@ -248,7 +248,7 @@ final class MediaView extends ScrollView {
                 text.append(I18n.t(" · plafond atteint"));
             }
         } else {
-            text.append("Échec · ").append(session.frameCount)
+            text.append(I18n.t("Échec · ")).append(session.frameCount)
                     .append(I18n.t(" image(s) conservée(s)"));
             if (!session.error.isEmpty()) {
                 text.append("\n").append(session.error);
@@ -339,7 +339,7 @@ final class MediaView extends ScrollView {
                 .setTitle(I18n.t("Supprimer ce timelapse ?"))
                 .setMessage(session.displayTitle()
                         + I18n.t("\nLa vidéo et les images de cette session seront supprimées de l'application. La copie dans la galerie, si elle existe, est conservée."))
-                .setNegativeButton("Non", null)
+                .setNegativeButton(I18n.t("Non"), null)
                 .setPositiveButton(I18n.t("Supprimer"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(

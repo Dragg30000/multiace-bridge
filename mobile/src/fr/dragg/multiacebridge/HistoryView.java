@@ -341,7 +341,7 @@ final class HistoryView extends LinearLayout {
         StringBuilder datesText = new StringBuilder(I18n.t("Début : "))
                 .append(FilesParser.formatDate(job.startTimeSeconds));
         if (job.endTimeSeconds > 0) {
-            datesText.append("  •  Fin : ")
+            datesText.append(I18n.t("  •  Fin : "))
                     .append(FilesParser.formatDate(job.endTimeSeconds));
         }
         dates.setText(datesText.toString());
@@ -354,7 +354,7 @@ final class HistoryView extends LinearLayout {
                 .append(HistoryParser.formatDuration(job.durationSeconds(
                         System.currentTimeMillis() / 1000.0)));
         if (job.filamentUsedMm > 0) {
-            details.append("  •  Filament : ")
+            details.append(I18n.t("  •  Filament : "))
                     .append(FilesParser.formatFilament(job.filamentUsedMm));
         }
         TextView detailsText = new TextView(context);

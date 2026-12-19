@@ -356,12 +356,12 @@ final class BigCamView extends ScrollView {
         BigCamLogic.Control c = control;
         boolean printing = c != null && c.printing();
         if (c == null) {
-            chip.setText(serverUrl == null ? "Pas d'imprimante" : I18n.t("Connexion à la U1…"));
+            chip.setText(serverUrl == null ? I18n.t("Pas d'imprimante") : I18n.t("Connexion à la U1…"));
             chip.setBackground(rounded(COLOR_CARD, 10));
             chip.setTextColor(COLOR_MUTED);
         } else if (printing) {
             boolean paused = "paused".equals(c.state);
-            chip.setText(paused ? "En pause" : I18n.t("Impression en cours"));
+            chip.setText(paused ? I18n.t("En pause") : I18n.t("Impression en cours"));
             chip.setBackground(rounded(paused ? AMBER : TEAL, 10));
             chip.setTextColor(Color.rgb(6, 32, 29));
         } else {
@@ -564,7 +564,7 @@ final class BigCamView extends ScrollView {
             new AlertDialog.Builder(getContext())
                     .setTitle(I18n.t("Arrêter l'impression ?"))
                     .setMessage(I18n.t("L'impression en cours sera annulée."))
-                    .setNegativeButton("Non", null)
+                    .setNegativeButton(I18n.t("Non"), null)
                     .setPositiveButton(I18n.t("Arrêter"), new android.content.DialogInterface.OnClickListener() {
                         @Override public void onClick(android.content.DialogInterface d, int w) {
                             printControl("cancel");

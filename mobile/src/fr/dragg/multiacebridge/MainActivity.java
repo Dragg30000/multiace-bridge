@@ -1889,7 +1889,7 @@ public class MainActivity extends Activity {
                 tailscaleConnecting = true;
                 tailscaleAutomationTried = false;
                 tailscaleAttemptStartedAt = System.currentTimeMillis();
-                showTailscaleBanner("Connexion Tailscale…", null);
+                showTailscaleBanner(I18n.t("Connexion Tailscale…"), null);
                 TailscaleConnector.sendConnectBroadcast(this);
                 scheduleTailscaleCheck(1000);
                 break;
@@ -1963,7 +1963,7 @@ public class MainActivity extends Activity {
         if (buttonText == null) {
             tailscaleBannerButton.setVisibility(View.GONE);
         } else {
-            tailscaleBannerButton.setText(buttonText);
+            tailscaleBannerButton.setText(I18n.t(buttonText));
             tailscaleBannerButton.setVisibility(View.VISIBLE);
         }
         tailscaleBanner.setVisibility(View.VISIBLE);
@@ -2414,7 +2414,7 @@ public class MainActivity extends Activity {
             connection.setRequestProperty("User-Agent", "U1Home-Android/7.9");
             int code = connection.getResponseCode();
             if (code < 200 || code >= 300) {
-                throw new IllegalStateException("HTTP " + code + " sur " + url);
+                throw new IllegalStateException("HTTP " + code + I18n.t(" sur ") + url);
             }
             InputStream input = connection.getInputStream();
             ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -2447,8 +2447,8 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle(I18n.t("Annuler l'impression ?"))
                     .setMessage(I18n.t("L'impression en cours sera définitivement arrêtée. Cette action est irréversible."))
-                    .setNegativeButton("Non", null)
-                    .setPositiveButton("Oui, annuler",
+                    .setNegativeButton(I18n.t("Non"), null)
+                    .setPositiveButton(I18n.t("Oui, annuler"),
                             new android.content.DialogInterface.OnClickListener() {
                                 @Override public void onClick(
                                         android.content.DialogInterface dialog, int which) {
@@ -2460,7 +2460,7 @@ public class MainActivity extends Activity {
             new AlertDialog.Builder(this)
                     .setTitle(I18n.t("Arrêt d'urgence ?"))
                     .setMessage(I18n.t("L'imprimante s'arrêtera immédiatement (moteurs et chauffages coupés). Elle devra ensuite être redémarrée."))
-                    .setNegativeButton("Non", null)
+                    .setNegativeButton(I18n.t("Non"), null)
                     .setPositiveButton(I18n.t("Oui, arrêt d'urgence"),
                             new android.content.DialogInterface.OnClickListener() {
                                 @Override public void onClick(
@@ -2520,7 +2520,7 @@ public class MainActivity extends Activity {
         StringBuilder info = new StringBuilder();
         info.append(tool.material.isEmpty() ? I18n.t("Matériau inconnu") : tool.material);
         if (!tool.color.isEmpty()) {
-            info.append(" · couleur ").append(tool.color);
+            info.append(I18n.t(" · couleur ")).append(tool.color);
         }
         info.append("\n").append(tool.aceFed
                 ? I18n.t("Alimentée par un ACE.")
@@ -2531,14 +2531,14 @@ public class MainActivity extends Activity {
         if ("declared".equals(tool.filamentSource)) {
             info.append(I18n.t("\nCouleur/matériau déclarés dans l'application (pas lus sur l'imprimante)."));
         }
-        info.append("\nBuse : ").append(
+        info.append(I18n.t("\nBuse : ")).append(
                 PrinterStatus.formatTemperature(tool.temperature));
         if (tool.aceFed) {
             new AlertDialog.Builder(this)
                     .setTitle(I18n.t("Tête T") + (head + 1))
                     .setMessage(info + I18n.t("\n\nChargement et déchargement de cette tête se font dans l'onglet MultiACE, pour ne pas casser le flux ACE."))
                     .setNegativeButton(I18n.t("Fermer"), null)
-                    .setPositiveButton("Ouvrir MultiACE",
+                    .setPositiveButton(I18n.t("Ouvrir MultiACE"),
                             new android.content.DialogInterface.OnClickListener() {
                                 @Override public void onClick(
                                         android.content.DialogInterface d, int w) {
@@ -2616,11 +2616,11 @@ public class MainActivity extends Activity {
     private void confirmToolheadLoad(final int head, final String material,
                                      final String color) {
         new AlertDialog.Builder(this)
-                .setTitle("Charger T" + (head + 1) + " ?")
-                .setMessage("Bobine " + material + " " + color + I18n.t(".\n\nAvant de valider : coupe le bout du filament en biseau (45°) et pousse-le dans l'entrée du chargeur n°") + (head + 1) + I18n.t(" jusqu'à sentir l'entraînement.\n\nL'imprimante va chauffer la buse (~") + ToolheadFilamentLogic.materialTemp(material)
+                .setTitle(I18n.t("Charger T") + (head + 1) + " ?")
+                .setMessage(I18n.t("Bobine ") + material + " " + color + I18n.t(".\n\nAvant de valider : coupe le bout du filament en biseau (45°) et pousse-le dans l'entrée du chargeur n°") + (head + 1) + I18n.t(" jusqu'à sentir l'entraînement.\n\nL'imprimante va chauffer la buse (~") + ToolheadFilamentLogic.materialTemp(material)
                         + I18n.t(" °C), alimenter puis purger un peu de filament. La première fois, surveille la tête."))
                 .setNegativeButton(I18n.t("Annuler"), null)
-                .setPositiveButton("Oui, charger",
+                .setPositiveButton(I18n.t("Oui, charger"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     android.content.DialogInterface d, int w) {
@@ -2701,7 +2701,7 @@ public class MainActivity extends Activity {
                             || "printing".equals(fresh.state)
                             || "paused".equals(fresh.state))) {
                         outcome = "T" + (head + 1) + I18n.t(" : couleur/matériau enregistrés dans l'application seulement (imprimante non modifiée : ")
-                                + (official ? "bobine RFID reconnue"
+                                + (official ? I18n.t("bobine RFID reconnue")
                                         : aceFed ? I18n.t("tête alimentée par un ACE")
                                         : I18n.t("impression en cours")) + ").";
                     } else {
@@ -2881,7 +2881,7 @@ public class MainActivity extends Activity {
                 I18n.t("Elle passe devant tout, même écran verrouillé, avec la photo de la U1, jusqu’à ce que tu touches « J’ai vu ». Il faut les notifications d’impression activées."));
         alertSwitch(layout, AlertSounds.KEY_FRONT_DONE, false, I18n.t("Aussi pour les fins d’impression"),
                 I18n.t("La fenêtre s’ouvre aussi quand une impression se termine ou est annulée."));
-        alertSound(layout, AlertSounds.KEY_SOUND_DONE, "Fin d’impression", AlertSounds.DEFAULT_DONE);
+        alertSound(layout, AlertSounds.KEY_SOUND_DONE, I18n.t("Fin d’impression"), AlertSounds.DEFAULT_DONE);
         alertSound(layout, AlertSounds.KEY_SOUND_ERR, I18n.t("Pause ou erreur"), AlertSounds.DEFAULT_ERR);
         alertSwitch(layout, AlertSounds.KEY_REPEAT, false,
                 I18n.t("Répéter le son d’erreur toutes les 2 min tant que l’alerte est ouverte"), "");
@@ -2967,7 +2967,7 @@ public class MainActivity extends Activity {
         row.addView(pick, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         Button listen = new Button(this);
         listen.setAllCaps(false);
-        listen.setText("▶ Écouter");
+        listen.setText(I18n.t("▶ Écouter"));
         listen.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 AlertSounds.play(MainActivity.this,
@@ -3713,9 +3713,9 @@ public class MainActivity extends Activity {
             delete.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Supprimer " + profile.name + " ?")
+                            .setTitle(I18n.t("Supprimer ") + profile.name + " ?")
                             .setMessage(I18n.t("Le profil sera retiré de ce téléphone."))
-                            .setNegativeButton("Non", null)
+                            .setNegativeButton(I18n.t("Non"), null)
                             .setPositiveButton(I18n.t("Supprimer"),
                                     new android.content.DialogInterface.OnClickListener() {
                                         @Override public void onClick(
@@ -4050,7 +4050,7 @@ public class MainActivity extends Activity {
                                                                     .shareIntent(
                                                                             savedUri,
                                                                             "image/jpeg",
-                                                                            "Photo Snapmaker"));
+                                                                            I18n.t("Photo Snapmaker")));
                                                 } catch (Exception e) {
                                                     Toast.makeText(
                                                             MainActivity.this,
@@ -4118,7 +4118,7 @@ public class MainActivity extends Activity {
         final AddressForm form = new AddressForm();
 
         TextView label = new TextView(this);
-        label.setText("Adresse IP de l'imprimante");
+        label.setText(I18n.t("Adresse IP de l'imprimante"));
         label.setTextColor(COLOR_TEXT);
         label.setTextSize(15);
         label.setTypeface(Typeface.DEFAULT_BOLD);
@@ -4346,6 +4346,18 @@ public class MainActivity extends Activity {
         }
         String action = intent.getAction();
         Uri uri = null;
+        if (Intent.ACTION_SEND.equals(action) && intent.getParcelableExtra(Intent.EXTRA_STREAM) == null) {
+            // Lien partagé en texte (Bambu Handy, MakerWorld, navigateur).
+            String link = MakerWorldLogic.sharedModelLink(
+                    intent.getStringExtra(Intent.EXTRA_TEXT));
+            if (link == null) {
+                Toast.makeText(this, I18n.t("Partage reçu, mais sans lien MakerWorld ni fichier .3mf."),
+                        Toast.LENGTH_LONG).show();
+            } else if (!openSlicerLink(Uri.parse(link))) {
+                openMakerWorldPage(link);
+            }
+            return;
+        }
         if (Intent.ACTION_SEND.equals(action)) {
             Object stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);
             if (stream instanceof Uri) {
@@ -4522,7 +4534,7 @@ public class MainActivity extends Activity {
                     if (!safeName.toLowerCase(java.util.Locale.ROOT)
                             .endsWith(".3mf")) {
                         throw new IllegalArgumentException(
-                                "ce téléchargement n’est pas un .3mf");
+                                I18n.t("ce téléchargement n’est pas un .3mf"));
                     }
                     HttpURLConnection connection = (HttpURLConnection)
                             new URL(url).openConnection();

@@ -209,7 +209,7 @@ final class SpoolsLogic {
                     return c != 0 ? c : BY_HUE.compare(a, b);
                 }
             });
-            put(out, "En stock", stock);
+            put(out, I18n.t("En stock"), stock);
         } else if (SORT_WEIGHT.equals(sort)) {
             List<AceStateParser.Spool> l = new ArrayList<>(spools);
             Collections.sort(l, new Comparator<AceStateParser.Spool>() {
@@ -265,9 +265,9 @@ final class SpoolsLogic {
         }
         sb.append(" · ");
         if (sp.inAce()) {
-            sb.append("ACE ").append(sp.aceIndex + base).append(" · voie ").append(sp.slotIndex + base);
+            sb.append("ACE ").append(sp.aceIndex + base).append(I18n.t(" · voie ")).append(sp.slotIndex + base);
         } else if (sp.feederHead >= 0) {
-            sb.append("chargeur U1 → T").append(sp.feederHead + 1);
+            sb.append(I18n.t("chargeur U1 → T")).append(sp.feederHead + 1);
         } else {
             sb.append(I18n.t("en stock"));
         }

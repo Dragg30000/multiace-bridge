@@ -169,7 +169,7 @@ final class MakerWorldView extends ScrollView {
         LinearLayout.LayoutParams linkParams = matchWrap();
         linkParams.topMargin = dp(10);
         step1.addView(linkInput, linkParams);
-        Button openButton = primaryButton("Ouvrir MakerWorld");
+        Button openButton = primaryButton(I18n.t("Ouvrir MakerWorld"));
         openButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { openMakerWorld(); }
         });
@@ -721,33 +721,33 @@ final class MakerWorldView extends ScrollView {
 
     private String layerLabel() {
         return sliceOverrides.layerHeight > 0
-                ? "Couche " + String.format(Locale.ROOT, "%.2f",
+                ? I18n.t("Couche ") + String.format(Locale.ROOT, "%.2f",
                         sliceOverrides.layerHeight) + " mm"
-                : "Couche : auteur";
+                : I18n.t("Couche : auteur");
     }
 
     private String infillLabel() {
         return sliceOverrides.infillPercent >= 0
-                ? "Remplissage " + sliceOverrides.infillPercent + " %"
-                : "Remplissage : auteur";
+                ? I18n.t("Remplissage ") + sliceOverrides.infillPercent + " %"
+                : I18n.t("Remplissage : auteur");
     }
 
     private String wallsLabel() {
         return sliceOverrides.wallLoops > 0
-                ? "Parois " + sliceOverrides.wallLoops
-                : "Parois : auteur";
+                ? I18n.t("Parois ") + sliceOverrides.wallLoops
+                : I18n.t("Parois : auteur");
     }
 
     private String supportsLabel() {
-        return sliceOverrides.supports == 1 ? "Supports : oui"
-                : sliceOverrides.supports == 0 ? "Supports : non"
-                : "Supports : auteur";
+        return sliceOverrides.supports == 1 ? I18n.t("Supports : oui")
+                : sliceOverrides.supports == 0 ? I18n.t("Supports : non")
+                : I18n.t("Supports : auteur");
     }
 
     private ThreeMfConverter.Summary stlSummary() {
         ThreeMfConverter.Summary summary = new ThreeMfConverter.Summary();
         summary.ok = true;
-        summary.sourcePrinter = "Fichier STL";
+        summary.sourcePrinter = I18n.t("Fichier STL");
         summary.processName = "0.20mm Standard @Snapmaker U1";
         ThreeMfConverter.Filament filament = new ThreeMfConverter.Filament();
         filament.index = 1;
@@ -890,7 +890,7 @@ final class MakerWorldView extends ScrollView {
                             String duration = SlicerLogic.formatDuration(
                                     outcome.estimatedTimeSeconds);
                             if (!duration.isEmpty()) {
-                                message.append(" · environ ")
+                                message.append(I18n.t(" · environ "))
                                         .append(duration);
                             }
                             if (outcome.estimatedFilamentGrams > 0) {
@@ -908,7 +908,7 @@ final class MakerWorldView extends ScrollView {
                             if (outcome.totalLayers > 0) {
                                 message.append(" · ")
                                         .append(outcome.totalLayers)
-                                        .append(" couches");
+                                        .append(I18n.t(" couches"));
                             }
                             message.append(I18n.t(". Vérifie, puis envoie à l’imprimante ci-dessous."));
                             setStatus(message.toString());
@@ -979,7 +979,7 @@ final class MakerWorldView extends ScrollView {
             final int index = i;
             ThreeMfConverter.Filament filament =
                     selectedSummary.filaments.get(i);
-            StringBuilder label = new StringBuilder("Couleur ")
+            StringBuilder label = new StringBuilder(I18n.t("Couleur "))
                     .append(index + 1);
             if (!filament.color.isEmpty()) {
                 label.append(" · ").append(filament.color);
@@ -1101,8 +1101,8 @@ final class MakerWorldView extends ScrollView {
             String type = selectedPreview != null
                     && slot < selectedPreview.filamentTypes.size()
                     ? selectedPreview.filamentTypes.get(slot) : "";
-            StringBuilder label = new StringBuilder("Filament ")
-                    .append(slot + 1).append(" du G-code");
+            StringBuilder label = new StringBuilder(I18n.t("Filament "))
+                    .append(slot + 1).append(I18n.t(" du G-code"));
             if (!color.isEmpty()) {
                 label.append(" · ").append(color);
             }
@@ -1297,7 +1297,7 @@ final class MakerWorldView extends ScrollView {
         StringBuilder text = new StringBuilder(I18n.t("Bobine proposée : "));
         if (slot.aceIndex >= 0 && slot.slotIndex >= 0) {
             text.append("ACE ").append(slot.aceIndex + 1)
-                    .append(" · emplacement ").append(slot.slotIndex + 1)
+                    .append(I18n.t(" · emplacement ")).append(slot.slotIndex + 1)
                     .append(" · ");
         }
         if (!slot.material.isEmpty()) {
@@ -1339,7 +1339,7 @@ final class MakerWorldView extends ScrollView {
                     @Override public void run() {
                         busy = false;
                         if (converted != null) {
-                            setStatus("Converti : " + converted.getName()
+                            setStatus(I18n.t("Converti : ") + converted.getName()
                                     + I18n.t(". Étape 3 : tranche-le avec le slicer U1."));
                             refreshLibrary(converted);
                         } else {
@@ -1494,7 +1494,7 @@ final class MakerWorldView extends ScrollView {
         step3.addView(previewView, matchWrap());
         LinearLayout viewRow = new LinearLayout(getContext());
         viewRow.setOrientation(LinearLayout.HORIZONTAL);
-        Button view3d = secondaryButton("Vue 3D");
+        Button view3d = secondaryButton(I18n.t("Vue 3D"));
         view3d.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 previewView.view3d();
@@ -1551,7 +1551,7 @@ final class MakerWorldView extends ScrollView {
                                 SeekBar bar, int value, boolean fromUser) {
                             previewView.setLayerIndex(value);
                             layerLabel.setText(previewRef.dimensionsText()
-                                    + "\nCouche " + (value + 1) + "/"
+                                    + I18n.t("\nCouche ") + (value + 1) + "/"
                                     + layers + " · Z "
                                     + String.format(Locale.FRANCE, "%.2f",
                                             previewRef.layers.get(value).z)
@@ -1575,7 +1575,7 @@ final class MakerWorldView extends ScrollView {
                         previewSeek.setProgress(0);
                     }
                     previewPlaying = true;
-                    previewPlayButton.setText("⏸ Pause");
+                    previewPlayButton.setText(I18n.t("⏸ Pause"));
                     mainHandler.postDelayed(previewPlayStep, 90);
                 }
             });
@@ -1668,7 +1668,7 @@ final class MakerWorldView extends ScrollView {
             if (text.length() > 0) {
                 text.append("\n");
             }
-            text.append("Filament ").append(i + 1);
+            text.append(I18n.t("Filament ")).append(i + 1);
             if (!color.isEmpty()) {
                 text.append(' ').append(color);
             }
