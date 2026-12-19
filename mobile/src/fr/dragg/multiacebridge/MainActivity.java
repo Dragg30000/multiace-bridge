@@ -1411,21 +1411,23 @@ public class MainActivity extends Activity {
         root.addView(title);
 
         moreSection(root, sheet, "Imprimante", new Object[][]{
-                {R.drawable.ic_nav_screen, "Écran de la U1", (Runnable) this::goScreen},
-                {R.drawable.ic_nav_history, "Historique", (Runnable) this::goHistory},
-                {R.drawable.ic_nav_camera, "Photos et timelapses", (Runnable) this::goMedia}});
+                {R.drawable.ic_nav_screen, "Écran de la U1", new Runnable() { @Override public void run() { goScreen(); } }},
+                {R.drawable.ic_nav_history, "Historique", new Runnable() { @Override public void run() { goHistory(); } }},
+                {R.drawable.ic_nav_camera, "Photos et timelapses", new Runnable() { @Override public void run() { goMedia(); } }}});
         moreSection(root, sheet, "Imprimer", new Object[][]{
-                {R.drawable.ic_nav_slicer, "MakerWorld → U1", (Runnable) this::goMakerWorld},
-                {R.drawable.ic_nav_multiace, "Page web MultiACE", (Runnable) this::goWebMultiAce}});
+                {R.drawable.ic_nav_slicer, "MakerWorld → U1", new Runnable() { @Override public void run() { goMakerWorld(); } }},
+                {R.drawable.ic_nav_multiace, "Page web MultiACE", new Runnable() { @Override public void run() { goWebMultiAce(); } }}});
         moreSection(root, sheet, "Entretien et mises à jour", new Object[][]{
-                {R.drawable.ic_more_wrench, "Entretien", (Runnable) this::goMaintenance},
-                {R.drawable.ic_more_chip, "Firmware de la U1", (Runnable) this::goFirmware},
+                {R.drawable.ic_more_wrench, "Entretien", new Runnable() { @Override public void run() { goMaintenance(); } }},
+                {R.drawable.ic_more_chip, "Firmware de la U1", new Runnable() { @Override public void run() { goFirmware(); } }},
                 {R.drawable.ic_nav_refresh, "Mise à jour de l'appli",
-                        (Runnable) () -> AppUpdateManager.checkManually(MainActivity.this)}});
+                        new Runnable() { @Override public void run() { AppUpdateManager.checkManually(MainActivity.this); } }}});
 
         // Réglages : une ligne pleine largeur en bas
         LinearLayout settings = moreTile(R.drawable.ic_nav_settings, "Réglages", true);
-        settings.setOnClickListener(v -> { sheet.dismiss(); showSettings(); });
+        settings.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { sheet.dismiss(); showSettings(); }
+        });
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         slp.topMargin = dp(16);
@@ -1476,7 +1478,9 @@ public class MainActivity extends Activity {
             if (i < items.length) {
                 final Runnable action = (Runnable) items[i][2];
                 LinearLayout tile = moreTile((Integer) items[i][0], (String) items[i][1], false);
-                tile.setOnClickListener(v -> { sheet.dismiss(); action.run(); });
+                tile.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { sheet.dismiss(); action.run(); }
+                });
                 row.addView(tile, tl);
             } else {
                 row.addView(new View(this), tl);      // case vide : garde les tuiles alignées
