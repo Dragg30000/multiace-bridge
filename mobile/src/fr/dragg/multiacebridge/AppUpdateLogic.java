@@ -5,9 +5,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Logique pure des mises à jour de l'application (v9.8) : lecture
- * de la dernière release GitHub publique
- * fustvmax-png/u1-home et comparaison de versions.
+ * Logique pure des mises à jour de l'application (v9.8 de U1 Home) :
+ * lecture des releases GitHub publiques et comparaison de versions.
+ * multiACE Bridge Mobile : l'appli vit dans le dépôt de Bridge
+ * (Dragg30000/multiace-bridge), où les releases du plugin ont des
+ * tags « v0.70.x » ; seules celles de l'appli, tags « mobile-v1.0.0 »,
+ * sont lues ici.
  * Aucun jeton, aucune donnée personnelle. Testable hors ligne.
  * Jamais de retour en arrière : seule une version strictement
  * plus récente est proposée.
@@ -15,8 +18,10 @@ import java.util.Map;
 final class AppUpdateLogic {
 
     static final String LATEST_RELEASE_URL =
-            "https://api.github.com/repos/fustvmax-png/u1-home"
-                    + "/releases/latest";
+            "https://api.github.com/repos/Dragg30000/multiace-bridge"
+                    + "/releases?per_page=30";
+    /** Préfixe des tags de l'appli dans le dépôt de Bridge. */
+    static final String TAG_PREFIX = "mobile-v";
     static final long CHECK_INTERVAL_MS = 60L * 60 * 1000;
 
     static final class Release {
@@ -30,6 +35,9 @@ final class AppUpdateLogic {
 
         String versionLabel() {
             String v = tag.trim();
+            if (v.startsWith(TAG_PREFIX)) {
+                return v.substring(TAG_PREFIX.length());
+            }
             if (v.startsWith("v") || v.startsWith("V")) {
                 v = v.substring(1);
             }
@@ -76,7 +84,9 @@ final class AppUpdateLogic {
             return null;
         }
         String v = text.trim();
-        if (v.startsWith("v") || v.startsWith("V")) {
+        if (v.startsWith(TAG_PREFIX)) {
+            v = v.substring(TAG_PREFIX.length());
+        } else if (v.startsWith("v") || v.startsWith("V")) {
             v = v.substring(1);
         }
         int cut = v.length();
@@ -154,7 +164,48 @@ final class AppUpdateLogic {
         if (!(parsed instanceof Map)) {
             return null;
         }
-        Map<?, ?> map = (Map<?, ?>) parsed;
+        return releaseFrom((Map<?, ?>) parsed);
+    }
+
+    /**
+     * multiACE Bridge Mobile : réponse de /releases (liste). Rend la
+     * release de l'appli (tag « mobile-v… ») la plus récente, ni
+     * brouillon ni pré-version ; null s'il n'y en a pas. Les releases
+     * du plugin Bridge (tags « v0.70.x ») sont ignorées.
+     */
+    static Release parseLatestMobile(String json) {
+        Object parsed;
+        try {
+            parsed = MiniJson.parse(json);
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (!(parsed instanceof List)) {
+            return null;
+        }
+        Release best = null;
+        for (Object item : (List<?>) parsed) {
+            if (!(item instanceof Map)) {
+                continue;
+            }
+            Object tag = ((Map<?, ?>) item).get("tag_name");
+            if (!(tag instanceof String)
+                    || !((String) tag).startsWith(TAG_PREFIX)) {
+                continue;
+            }
+            Release release = releaseFrom((Map<?, ?>) item);
+            if (release == null || release.apkUrl.isEmpty()) {
+                continue;
+            }
+            if (best == null
+                    || compareVersions(release.tag, best.tag) > 0) {
+                best = release;
+            }
+        }
+        return best;
+    }
+
+    private static Release releaseFrom(Map<?, ?> map) {
         if (Boolean.TRUE.equals(map.get("draft"))
                 || Boolean.TRUE.equals(map.get("prerelease"))) {
             return null;
@@ -211,7 +262,7 @@ final class AppUpdateLogic {
         String cleaned = out.toString();
         if (!cleaned.toLowerCase(Locale.ROOT).endsWith(".apk")
                 || cleaned.length() <= 4) {
-            return "U1Home-mise-a-jour.apk";
+            return "BridgeMobile-mise-a-jour.apk";
         }
         return cleaned;
     }

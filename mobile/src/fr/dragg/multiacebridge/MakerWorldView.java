@@ -1647,6 +1647,19 @@ final class MakerWorldView extends ScrollView {
             @Override public void onClick(View v) { confirmPrint(); }
         });
         step3.addView(print, topMargin(matchWrap(), 12));
+        // multiACE Bridge Mobile : passage par le Preflight de multiACE
+        // (conseillé en multicolore, comme Bridge sur le PC).
+        Button preflight = secondaryButton(
+                "Préparer avec le Preflight de multiACE");
+        preflight.setEnabled(!gcodeAssignmentChanged());
+        preflight.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) { sendToMultiAcePreflight(); }
+        });
+        step3.addView(preflight, topMargin(matchWrap(), 8));
+        TextView preflightHint = muted("Conseillé en multicolore : multiACE "
+                + "prépare les couleurs et les échanges de bobines, puis "
+                + "tu lances depuis sa page.");
+        step3.addView(preflightHint);
         Button uploadOnly = secondaryButton(
                 "Envoyer en attente, sans lancer");
         uploadOnly.setEnabled(!gcodeAssignmentChanged());
@@ -1791,6 +1804,7 @@ final class MakerWorldView extends ScrollView {
                 String error = null;
                 boolean started = false;
                 boolean uploaded = false;
+                String remoteName = file.getName();
                 try {
                     if (startAfter) {
                         Boolean busyPrinter = fetchPrinterBusy(origin);
@@ -1807,29 +1821,17 @@ final class MakerWorldView extends ScrollView {
                         }
                     }
                     if (error == null) {
+                        // multiACE Bridge Mobile : envoi compressé (.ufp)
+                        // quand c'est utile, comme Bridge 0.70.2.
                         MoonrakerUpload.Result result =
-                                MoonrakerUpload.upload(origin, file,
-                                        new MoonrakerUpload.Progress() {
-                                            @Override public void onProgress(
-                                                    final int percent,
-                                                    long sent, long total) {
-                                                mainHandler.post(
-                                                        new Runnable() {
-                                                    @Override public void run() {
-                                                        if (uploadProgressBar != null) {
-                                                            uploadProgressBar.setVisibility(View.VISIBLE);
-                                                            uploadProgressBar.setProgress(percent);
-                                                        }
-                                                        if (uploadProgressText != null) {
-                                                            uploadProgressText.setText(
-                                                                    "Envoi à l’imprimante : "
-                                                                            + percent + " %");
-                                                        }
-                                                    }
-                                                });
-                                            }
-                                        });
+                                MoonrakerUpload.uploadAuto(origin, file,
+                                        getContext().getCacheDir(),
+                                        UploadPrefs.compressEnabled(getContext()),
+                                        uploadProgress());
                         uploaded = result.ok;
+                        if (result.ok && !result.remoteName.isEmpty()) {
+                            remoteName = result.remoteName;
+                        }
                         if (!uploaded) {
                             error = result.errorFr;
                             lastUploadDiagnostic = result.diagnostic;
@@ -1854,7 +1856,7 @@ final class MakerWorldView extends ScrollView {
                             PrintLight.turnOnBeforePrint(getContext(), origin);
                             int code = httpPostEmpty(origin
                                     + "/printer/print/start?filename="
-                                    + Uri.encode(file.getName(), "/"));
+                                    + Uri.encode(remoteName, "/"));
                             started = code >= 200 && code < 300;
                             if (!started) {
                                 error = "Fichier envoyé, lancement refusé "
@@ -1906,6 +1908,110 @@ final class MakerWorldView extends ScrollView {
                                     && listener != null) {
                                 listener.onOpenWebMultiAce();
                             }
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * multiACE Bridge Mobile : avancement de l'envoi, avec l'étape en
+     * cours (« Compression du fichier », « Envoi compressé (98 → 29 Mo) »…).
+     */
+    private MoonrakerUpload.Progress uploadProgress() {
+        final String[] label = {"Envoi à l’imprimante"};
+        return new MoonrakerUpload.Progress() {
+            @Override public void onStage(String text) {
+                label[0] = text;
+            }
+
+            @Override public void onProgress(final int percent,
+                    long sent, long total) {
+                final String text = label[0] + " : " + percent + " %";
+                mainHandler.post(new Runnable() {
+                    @Override public void run() {
+                        if (uploadProgressBar != null) {
+                            uploadProgressBar.setVisibility(View.VISIBLE);
+                            uploadProgressBar.setProgress(percent);
+                        }
+                        if (uploadProgressText != null) {
+                            uploadProgressText.setText(text);
+                        }
+                    }
+                });
+            }
+        };
+    }
+
+    /**
+     * multiACE Bridge Mobile : envoie le G-code d'origine au Preflight
+     * de multiACE (boîte d'arrivée), puis ouvre la page multiACE où la
+     * préparation se termine (couleurs, échanges, lancement).
+     */
+    private void sendToMultiAcePreflight() {
+        if (busy || selected == null) {
+            return;
+        }
+        if (gcodeAssignmentChanged()) {
+            setStatus("Affectation modifiée après tranchage : "
+                    + "re-tranche le modèle avec ces têtes, ou reviens "
+                    + "aux têtes du G-code.");
+            return;
+        }
+        final String origin = serverUrl == null
+                ? "" : ServerConfig.originOf(serverUrl);
+        if (origin.isEmpty()) {
+            Toast.makeText(getContext(),
+                    "Aucune imprimante configurée.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        busy = true;
+        setStatus("Envoi au Preflight de multiACE…");
+        final File file = selected;
+        network.execute(new Runnable() {
+            @Override public void run() {
+                String error = null;
+                try {
+                    MoonrakerUpload.Result result = MoonrakerUpload
+                            .uploadToInbox(origin, file, uploadProgress());
+                    if (!result.ok) {
+                        error = result.errorFr;
+                        lastUploadDiagnostic = result.diagnostic;
+                    } else {
+                        lastUploadDiagnostic = "";
+                    }
+                } catch (Exception e) {
+                    error = "Imprimante injoignable : "
+                            + MoonrakerUpload.stripAddresses(
+                                    String.valueOf(e.getMessage()));
+                    lastUploadDiagnostic = MoonrakerUpload.diagnostic(
+                            file.getName(), file.length(), 0, "",
+                            String.valueOf(e.getMessage()));
+                }
+                final String resultError = error;
+                mainHandler.post(new Runnable() {
+                    @Override public void run() {
+                        busy = false;
+                        if (uploadProgressBar != null) {
+                            uploadProgressBar.setVisibility(View.GONE);
+                        }
+                        if (uploadProgressText != null) {
+                            uploadProgressText.setText("");
+                        }
+                        if (resultError != null) {
+                            setStatus(resultError);
+                            Toast.makeText(getContext(), resultError,
+                                    Toast.LENGTH_LONG).show();
+                            renderDetail();
+                            return;
+                        }
+                        setStatus("Fichier dans multiACE : termine la "
+                                + "préparation dans la page multiACE "
+                                + "(couleurs, échanges), puis lance "
+                                + "l’impression depuis cette page.");
+                        if (listener != null) {
+                            listener.onOpenWebMultiAce();
                         }
                     }
                 });

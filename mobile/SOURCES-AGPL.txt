@@ -1,3 +1,24 @@
+multiACE Bridge Mobile — sources et licence
+===========================================
+
+multiACE Bridge Mobile est une application Android libre sous licence
+GNU AGPL-3.0 (texte complet : LICENSE). Son code source complet est le
+dossier mobile/ du dépôt https://github.com/Dragg30000/multiace-bridge ;
+l'historique Git montre chaque modification.
+
+Elle est tirée de « U1 Home » de Fabrice
+(https://github.com/fustvmax-png/u1-home), version 10.1 (tag v10.1,
+commit 1c39211), sous la même licence. Modifications de
+multiACE Bridge Mobile : nouveau nom et paquet (fr.dragg.multiacebridge),
+couleur et visuels de multiACE Bridge (icône, dessins du MMU et de la
+tête, sans photo de produit de marque), mises à jour lues sur les
+releases « mobile-v… » du dépôt de Bridge, envoi compressé (.ufp) vers
+la U1, envoi au Preflight de multiACE, construction sur GitHub Actions.
+Les ressources (res/) ont été reconstruites à partir de l'APK 10.1 de
+U1 Home, son dépôt ne les contenant pas.
+
+Notice d'origine de U1 Home, gardée telle quelle :
+
 U1 Home 9.4 — sources et licence du slicer intégré
 ==========================================================
 

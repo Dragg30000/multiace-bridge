@@ -2648,7 +2648,9 @@ public class MainActivity extends Activity {
         layout.addView(title);
 
         TextView intro = new TextView(this);
-        intro.setText("Application non officielle, non affiliée à Snapmaker.\n\nBienvenue ! Indique l'adresse de ta Snapmaker U1 pour "
+        intro.setText("multiACE Bridge Mobile, par Dragg avec son ami Claude, "
+                + "d’après U1 Home de Fabrice (licence AGPL-3.0). "
+                + "Application non officielle, non affiliée à Snapmaker.\n\nBienvenue ! Indique l'adresse de ta Snapmaker U1 pour "
                 + "la contrôler depuis Bridge Mobile.\n\n"
                 + "Tu la trouves sur l'écran de l'imprimante (réglages réseau) "
                 + "ou dans l'application Tailscale si tu l'utilises à distance.");
@@ -2794,6 +2796,31 @@ public class MainActivity extends Activity {
         printLightHint.setTextSize(12);
         printLightHint.setPadding(0, dp(4), 0, dp(16));
         layout.addView(printLightHint);
+
+        // multiACE Bridge Mobile : envoi compressé (.ufp), activé par défaut.
+        final android.widget.Switch compressSwitch =
+                new android.widget.Switch(this);
+        compressSwitch.setText("Envoi compressé (plus rapide)");
+        compressSwitch.setTextColor(COLOR_TEXT);
+        compressSwitch.setTextSize(15);
+        compressSwitch.setChecked(UploadPrefs.compressEnabled(this));
+        compressSwitch.setOnCheckedChangeListener(
+                new android.widget.CompoundButton.OnCheckedChangeListener() {
+                    @Override public void onCheckedChanged(
+                            android.widget.CompoundButton button, boolean checked) {
+                        UploadPrefs.setCompressEnabled(MainActivity.this, checked);
+                    }
+                });
+        layout.addView(compressSwitch);
+        TextView compressHint = new TextView(this);
+        compressHint.setText("La U1 n’a que le Wi-Fi 2,4 GHz : un gros G-code "
+                + "part zippé (format « .ufp », 3 à 4 fois plus petit), la "
+                + "U1 le dézippe elle-même avant de l’imprimer. Si elle "
+                + "refuse, le fichier normal part tout de suite.");
+        compressHint.setTextColor(COLOR_MUTED);
+        compressHint.setTextSize(12);
+        compressHint.setPadding(0, dp(4), 0, dp(16));
+        layout.addView(compressHint);
 
         // Timelapse automatique (v5.0), désactivé par défaut.
         final android.widget.Switch timelapseSwitch =

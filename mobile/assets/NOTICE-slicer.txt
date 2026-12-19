@@ -1,24 +1,25 @@
-U1 Home 9.1 — moteur de tranchage embarqué
-==================================================
+multiACE Bridge Mobile — moteur de tranchage embarqué
+=====================================================
+
+multiACE Bridge Mobile (Dragg avec son ami Claude) est tiré de
+« U1 Home » de Fabrice (https://github.com/fustvmax-png/u1-home,
+version 10.1), sous licence GNU AGPL-3.0.
 
 Le tranchage dans l'application utilise le moteur Snapmaker Orca
 2.2.4 (libslic3r) porté sur Android par le projet libre
 « Your One Slicer for Android » de taylormadearmy
 (https://github.com/taylormadearmy/u1-slicer-for-android),
 version v5.0.15 : bibliothèque native arm64
-libprusaslicer-jni.so, profils orca_profiles (imprimante
-Snapmaker U1, process standard 0.20 mm, filament PLA) et
-interface JNI com.u1.slicer.
+libprusaslicer-jni.so (binaire non modifié de sa release, empreinte
+SHA-256 ef51826082b6e46ea94fb368e25e874312b3dfc1804623f461b082fce096fd0e),
+profils orca_profiles (imprimante Snapmaker U1, process standard
+0.20 mm, filament PLA) et interface JNI com.u1.slicer.
 
-Ce moteur et ces profils sont sous licence GNU Affero General
-Public License v3.0 (AGPL-3.0), texte complet dans
-LICENSE-AGPL-3.0.txt à côté de ce fichier. U1 Home,
-distribué avec ce moteur, est donc fourni sous AGPL-3.0 :
-le code source complet correspondant (application, moteur,
-profils et scripts de construction, sans clé de signature ni
-données personnelles) est fourni dans le kit de partage
-U1 Home, archive « sources ».
+Ce moteur, ces profils et l'application sont sous licence GNU Affero
+General Public License v3.0 (AGPL-3.0), texte complet dans
+LICENSE-AGPL-3.0.txt à côté de ce fichier. Code source complet :
+https://github.com/Dragg30000/multiace-bridge (dossier mobile/).
 
-Snapmaker, OrcaSlicer et MakerWorld sont des marques de leurs
-propriétaires respectifs ; ce projet n'est affilié ni à
-Snapmaker, ni à Bambu Lab.
+Snapmaker, OrcaSlicer, Anycubic et MakerWorld sont des marques de leurs
+propriétaires respectifs ; ce projet n'est affilié ni à Snapmaker,
+ni à Anycubic, ni à Bambu Lab.

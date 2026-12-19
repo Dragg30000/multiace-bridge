@@ -182,7 +182,7 @@ final class AppUpdateManager {
                     connection.setRequestProperty("Accept",
                             "application/vnd.github+json");
                     connection.setRequestProperty("User-Agent",
-                            "U1Home");
+                            "multiACE-Bridge-Mobile");
                     code = connection.getResponseCode();
                     if (code == 200) {
                         body = readAll(connection.getInputStream());
@@ -228,7 +228,7 @@ final class AppUpdateManager {
             }
             return;
         }
-        AppUpdateLogic.Release release = AppUpdateLogic.parseRelease(body);
+        AppUpdateLogic.Release release = AppUpdateLogic.parseLatestMobile(body);
         if (release == null
                 || !AppUpdateLogic.isNewer(release.tag, current)) {
             clearKnown(activity);
@@ -336,7 +336,7 @@ final class AppUpdateManager {
                     connection.setConnectTimeout(15000);
                     connection.setReadTimeout(60000);
                     connection.setRequestProperty("User-Agent",
-                            "U1Home");
+                            "multiACE-Bridge-Mobile");
                     connection.setInstanceFollowRedirects(true);
                     int code = connection.getResponseCode();
                     if (code != 200) {
