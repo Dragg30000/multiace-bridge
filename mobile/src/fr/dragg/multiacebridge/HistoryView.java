@@ -40,15 +40,15 @@ import java.util.concurrent.ThreadFactory;
  */
 final class HistoryView extends LinearLayout {
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);        // #0B0D10
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);      // #171B21
-    private static final int COLOR_CARD_BORDER = Color.rgb(38, 43, 53);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
-    private static final int COLOR_BLUE = Color.rgb(47, 123, 255);
-    private static final int COLOR_GREEN = Color.rgb(46, 204, 113);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);        // #0B0D10
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);      // #171B21
+    private static final int COLOR_CARD_BORDER = Color.rgb(38, 40, 44);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
+    private static final int COLOR_BLUE = Color.rgb(34, 179, 165);
+    private static final int COLOR_GREEN = Color.rgb(34, 179, 165);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
-    private static final int COLOR_RED = Color.rgb(220, 38, 38);
+    private static final int COLOR_RED = Color.rgb(232, 105, 94);
 
     private static final int MAX_HISTORY_BYTES = 2 * 1024 * 1024;
 
@@ -332,7 +332,7 @@ final class HistoryView extends LinearLayout {
         status.setTextColor(statusColor(job.status));
         status.setTextSize(12);
         status.setTypeface(Typeface.DEFAULT_BOLD);
-        status.setBackground(rounded(Color.rgb(35, 40, 51), 10, false));
+        status.setBackground(rounded(Color.rgb(38, 40, 44), 10, false));
         status.setPadding(dp(9), dp(3), dp(9), dp(3));
         topRow.addView(status);
         root.addView(topRow);

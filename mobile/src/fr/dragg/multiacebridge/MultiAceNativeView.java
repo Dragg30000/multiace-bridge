@@ -65,15 +65,15 @@ final class MultiAceNativeView extends LinearLayout {
         void onOpenSpools();
     }
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);       // #0B0D10
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);     // #171B21
-    private static final int COLOR_BORDER = Color.rgb(38, 42, 52);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
-    private static final int COLOR_BLUE = Color.rgb(47, 123, 255);
-    private static final int COLOR_GREEN = Color.rgb(46, 204, 113);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);       // #0B0D10
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);     // #171B21
+    private static final int COLOR_BORDER = Color.rgb(53, 56, 61);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
+    private static final int COLOR_BLUE = Color.rgb(34, 179, 165);
+    private static final int COLOR_GREEN = Color.rgb(34, 179, 165);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
-    private static final int COLOR_RED = Color.rgb(220, 38, 38);
+    private static final int COLOR_RED = Color.rgb(232, 105, 94);
 
     private static final long POLL_PERIOD_MS = 3000;
     /** Un chargement ACE chauffe et alimente : réponse longue possible. */
@@ -192,7 +192,7 @@ final class MultiAceNativeView extends LinearLayout {
         webButton.setAllCaps(false);
         webButton.setTextColor(COLOR_TEXT);
         webButton.setTextSize(15);
-        webButton.setBackground(rounded(Color.rgb(35, 41, 52), 12));
+        webButton.setBackground(rounded(Color.rgb(38, 40, 44), 12));
         webButton.setPadding(dp(16), dp(13), dp(16), dp(13));
         webButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -482,7 +482,7 @@ final class MultiAceNativeView extends LinearLayout {
         List<Integer> candidates = AceStateParser.candidateHeads(
                 lastState, slot.aceIndex, slot.slotIndex);
         if (candidates.isEmpty()) {
-            toast(I18n.t("Aucune tête n'est câblée à cette unité ACE (mode Head)."));
+            toast(I18n.t("Aucune tête n'est câblée à cette MMU (mode Head)."));
             return;
         }
         if (candidates.size() == 1) {
@@ -523,7 +523,7 @@ final class MultiAceNativeView extends LinearLayout {
         String material = slot.material.isEmpty() ? I18n.t("ce filament")
                 : slot.material + (slot.brand.isEmpty() ? "" : " " + slot.brand);
         final String label = I18n.t("Chargement T") + (head + 1);
-        final String message = I18n.t("Charger ") + material + I18n.t(" (ACE ")
+        final String message = I18n.t("Charger ") + material + I18n.t(" (MMU ")
                 + display(slot.aceIndex) + I18n.t(", emplacement ")
                 + display(slot.slotIndex) + I18n.t(") vers la tête T") + (head + 1)
                 + I18n.t(" ?\n\nLa tête va chauffer et le filament sera alimenté.");
@@ -551,7 +551,7 @@ final class MultiAceNativeView extends LinearLayout {
         String material = toolhead != null && !toolhead.material.isEmpty()
                 ? " (" + toolhead.material + ")" : "";
         String message = I18n.t("Décharger la tête T") + (head + 1) + material
-                + I18n.t(" ?\n\nLa tête va chauffer et le filament sera rétracté vers son ACE.");
+                + I18n.t(" ?\n\nLa tête va chauffer et le filament sera rétracté vers sa MMU.");
         confirmWithPrintCheck(I18n.t("Décharger la tête ?"), message,
                 I18n.t("Oui, décharger"), script, I18n.t("Déchargement T") + (head + 1));
     }
@@ -748,7 +748,7 @@ final class MultiAceNativeView extends LinearLayout {
             return;
         }
         final int fedHead = lastState.headFedBy(slot.aceIndex, slot.slotIndex);
-        StringBuilder title = new StringBuilder("ACE ")
+        StringBuilder title = new StringBuilder("MMU ")
                 .append(display(slot.aceIndex)).append(I18n.t(" · emplacement "))
                 .append(display(slot.slotIndex));
         if (fedHead >= 0) {
@@ -775,14 +775,14 @@ final class MultiAceNativeView extends LinearLayout {
         box.setPadding(pad, dp(8), pad, dp(4));
         TextView identityView = new TextView(getContext());
         identityView.setText(identity);
-        identityView.setTextColor(0xFFB9C4D6);
+        identityView.setTextColor(0xFFC4C7CC);
         identityView.setTextSize(14);
         box.addView(identityView);
         if (!slot.isEmpty()) {
             Double pa = paOfSlot(slot);
             TextView paView = new TextView(getContext());
             paView.setText(PaLogic.badge(pa) + " — " + PaLogic.detail(pa, !slot.spoolId.isEmpty()));
-            paView.setTextColor(pa != null ? COLOR_GREEN : 0xFFE74C3C);
+            paView.setTextColor(pa != null ? COLOR_GREEN : 0xFFE8695E);
             paView.setTextSize(13);
             paView.setPadding(0, dp(6), 0, 0);
             box.addView(paView);
@@ -799,15 +799,15 @@ final class MultiAceNativeView extends LinearLayout {
             boolean primary = action.kind == AcePhotoLogic.PANEL_LOAD
                     || action.kind == AcePhotoLogic.PANEL_UNLOAD;
             button.setTextColor(action.enabled
-                    ? (primary ? 0xFFFFFFFF : 0xFFE8EEF7) : 0xFF6E7A8D);
+                    ? (primary ? 0xFFFFFFFF : 0xFFE9EAEC) : 0xFF9A9EA6);
             android.graphics.drawable.GradientDrawable bg =
                     new android.graphics.drawable.GradientDrawable();
             bg.setCornerRadius(dp(10));
-            bg.setColor(!action.enabled ? 0xFF232B3A
+            bg.setColor(!action.enabled ? 0xFF26282C
                     : action.kind == AcePhotoLogic.PANEL_UNLOAD
                             ? 0xFF17877C
                     : action.kind == AcePhotoLogic.PANEL_LOAD
-                            ? 0xFF1E5AA8 : 0xFF2C3A52);
+                            ? 0xFF22B3A5 : 0xFF35383D);
             button.setBackground(bg);
             LayoutParams params = new LayoutParams(
                     LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
@@ -910,7 +910,7 @@ final class MultiAceNativeView extends LinearLayout {
                 ? I18n.t("\n\nElle quitte ") + SpoolsLogic.placeText(sp) + "." : "")
                 + I18n.t("\n\nLe slot prend sa couleur et sa matière. Rien ne bouge sur l'imprimante : c'est seulement l'étiquette.");
         showDialog(new AlertDialog.Builder(getContext())
-                .setTitle(I18n.t("Poser cette bobine dans") + " ACE " + display(slot.aceIndex)
+                .setTitle(I18n.t("Poser cette bobine dans") + " MMU " + display(slot.aceIndex)
                         + ", slot " + display(slot.slotIndex) + " ?")
                 .setMessage(msg)
                 .setNegativeButton(I18n.t("Annuler"), null)
@@ -1110,7 +1110,7 @@ final class MultiAceNativeView extends LinearLayout {
         swatch.setShape(GradientDrawable.OVAL);
         int parsed = parseColor(hex);
         swatch.setColor(parsed == 0 ? COLOR_BORDER : parsed);
-        swatch.setStroke(dp(1), Color.rgb(120, 126, 138));
+        swatch.setStroke(dp(1), Color.rgb(154, 158, 166));
         swatch.setBounds(0, 0, dp(22), dp(22));
         android.text.SpannableStringBuilder sb =
                 new android.text.SpannableStringBuilder("     " + name);
@@ -1340,7 +1340,7 @@ final class MultiAceNativeView extends LinearLayout {
             labels[i] = temps[i] + " °C";
         }
         showDialog(new AlertDialog.Builder(getContext())
-                .setTitle(I18n.t("Séchage ACE ") + display(ace.index)
+                .setTitle(I18n.t("Séchage MMU ") + display(ace.index)
                         + I18n.t(" : température"))
                 .setItems(labels, new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface dialog,
@@ -1378,9 +1378,9 @@ final class MultiAceNativeView extends LinearLayout {
         }
         showDialog(new AlertDialog.Builder(getContext())
                 .setTitle(I18n.t("Démarrer le séchage ?"))
-                .setMessage("ACE " + display(ace.index) + I18n.t(" à ") + tempC
+                .setMessage("MMU " + display(ace.index) + I18n.t(" à ") + tempC
                         + I18n.t(" °C pendant ") + (durationMinutes / 60)
-                        + I18n.t(" heures. L'ACE va chauffer."))
+                        + I18n.t(" heures. La MMU va chauffer."))
                 .setNegativeButton(I18n.t("Annuler"), null)
                 .setPositiveButton(I18n.t("Oui, démarrer"),
                         new DialogInterface.OnClickListener() {
@@ -1401,7 +1401,7 @@ final class MultiAceNativeView extends LinearLayout {
         }
         showDialog(new AlertDialog.Builder(getContext())
                 .setTitle(I18n.t("Arrêter le séchage ?"))
-                .setMessage(I18n.t("Le séchage de l'ACE ") + display(ace.index)
+                .setMessage(I18n.t("Le séchage de la MMU ") + display(ace.index)
                         + I18n.t(" sera arrêté."))
                 .setNegativeButton(I18n.t("Annuler"), null)
                 .setPositiveButton(I18n.t("Oui, arrêter"),
@@ -1482,8 +1482,8 @@ final class MultiAceNativeView extends LinearLayout {
             return;
         }
         if (lastState.aces.isEmpty()) {
-            content.addView(infoCard(I18n.t("Aucune unité ACE détectée"),
-                    I18n.t("Les têtes ci-dessus sont connues, mais aucune unité ACE n'est signalée. Vérifie le branchement USB et l'activation de multiACE.")));
+            content.addView(infoCard(I18n.t("Aucune MMU détectée"),
+                    I18n.t("Les têtes ci-dessus sont connues, mais aucune MMU n'est signalée. Vérifie le branchement USB et l'activation de multiACE.")));
         }
         // multiACE Bridge Mobile : disposition du panneau de Bridge,
         // têtes T1-T4 en haut, puis une rangée de bobines par MMU.
@@ -1524,8 +1524,8 @@ final class MultiAceNativeView extends LinearLayout {
             title = I18n.t("MultiACE indisponible");
             message = lastError;
         } else if (lastState != null && lastState.parseOk) {
-            title = I18n.t("Aucune unité ACE détectée");
-            message = I18n.t("L'imprimante répond, mais ne signale aucune unité ACE ni tête. Vérifie le branchement USB et l'activation de multiACE.");
+            title = I18n.t("Aucune MMU détectée");
+            message = I18n.t("L'imprimante répond, mais ne signale aucune MMU ni tête. Vérifie le branchement USB et l'activation de multiACE.");
         } else {
             title = I18n.t("Chargement…");
             message = I18n.t("Lecture de l'état MultiACE sur l'imprimante.");
@@ -1629,7 +1629,7 @@ final class MultiAceNativeView extends LinearLayout {
 
         TextView source = new TextView(getContext());
         if (head != null && head.sourceAce >= 0 && head.sourceSlot >= 0) {
-            source.setText("ACE " + display(head.sourceAce)
+            source.setText("MMU " + display(head.sourceAce)
                     + I18n.t(" · emplacement ") + display(head.sourceSlot));
         } else if (hasFilament) {
             source.setText(I18n.t("Source inconnue"));
@@ -1735,8 +1735,8 @@ final class MultiAceNativeView extends LinearLayout {
         if (ace.slots.isEmpty()) {
             TextView empty = new TextView(getContext());
             empty.setText(ace.connectedKnown && !ace.connected
-                    ? I18n.t("MMU non connecté : aucun slot à afficher.")
-                    : I18n.t("Aucun slot signalé par ce MMU."));
+                    ? I18n.t("MMU non connectée : aucun slot à afficher.")
+                    : I18n.t("Aucun slot signalé par cette MMU."));
             empty.setTextColor(COLOR_MUTED);
             empty.setTextSize(13);
             row.addView(empty, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
@@ -1768,7 +1768,7 @@ final class MultiAceNativeView extends LinearLayout {
                     MultiAceNativeView.this.onSpoolTap(slot, aceUnit);
                 } else {
                     toast("Slot " + (slotIndex + 1)
-                            + I18n.t(" pas encore signalé par ce MMU."));
+                            + I18n.t(" pas encore signalé par cette MMU."));
                 }
             }
         });
@@ -1865,7 +1865,7 @@ final class MultiAceNativeView extends LinearLayout {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.rgb(38, 40, 44));
         bg.setCornerRadius(dp(8));
-        bg.setStroke(dp(1), Color.rgb(58, 63, 72));
+        bg.setStroke(dp(1), Color.rgb(76, 80, 87));
         chip.setBackground(bg);
         chip.setPadding(dp(10), dp(5), dp(10), dp(5));
         chip.setClickable(true);
@@ -1904,7 +1904,7 @@ final class MultiAceNativeView extends LinearLayout {
             button.setTypeface(Typeface.DEFAULT_BOLD);
             button.setSingleLine(true);
             button.setTextColor(action.enabled ? Color.WHITE : COLOR_MUTED);
-            int bg = !action.enabled ? Color.rgb(35, 41, 52)
+            int bg = !action.enabled ? Color.rgb(38, 40, 44)
                     : action.kind == AcePhotoLogic.ACTION_UNLOAD
                             ? COLOR_ORANGE : COLOR_BLUE;
             button.setBackground(rounded(bg, 10));
@@ -1913,7 +1913,7 @@ final class MultiAceNativeView extends LinearLayout {
             button.setMinWidth(0);
             button.setEnabled(action.enabled);
             button.setAlpha(action.enabled ? 1f : 0.55f);
-            String description = "ACE " + display(ace.index)
+            String description = "MMU " + display(ace.index)
                     + I18n.t(", emplacement ") + display(slotIndex) + " : "
                     + (action.enabled
                             ? action.label.replace("↓ ", "")
@@ -2036,11 +2036,11 @@ final class MultiAceNativeView extends LinearLayout {
         Button button = new Button(getContext());
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextColor(Color.WHITE);
+        button.setTextColor(primary ? Color.rgb(6, 32, 29) : COLOR_TEXT);
         button.setTextSize(14);
         button.setTypeface(Typeface.DEFAULT_BOLD);
         button.setBackground(rounded(primary ? COLOR_BLUE
-                : Color.rgb(52, 58, 70), 12));
+                : Color.rgb(53, 56, 61), 12));
         button.setPadding(dp(16), dp(10), dp(16), dp(10));
         button.setMinHeight(dp(44));
         return button;

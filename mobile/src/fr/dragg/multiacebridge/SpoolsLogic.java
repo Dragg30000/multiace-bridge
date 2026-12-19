@@ -191,7 +191,7 @@ final class SpoolsLogic {
                         return Integer.compare(x.slotIndex, y.slotIndex);
                     }
                 });
-                put(out, "ACE " + (a + base), l);
+                put(out, "MMU " + (a + base), l);
             }
             List<AceStateParser.Spool> feeders = new ArrayList<>();
             List<AceStateParser.Spool> stock = new ArrayList<>();
@@ -265,7 +265,7 @@ final class SpoolsLogic {
         }
         sb.append(" · ");
         if (sp.inAce()) {
-            sb.append("ACE ").append(sp.aceIndex + base).append(I18n.t(" · voie ")).append(sp.slotIndex + base);
+            sb.append("MMU ").append(sp.aceIndex + base).append(I18n.t(" · voie ")).append(sp.slotIndex + base);
         } else if (sp.feederHead >= 0) {
             sb.append(I18n.t("chargeur U1 → T")).append(sp.feederHead + 1);
         } else {
@@ -396,7 +396,7 @@ final class SpoolsLogic {
     /** Où est la bobine : « ACE 2, slot 1 », « chargeur T3 » ou « en stock ». */
     static String placeText(AceStateParser.Spool sp) {
         if (sp.inAce()) {
-            return "ACE " + (sp.aceIndex + 1) + ", slot " + (sp.slotIndex + 1);
+            return "MMU " + (sp.aceIndex + 1) + ", slot " + (sp.slotIndex + 1);
         }
         if (sp.feederHead >= 0) {
             return I18n.t("chargeur") + " T" + (sp.feederHead + 1);
@@ -442,7 +442,7 @@ final class SpoolsLogic {
         if (sp.inAce()) {
             AceStateParser.Slot other = AceStateParser.findSlot(state, sp.aceIndex, sp.slotIndex);
             if (other != null && !other.isEmpty()) {
-                throw new IllegalArgumentException(I18n.t("Cette bobine est dans") + " ACE " + (sp.aceIndex + 1)
+                throw new IllegalArgumentException(I18n.t("Cette bobine est dans") + " MMU " + (sp.aceIndex + 1)
                         + ", slot " + (sp.slotIndex + 1)
                         + I18n.t(", et ce slot n'est pas vide. Retire-la d'abord de ce slot."));
             }

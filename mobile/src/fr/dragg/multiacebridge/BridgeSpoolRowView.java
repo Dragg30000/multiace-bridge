@@ -30,9 +30,9 @@ final class BridgeSpoolRowView extends View {
 
     static final int TEAL = Color.rgb(34, 179, 165);
     private static final int TEAL_INK = Color.rgb(6, 32, 29);
-    private static final int TRACK = Color.rgb(42, 46, 54);
-    private static final int HUB = Color.rgb(28, 30, 34);
-    private static final int RULE = Color.rgb(58, 63, 72);
+    private static final int TRACK = Color.rgb(53, 56, 61);
+    private static final int HUB = Color.rgb(34, 36, 40);
+    private static final int RULE = Color.rgb(76, 80, 87);
     private static final int CHALK = Color.rgb(233, 234, 236);
     private static final int FOG = Color.rgb(154, 158, 166);
     private static final int UNKNOWN = Color.rgb(138, 141, 145);
@@ -45,15 +45,15 @@ final class BridgeSpoolRowView extends View {
     private int pressed = -1;
     /** Appli Android 1.1 : pastille PA par slot (true calibrée, false pas calibrée, null rien). */
     private Boolean[] calibration = new Boolean[4];
-    private static final int OK_GREEN = Color.rgb(46, 204, 113);
-    private static final int NO_RED = Color.rgb(231, 76, 60);
+    private static final int OK_GREEN = Color.rgb(34, 179, 165);
+    private static final int NO_RED = Color.rgb(232, 105, 94);
     private Listener listener;
 
     BridgeSpoolRowView(Context context) {
         super(context);
         setClickable(true);
         setFocusable(true);
-        setContentDescription(I18n.t("Bobines du MMU, toucher une bobine"));
+        setContentDescription(I18n.t("Bobines de la MMU, toucher une bobine"));
     }
 
     void setListener(Listener listener) {
@@ -65,7 +65,7 @@ final class BridgeSpoolRowView extends View {
         this.slots = slots;
         this.headFedBySlot = headFedBySlot;
         this.displayBase = displayBase;
-        StringBuilder desc = new StringBuilder(I18n.t("Bobines du MMU :"));
+        StringBuilder desc = new StringBuilder(I18n.t("Bobines de la MMU :"));
         for (int i = 0; i < 4; i++) {
             AceStateParser.Slot s = slotAt(i);
             desc.append(" slot ").append(i + displayBase).append(' ')
@@ -179,7 +179,7 @@ final class BridgeSpoolRowView extends View {
                 paint.setColor(RULE);
                 canvas.drawCircle(cx, cy, r - ring, paint);
                 paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.rgb(70, 75, 84));
+                paint.setColor(Color.rgb(76, 80, 87));
                 canvas.drawCircle(cx, cy, Math.max(dp(3), (r - ring) * 0.38f), paint);
             }
             // numéro du slot (en haut à droite)

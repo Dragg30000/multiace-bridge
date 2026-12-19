@@ -16,6 +16,8 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
+import android.widget.Switch;
 import android.widget.EditText;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -73,20 +75,22 @@ final class MakerWorldView extends ScrollView {
     private static final long MAX_MODEL_BYTES = 150L * 1024 * 1024;
     private static final long MAX_GCODE_BYTES = 300L * 1024 * 1024;
 
-    private static final int COLOR_BG = Color.rgb(5, 6, 7);
-    private static final int COLOR_CARD = Color.rgb(23, 26, 33);
-    private static final int COLOR_BORDER = Color.rgb(38, 42, 52);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);
+    private static final int COLOR_BORDER = Color.rgb(53, 56, 61);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
-    private static final int COLOR_GREEN = Color.rgb(46, 204, 113);
-    private static final int COLOR_RED = Color.rgb(255, 107, 107);
+    private static final int COLOR_GREEN = Color.rgb(34, 179, 165);
+    private static final int COLOR_RED = Color.rgb(232, 105, 94);
 
     private final LinearLayout content;
     private final EditText linkInput;
     private final LinearLayout libraryBox;
     private final TextView statusText;
     private final LinearLayout detailBox;
+    /** Nouveau modèle + Mes modèles, cachés pendant le parcours d'un modèle. */
+    private final LinearLayout pickerBox;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService network = Executors.newSingleThreadExecutor();
 
@@ -94,6 +98,10 @@ final class MakerWorldView extends ScrollView {
     private String serverUrl;
     private String aceStateJson;
     private File selected;
+    /** Parcours Imprimer : 1 Bobines, 2 Conversion, 3 Envoi. */
+    private int wizardStep = 1;
+    private boolean keepWizardStep;
+    private boolean autoSliceAfterConvert;
     private ThreeMfConverter.Summary selectedSummary;
     private MakerWorldLogic.GcodeSummary selectedGcode;
     private int[] filamentToHead;
@@ -148,34 +156,51 @@ final class MakerWorldView extends ScrollView {
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(context);
-        title.setText("MakerWorld → U1");
+        title.setText(I18n.t("Imprimer"));
         title.setTextColor(COLOR_TEXT);
-        title.setTextSize(20);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextSize(24);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         content.addView(title);
-        TextView intro = muted(I18n.t("Récupère un modèle MakerWorld avec le profil de l’auteur, convertis-le pour ta U1, tranche-le sur le téléphone et imprime depuis l’application."));
-        intro.setPadding(0, dp(4), 0, dp(6));
+        TextView intro = muted(I18n.t("Un modèle, tes bobines, et c’est parti."));
+        intro.setPadding(0, dp(2), 0, dp(4));
         content.addView(intro);
 
-        // ---- Étape 1 : Récupérer
+        // ---- Le modèle choisi (parcours en 3 étapes), en haut
+        detailBox = new LinearLayout(context);
+        detailBox.setOrientation(LinearLayout.VERTICAL);
+        content.addView(detailBox, topMargin(matchWrap(), 8));
+
+        // ---- Nouveau modèle
+        pickerBox = new LinearLayout(context);
+        pickerBox.setOrientation(LinearLayout.VERTICAL);
+        content.addView(pickerBox);
         LinearLayout step1 = card();
-        step1.addView(sectionTitle(I18n.t("1 · Récupérer le modèle")));
-        step1.addView(muted(I18n.t("Colle le lien du modèle MakerWorld, puis « Ouvrir MakerWorld » : tu te connectes toi-même sur la page officielle (l’application ne voit ni ne garde ton mot de passe), tu choisis le profil de l’auteur et tu touches Télécharger. Le fichier .3mf arrivera tout seul dans la bibliothèque ci-dessous. Un compte MakerWorld est demandé par le site pour télécharger un profil.")));
+        step1.addView(sectionTitle(I18n.t("Nouveau modèle")));
         linkInput = new EditText(context);
-        linkInput.setHint("https://makerworld.com/fr/models/…");
+        linkInput.setHint(I18n.t("Coller un lien MakerWorld"));
         linkInput.setTextColor(COLOR_TEXT);
         linkInput.setHintTextColor(COLOR_MUTED);
+        linkInput.setTextSize(15);
         linkInput.setSingleLine(true);
-        LinearLayout.LayoutParams linkParams = matchWrap();
+        linkInput.setPadding(dp(14), 0, dp(14), 0);
+        GradientDrawable fieldBg = new GradientDrawable();
+        fieldBg.setColor(Color.rgb(34, 36, 40));
+        fieldBg.setCornerRadius(dp(12));
+        linkInput.setBackground(fieldBg);
+        LinearLayout.LayoutParams linkParams = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, dp(48));
         linkParams.topMargin = dp(10);
         step1.addView(linkInput, linkParams);
-        Button openButton = primaryButton(I18n.t("Ouvrir MakerWorld"));
+        LinearLayout sources = new LinearLayout(context);
+        sources.setOrientation(LinearLayout.HORIZONTAL);
+        Button openButton = primaryButton(I18n.t("MakerWorld"));
+        openButton.setMinHeight(dp(48));
         openButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { openMakerWorld(); }
         });
-        step1.addView(openButton, topMargin(matchWrap(), 10));
-        Button importButton = secondaryButton(
-                I18n.t("Importer un fichier .3mf ou .stl du téléphone"));
+        sources.addView(openButton, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        Button importButton = secondaryButton(I18n.t("Fichier du téléphone"));
+        importButton.setMinHeight(dp(48));
         importButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 if (listener != null) {
@@ -183,22 +208,23 @@ final class MakerWorldView extends ScrollView {
                 }
             }
         });
-        step1.addView(importButton, topMargin(matchWrap(), 8));
-        step1.addView(paddedMuted(I18n.t("Tu peux aussi partager un .3mf depuis Bambu Handy ou ton navigateur vers Bridge Android.")));
-        addCard(step1);
+        LinearLayout.LayoutParams importParams = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+        importParams.leftMargin = dp(8);
+        sources.addView(importButton, importParams);
+        step1.addView(sources, topMargin(matchWrap(), 10));
+        TextView hint = muted(I18n.t("Connexion sur le site officiel de MakerWorld. Le .3mf arrive tout seul dans « Mes modèles »."));
+        hint.setTextSize(12);
+        hint.setPadding(0, dp(8), 0, 0);
+        step1.addView(hint);
+        pickerBox.addView(step1, topMargin(matchWrap(), 10));
 
-        // ---- Bibliothèque
+        // ---- Mes modèles
         LinearLayout library = card();
-        library.addView(sectionTitle(I18n.t("Bibliothèque de l’application")));
+        library.addView(sectionTitle(I18n.t("Mes modèles")));
         libraryBox = new LinearLayout(context);
         libraryBox.setOrientation(LinearLayout.VERTICAL);
-        library.addView(libraryBox);
-        addCard(library);
-
-        // ---- Étapes 2 et 3 : détail du fichier choisi
-        detailBox = new LinearLayout(context);
-        detailBox.setOrientation(LinearLayout.VERTICAL);
-        content.addView(detailBox);
+        library.addView(libraryBox, topMargin(matchWrap(), 6));
+        pickerBox.addView(library, topMargin(matchWrap(), 10));
 
         statusText = muted("");
         statusText.setPadding(dp(2), dp(10), dp(2), 0);
@@ -292,36 +318,58 @@ final class MakerWorldView extends ScrollView {
             LinearLayout row = new LinearLayout(getContext());
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, dp(6), 0, dp(6));
+            row.setPadding(dp(10), dp(10), dp(6), dp(10));
+            GradientDrawable rowBg = new GradientDrawable();
+            rowBg.setColor(Color.rgb(34, 36, 40));
+            rowBg.setCornerRadius(dp(14));
+            row.setBackground(rowBg);
+            String lowerName = file.getName().toLowerCase(Locale.ROOT);
+            boolean gcode = lowerName.endsWith(".gcode");
+            TextView badge = new TextView(getContext());
+            badge.setText(gcode ? "G" : lowerName.endsWith(".stl") ? "STL" : "3MF");
+            badge.setTextSize(gcode ? 15 : 11);
+            badge.setTypeface(Typeface.DEFAULT_BOLD);
+            badge.setGravity(Gravity.CENTER);
+            badge.setTextColor(gcode ? Color.rgb(6, 32, 29) : COLOR_TEXT);
+            GradientDrawable badgeBg = new GradientDrawable();
+            badgeBg.setColor(gcode ? COLOR_ORANGE : Color.rgb(53, 56, 61));
+            badgeBg.setCornerRadius(dp(10));
+            badge.setBackground(badgeBg);
+            row.addView(badge, new LinearLayout.LayoutParams(dp(40), dp(40)));
             LinearLayout texts = new LinearLayout(getContext());
             texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setPadding(dp(12), 0, dp(8), 0);
             TextView name = new TextView(getContext());
-            boolean isSelected = selected != null
-                    && file.getAbsolutePath().equals(selected.getAbsolutePath());
-            name.setText((isSelected ? "● " : "") + file.getName());
-            name.setTextColor(isSelected ? COLOR_ORANGE : COLOR_TEXT);
+            name.setText(file.getName());
+            name.setTextColor(COLOR_TEXT);
             name.setTextSize(14);
-            name.setTypeface(isSelected
-                    ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            name.setMaxLines(2);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             texts.addView(name);
-            TextView meta = muted(formatDate(file.lastModified()) + " · "
+            TextView meta = muted((gcode ? I18n.t("Prêt à imprimer") + " · " : "")
+                    + formatDate(file.lastModified()) + " · "
                     + MakerWorldLogic.formatSize(file.length()));
             meta.setTextSize(12);
             texts.addView(meta);
             row.addView(texts, new LinearLayout.LayoutParams(
                     0, LayoutParams.WRAP_CONTENT, 1f));
-            Button delete = smallButton(I18n.t("Supprimer"));
+            TextView delete = new TextView(getContext());
+            delete.setText("✕");
+            delete.setTextSize(16);
+            delete.setGravity(Gravity.CENTER);
+            delete.setTextColor(COLOR_MUTED);
+            delete.setContentDescription(I18n.t("Supprimer"));
             delete.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     confirmDelete(file);
                 }
             });
-            row.addView(delete);
+            row.addView(delete, new LinearLayout.LayoutParams(dp(44), dp(44)));
             row.setClickable(true);
             row.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) { selectFile(file); }
             });
-            libraryBox.addView(row);
+            libraryBox.addView(row, topMargin(matchWrap(), 8));
         }
         if (select != null && select.isFile()) {
             selectFile(select);
@@ -398,6 +446,11 @@ final class MakerWorldView extends ScrollView {
         gcodeUsedSlots = null;
         previewLayerIndex = -1;
         sliceOverrides = null;
+        if (!keepWizardStep) {
+            wizardStep = 1;
+            autoSliceAfterConvert = false;
+        }
+        keepWizardStep = false;
         refreshLibrary(null);
         renderDetail();
         setStatus(I18n.t("Lecture de ") + file.getName() + "…");
@@ -472,6 +525,11 @@ final class MakerWorldView extends ScrollView {
                         }
                         setStatus(resultError == null ? "" : resultError);
                         renderDetail();
+                        if (autoSliceAfterConvert && resultError == null
+                                && resultSummary != null && resultSummary.ok) {
+                            autoSliceAfterConvert = false;
+                            sliceHere();
+                        }
                     }
                 });
             }
@@ -505,9 +563,31 @@ final class MakerWorldView extends ScrollView {
 
     private void renderDetail() {
         detailBox.removeAllViews();
+        pickerBox.setVisibility(selected == null ? View.VISIBLE : View.GONE);
         if (selected == null) {
             return;
         }
+        TextView all = linkText("‹ " + I18n.t("Mes modèles"));
+        all.setPadding(0, dp(4), 0, dp(8));
+        all.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (busy || SlicerEngine.isSlicing()) {
+                    return;
+                }
+                selected = null;
+                selectedSummary = null;
+                selectedGcode = null;
+                wizardStep = 1;
+                refreshLibrary(null);
+                renderDetail();
+                scrollTo(0, 0);
+            }
+        });
+        detailBox.addView(all);
+        TextView fileTitle = sectionTitle(selected.getName());
+        fileTitle.setTextSize(18);
+        fileTitle.setPadding(0, 0, 0, dp(6));
+        detailBox.addView(fileTitle);
         String name = selected.getName().toLowerCase(Locale.ROOT);
         if (name.endsWith(".gcode")) {
             renderGcodeDetail();
@@ -517,102 +597,142 @@ final class MakerWorldView extends ScrollView {
     }
 
     private void renderModelDetail() {
-        LinearLayout step2 = card();
-        step2.addView(sectionTitle(I18n.t("2 · Convertir pour la U1")));
-        TextView fileName = new TextView(getContext());
-        fileName.setText(selected.getName());
-        fileName.setTextColor(COLOR_TEXT);
-        fileName.setTextSize(15);
-        fileName.setTypeface(Typeface.DEFAULT_BOLD);
-        fileName.setPadding(0, dp(4), 0, 0);
-        step2.addView(fileName);
+        final String lower = selected.getName().toLowerCase(Locale.ROOT);
+        final boolean alreadyConverted = lower.endsWith("-u1.3mf");
+        final boolean isStl = lower.endsWith(".stl");
+
+        detailBox.addView(wizardStepper(wizardStep));
+        if (wizardStep >= 2 && selectedSummary != null && selectedSummary.ok) {
+            renderConversionStep(alreadyConverted, isStl);
+            return;
+        }
+        // ---- Étape 1 : le modèle, en un coup d'œil, puis les bobines
+        LinearLayout model = card();
+        model.addView(cardHeader("🧩", I18n.t("Le modèle"),
+                alreadyConverted ? I18n.t("Prêt pour la U1") : isStl ? I18n.t("Fichier STL")
+                        : I18n.t("À convertir pour la U1"),
+                alreadyConverted || isStl));
         if (selectedSummary == null) {
-            step2.addView(paddedMuted(I18n.t("Lecture du fichier…")));
-            detailBox.addView(step2);
+            model.addView(paddedMuted(I18n.t("Lecture du fichier…")));
+            detailBox.addView(model);
             return;
         }
         if (!selectedSummary.ok) {
-            TextView error = paddedMuted(I18n.t("Ce fichier ne peut pas être converti : ") + selectedSummary.error);
-            error.setTextColor(COLOR_RED);
-            step2.addView(error);
-            detailBox.addView(step2);
+            model.addView(banner("⛔", I18n.t("Ce fichier ne peut pas être converti : ") + selectedSummary.error, COLOR_RED));
+            detailBox.addView(model);
             return;
         }
-        TextView summary = muted(selectedSummary.summaryText());
-        summary.setTextSize(13);
-        summary.setPadding(0, dp(6), 0, 0);
-        step2.addView(summary);
-
-        // Mapping couleurs -> têtes, bobine ACE réelle par tête.
-        if (!selectedSummary.filaments.isEmpty()) {
-            step2.addView(modelAssignmentBlock(false));
+        ThreeMfConverter.Summary s = selectedSummary;
+        List<String[]> facts = new ArrayList<>();
+        facts.add(new String[]{"🖨️", s.sourcePrinter.isEmpty() ? I18n.t("Inconnue") : s.sourcePrinter, I18n.t("Imprimante source")});
+        facts.add(new String[]{"🎨", String.valueOf(s.filaments.size()), s.filaments.size() > 1 ? I18n.t("couleurs") : I18n.t("couleur")});
+        if (!s.layerHeight.isEmpty()) {
+            facts.add(new String[]{"📏", s.layerHeight + " mm", I18n.t("couche")});
         }
+        if (s.plateCount > 1) {
+            facts.add(new String[]{"🗂️", String.valueOf(s.plateCount), I18n.t("plaques")});
+        }
+        if (s.boundsWidthMm > 0 || s.boundsDepthMm > 0) {
+            facts.add(new String[]{"📐", Math.round(s.boundsWidthMm) + " × " + Math.round(s.boundsDepthMm) + " mm",
+                    s.outOfBed ? I18n.t("dépasse le plateau !") : I18n.t("sur le plateau")});
+        }
+        if (!s.infill.isEmpty()) {
+            facts.add(new String[]{"🧱", s.infill, I18n.t("remplissage")});
+        }
+        model.addView(factGrid(facts), topMargin(matchWrap(), 10));
+        if (!s.hasAuthorProfile) {
+            model.addView(banner("ℹ️", I18n.t("Pas de profil auteur : réglages U1 génériques."), COLOR_MUTED), topMargin(matchWrap(), 8));
+        }
+        if (s.outOfBed) {
+            model.addView(banner("⚠️", I18n.t("La pièce dépasse le plateau 270 × 270 mm de la U1."), COLOR_AMBER), topMargin(matchWrap(), 8));
+        }
+        model.addView(detailsToggle(s), topMargin(matchWrap(), 6));
+        detailBox.addView(model);
 
-        final boolean alreadyConverted = selected.getName()
-                .toLowerCase(Locale.ROOT).endsWith("-u1.3mf");
-        Button convert = primaryButton(alreadyConverted
-                ? I18n.t("Reconvertir pour la U1") : I18n.t("Convertir pour la U1"));
-        convert.setOnClickListener(new OnClickListener() {
-            @Override public void onClick(View v) { convertSelected(); }
+        // ---- Couleurs → têtes, bobines de toutes les MMU
+        if (!s.filaments.isEmpty()) {
+            detailBox.addView(modelAssignmentBlock(alreadyConverted));
+        }
+        Button next = bigPrimaryButton(I18n.t("Continuer"));
+        next.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                wizardStep = 2;
+                renderDetail();
+            }
         });
-        step2.addView(convert, topMargin(matchWrap(), 12));
-        detailBox.addView(step2);
+        detailBox.addView(next, topMargin(matchWrap(), 14));
+    }
 
-        LinearLayout step3 = card();
-        step3.addView(sectionTitle(I18n.t("3 · Trancher et imprimer")));
-        final boolean isStl = selected.getName().toLowerCase(Locale.ROOT)
-                .endsWith(".stl");
-        step3.addView(muted(alreadyConverted || isStl
-                ? I18n.t("Tranche directement ici, dans Bridge Android, avec le moteur Snapmaker Orca embarqué. Les réglages ci-dessous partent du profil de l’auteur : touche pour changer.")
-                : I18n.t("Convertis d’abord le fichier (étape 2), puis tranche le fichier « -U1.3mf » ici même.")));
-        if (!selectedSummary.filaments.isEmpty()) {
-            step3.addView(modelAssignmentBlock(true));
-        }
+    /** Étape 2 : options de lancement, puis conversion et tranchage d'un seul bouton. */
+    private void renderConversionStep(final boolean alreadyConverted, final boolean isStl) {
+        detailBox.addView(backLink(I18n.t("Bobines"), 1));
+        detailBox.addView(chosenSpoolsCard(), topMargin(matchWrap(), 8));
+        detailBox.addView(printOptionsCard(), topMargin(matchWrap(), 10));
+        LinearLayout slice = card();
+        slice.addView(cardHeader("🔪", I18n.t("Conversion"),
+                alreadyConverted || isStl ? I18n.t("Déjà prêt pour la U1 : il reste à trancher")
+                        : I18n.t("Conversion pour la U1 puis tranchage sur le téléphone"), false));
         if (sliceOverrides == null) {
-            sliceOverrides = SlicerLogic.defaultsFromSummary(
-                    selectedSummary);
+            sliceOverrides = SlicerLogic.defaultsFromSummary(selectedSummary);
         }
-        step3.addView(sliceSettingsRow());
-        sliceHereButton = primaryButton(I18n.t("Trancher ici"));
-        sliceHereButton.setEnabled((alreadyConverted || isStl)
-                && !SlicerEngine.isSlicing());
+        View settings = sliceSettingsRow();
+        slice.addView(settings);
+        sliceHereButton = bigPrimaryButton(alreadyConverted || isStl
+                ? I18n.t("Trancher") : I18n.t("Convertir"));
+        sliceHereButton.setEnabled(!SlicerEngine.isSlicing() && !busy);
         sliceHereButton.setOnClickListener(new OnClickListener() {
-            @Override public void onClick(View v) { sliceHere(); }
+            @Override public void onClick(View v) {
+                if (alreadyConverted || isStl) {
+                    sliceHere();
+                } else {
+                    convertSelected();
+                }
+            }
         });
-        step3.addView(sliceHereButton, topMargin(matchWrap(), 10));
-        sliceProgressBar = new ProgressBar(getContext(), null,
-                android.R.attr.progressBarStyleHorizontal);
+        slice.addView(sliceHereButton, topMargin(matchWrap(), 12));
+        sliceProgressBar = new ProgressBar(getContext(), null, android.R.attr.progressBarStyleHorizontal);
         sliceProgressBar.setMax(100);
         sliceProgressBar.setProgress(0);
-        sliceProgressBar.setVisibility(SlicerEngine.isSlicing()
-                ? View.VISIBLE : View.GONE);
-        step3.addView(sliceProgressBar, topMargin(matchWrap(), 10));
+        sliceProgressBar.setVisibility(SlicerEngine.isSlicing() ? View.VISIBLE : View.GONE);
+        slice.addView(sliceProgressBar, topMargin(matchWrap(), 10));
         sliceProgressText = muted("");
-        step3.addView(sliceProgressText);
+        slice.addView(sliceProgressText);
         sliceCancelButton = secondaryButton(I18n.t("Annuler le tranchage"));
-        sliceCancelButton.setVisibility(SlicerEngine.isSlicing()
-                ? View.VISIBLE : View.GONE);
+        sliceCancelButton.setVisibility(SlicerEngine.isSlicing() ? View.VISIBLE : View.GONE);
         sliceCancelButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 SlicerEngine.cancel();
                 setStatus(I18n.t("Annulation du tranchage…"));
             }
         });
-        step3.addView(sliceCancelButton, topMargin(matchWrap(), 8));
-        if (!SlicerEngine.isAvailable()) {
-            TextView warn = paddedMuted(I18n.t("Le moteur embarqué ne démarre pas sur ce téléphone (arm64 requis). Utilise le slicer externe ci-dessous."));
-            warn.setTextColor(COLOR_ORANGE);
-            step3.addView(warn);
+        slice.addView(sliceCancelButton, topMargin(matchWrap(), 8));
+        if (alreadyConverted) {
+            Button reconvert = smallButton("↻ " + I18n.t("Reconvertir pour la U1"));
+            reconvert.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) { convertSelected(); }
+            });
+            slice.addView(reconvert, topMargin(matchWrap(), 8));
         }
-        Button external = secondaryButton(
-                I18n.t("Trancher avec le slicer externe (repli)"));
+        if (!SlicerEngine.isAvailable()) {
+            slice.addView(banner("⚠️", I18n.t("Le moteur embarqué ne démarre pas sur ce téléphone (arm64 requis). Utilise le slicer externe ci-dessous."), COLOR_AMBER), topMargin(matchWrap(), 8));
+        }
+        final LinearLayout more = new LinearLayout(getContext());
+        more.setOrientation(LinearLayout.VERTICAL);
+        more.setVisibility(View.GONE);
+        final TextView moreToggle = linkText("⋯ " + I18n.t("Autres options"));
+        moreToggle.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                more.setVisibility(more.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+            }
+        });
+        slice.addView(moreToggle, topMargin(matchWrap(), 10));
+        Button external = secondaryButton(I18n.t("Trancher avec le slicer externe (repli)"));
         external.setEnabled(alreadyConverted || isStl);
         external.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { sendToSlicer(); }
         });
-        step3.addView(external, topMargin(matchWrap(), 8));
-        Button importGcode = secondaryButton(
-                I18n.t("Importer le G-code tranché (.gcode)"));
+        more.addView(external, topMargin(matchWrap(), 6));
+        Button importGcode = secondaryButton(I18n.t("Importer le G-code tranché (.gcode)"));
         importGcode.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 if (listener != null) {
@@ -620,15 +740,13 @@ final class MakerWorldView extends ScrollView {
                 }
             }
         });
-        step3.addView(importGcode, topMargin(matchWrap(), 8));
+        more.addView(importGcode, topMargin(matchWrap(), 8));
         if (!lastSliceDiagnostic.isEmpty()) {
-            Button diagnostic = secondaryButton(
-                    I18n.t("Copier le diagnostic du dernier tranchage"));
+            Button diagnostic = secondaryButton(I18n.t("Copier le diagnostic du dernier tranchage"));
             diagnostic.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     ClipboardManager clipboard = (ClipboardManager)
-                            getContext().getSystemService(
-                                    Context.CLIPBOARD_SERVICE);
+                            getContext().getSystemService(Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
                         clipboard.setPrimaryClip(ClipData.newPlainText(
                                 I18n.t("Diagnostic slicer"), lastSliceDiagnostic));
@@ -638,9 +756,384 @@ final class MakerWorldView extends ScrollView {
                     }
                 }
             });
-            step3.addView(diagnostic, topMargin(matchWrap(), 8));
+            more.addView(diagnostic, topMargin(matchWrap(), 8));
         }
-        detailBox.addView(step3);
+        slice.addView(more);
+        detailBox.addView(slice, topMargin(matchWrap(), 10));
+    }
+
+    // ------------------------------------------- Parcours Imprimer en 3 étapes
+
+    /** Trois barres : 1 Bobines, 2 Conversion, 3 Envoi. */
+    private View wizardStepper(int step) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(4), 0, dp(10));
+        String[] labels = {I18n.t("Bobines"), I18n.t("Conversion"), I18n.t("Envoi")};
+        for (int i = 0; i < 3; i++) {
+            LinearLayout col = new LinearLayout(getContext());
+            col.setOrientation(LinearLayout.VERTICAL);
+            View bar = new View(getContext());
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(2));
+            bg.setColor(i < step ? COLOR_ORANGE : Color.rgb(53, 56, 61));
+            bar.setBackground(bg);
+            col.addView(bar, new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(4)));
+            TextView label = new TextView(getContext());
+            label.setText((i + 1) + "  " + labels[i]);
+            label.setTextSize(12);
+            label.setPadding(0, dp(6), 0, 0);
+            boolean current = i == step - 1;
+            label.setTextColor(current ? COLOR_ORANGE : COLOR_MUTED);
+            label.setTypeface(current ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            col.addView(label);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) {
+                lp.leftMargin = dp(6);
+            }
+            row.addView(col, lp);
+        }
+        return row;
+    }
+
+    private TextView backLink(String label, final int toStep) {
+        TextView back = linkText("‹ " + label);
+        back.setPadding(0, dp(4), 0, dp(4));
+        back.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                wizardStep = toStep;
+                renderDetail();
+            }
+        });
+        return back;
+    }
+
+    /** Rappel compact des couleurs choisies à l'étape 1. */
+    private View chosenSpoolsCard() {
+        LinearLayout c = card();
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int count = selectedSummary == null ? 0 : selectedSummary.filaments.size();
+        StringBuilder heads = new StringBuilder();
+        for (int i = 0; i < count && i < 8; i++) {
+            View dot = new View(getContext());
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            bg.setColor(parseColor(selectedSummary.filaments.get(i).color));
+            bg.setStroke(dp(2), COLOR_CARD);
+            dot.setBackground(bg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(22), dp(22));
+            lp.rightMargin = -dp(6);
+            row.addView(dot, lp);
+            int head = filamentToHead != null && i < filamentToHead.length ? filamentToHead[i] : i % 4;
+            if (heads.indexOf("T" + (head + 1)) < 0) {
+                heads.append(heads.length() > 0 ? " · " : "").append("T").append(head + 1);
+            }
+        }
+        LinearLayout texts = new LinearLayout(getContext());
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(16), 0, 0, 0);
+        TextView title = sectionTitle(count + " " + (count > 1 ? I18n.t("couleurs choisies") : I18n.t("couleur choisie")));
+        title.setTextSize(14);
+        texts.addView(title);
+        TextView sub = muted(heads.toString());
+        sub.setTextSize(12);
+        texts.addView(sub);
+        row.addView(texts, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        c.addView(row);
+        return c;
+    }
+
+    /** Options de lancement (comme Bridge) : interrupteurs, gardés d'une fois sur l'autre. */
+    private View printOptionsCard() {
+        LinearLayout c = card();
+        TextView head = muted(I18n.t("OPTIONS"));
+        head.setTextSize(12);
+        head.setTypeface(Typeface.DEFAULT_BOLD);
+        c.addView(head);
+        c.addView(optionRow(PrintPrefs.KEY_BED, I18n.t("Calibration du plateau"), I18n.t("Maillage avant de lancer")));
+        c.addView(optionRow(PrintPrefs.KEY_FLOW, I18n.t("Calibration du flux (PA)"), I18n.t("Sur chaque tête chargée")));
+        c.addView(optionRow(PrintPrefs.KEY_CAM, I18n.t("Time-lapse de la U1"), I18n.t("Vidéo de la caméra de la U1")));
+        return c;
+    }
+
+    private View optionRow(final String key, String title, String subtitle) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(56));
+        row.setPadding(0, dp(6), 0, dp(6));
+        LinearLayout texts = new LinearLayout(getContext());
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView t = new TextView(getContext());
+        t.setText(title);
+        t.setTextColor(COLOR_TEXT);
+        t.setTextSize(15);
+        texts.addView(t);
+        TextView sub = muted(subtitle);
+        sub.setTextSize(12);
+        texts.addView(sub);
+        row.addView(texts, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        final Switch sw = new Switch(getContext());
+        sw.setChecked(PrintPrefs.get(getContext(), key));
+        sw.setContentDescription(title);
+        sw.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton b, boolean checked) {
+                PrintPrefs.set(getContext(), key, checked);
+            }
+        });
+        row.addView(sw);
+        row.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) { sw.toggle(); }
+        });
+        return row;
+    }
+
+    private Button bigPrimaryButton(String text) {
+        Button b = primaryButton(text);
+        b.setTextSize(16);
+        b.setMinHeight(dp(56));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(COLOR_ORANGE);
+        bg.setCornerRadius(dp(16));
+        b.setBackground(bg);
+        return b;
+    }
+
+    // ------------------------------------------- Briques visuelles (style Bridge)
+
+    private static final int COLOR_AMBER = Color.rgb(240, 167, 60);
+
+    /** En-tête de carte : pastille emoji, titre, sous-titre (vert si prêt). */
+    private View cardHeader(String emoji, String title, String subtitle, boolean ready) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        TextView icon = new TextView(getContext());
+        icon.setText(emoji);
+        icon.setTextSize(20);
+        icon.setGravity(Gravity.CENTER);
+        GradientDrawable ib = new GradientDrawable();
+        ib.setColor(Color.argb(40, 34, 179, 165));
+        ib.setCornerRadius(dp(12));
+        icon.setBackground(ib);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
+        LinearLayout texts = new LinearLayout(getContext());
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setPadding(dp(12), 0, 0, 0);
+        TextView t = new TextView(getContext());
+        t.setText(title);
+        t.setTextColor(COLOR_TEXT);
+        t.setTextSize(16);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setSingleLine(true);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        texts.addView(t);
+        TextView st = new TextView(getContext());
+        st.setText((ready ? "✓ " : "") + subtitle);
+        st.setTextColor(ready ? COLOR_ORANGE : COLOR_MUTED);
+        st.setTextSize(12);
+        texts.addView(st);
+        row.addView(texts, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        return row;
+    }
+
+    /** Grille de petites tuiles « emoji + valeur + légende », 2 par ligne. */
+    private View factGrid(List<String[]> facts) {
+        LinearLayout grid = new LinearLayout(getContext());
+        grid.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout row = null;
+        for (int i = 0; i < facts.size(); i++) {
+            if (i % 2 == 0) {
+                row = new LinearLayout(getContext());
+                LinearLayout.LayoutParams rp = matchWrap();
+                if (i > 0) {
+                    rp.topMargin = dp(8);
+                }
+                grid.addView(row, rp);
+            }
+            String[] f = facts.get(i);
+            LinearLayout tile = new LinearLayout(getContext());
+            tile.setGravity(Gravity.CENTER_VERTICAL);
+            tile.setPadding(dp(10), dp(8), dp(10), dp(8));
+            GradientDrawable tb = new GradientDrawable();
+            tb.setColor(Color.rgb(38, 40, 44));
+            tb.setCornerRadius(dp(12));
+            tile.setBackground(tb);
+            TextView e = new TextView(getContext());
+            e.setText(f[0]);
+            e.setTextSize(16);
+            tile.addView(e);
+            LinearLayout tx = new LinearLayout(getContext());
+            tx.setOrientation(LinearLayout.VERTICAL);
+            tx.setPadding(dp(8), 0, 0, 0);
+            TextView v = new TextView(getContext());
+            v.setText(f[1]);
+            v.setTextColor(COLOR_TEXT);
+            v.setTextSize(13);
+            v.setTypeface(Typeface.DEFAULT_BOLD);
+            v.setSingleLine(true);
+            v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            tx.addView(v);
+            TextView l = new TextView(getContext());
+            l.setText(f[2]);
+            l.setTextColor(COLOR_MUTED);
+            l.setTextSize(11);
+            l.setSingleLine(true);
+            tx.addView(l);
+            tile.addView(tx, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+            if (i % 2 == 1) {
+                lp.leftMargin = dp(8);
+            }
+            row.addView(tile, lp);
+        }
+        if (facts.size() % 2 == 1 && row != null) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, 1, 1f);
+            lp.leftMargin = dp(8);
+            row.addView(new View(getContext()), lp);
+        }
+        return grid;
+    }
+
+    /** Petit bandeau coloré, une ou deux lignes. */
+    private View banner(String emoji, String text, int color) {
+        LinearLayout b = new LinearLayout(getContext());
+        b.setPadding(dp(10), dp(8), dp(10), dp(8));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.argb(34, Color.red(color), Color.green(color), Color.blue(color)));
+        bg.setCornerRadius(dp(10));
+        b.setBackground(bg);
+        TextView e = new TextView(getContext());
+        e.setText(emoji);
+        e.setTextSize(13);
+        b.addView(e);
+        TextView t = new TextView(getContext());
+        t.setText(text);
+        t.setTextColor(color == COLOR_MUTED ? COLOR_MUTED : color);
+        t.setTextSize(12);
+        t.setPadding(dp(8), 0, 0, 0);
+        b.addView(t, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        return b;
+    }
+
+    private TextView linkText(String text) {
+        TextView t = new TextView(getContext());
+        t.setText(text);
+        t.setTextColor(COLOR_ORANGE);
+        t.setTextSize(13);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, dp(6), 0, dp(6));
+        return t;
+    }
+
+    /** « Détails de la conversion » : repliés par défaut. */
+    private View detailsToggle(final ThreeMfConverter.Summary s) {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        final TextView toggle = linkText("▸ " + I18n.t("Détails de la conversion"));
+        final LinearLayout body = new LinearLayout(getContext());
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setVisibility(View.GONE);
+        StringBuilder head = new StringBuilder();
+        if (!s.processName.isEmpty()) {
+            head.append(I18n.t("Profil : ")).append(s.processName);
+        }
+        if (!s.wallLoops.isEmpty()) {
+            head.append(head.length() > 0 ? "\n" : "").append(I18n.t("Parois : ")).append(s.wallLoops);
+        }
+        if (!s.supports.isEmpty()) {
+            head.append(head.length() > 0 ? "\n" : "").append(I18n.t("Supports : ")).append(s.supports);
+        }
+        if (!s.speeds.isEmpty()) {
+            head.append(head.length() > 0 ? "\n" : "").append(I18n.t("Vitesses : ")).append(s.speeds);
+        }
+        if (head.length() > 0) {
+            TextView h = muted(head.toString());
+            h.setTextSize(12);
+            body.addView(h);
+        }
+        addList(body, "✓ " + I18n.t("Gardé"), s.kept, COLOR_ORANGE);
+        addList(body, "↺ " + I18n.t("Adapté"), s.adapted, COLOR_MUTED);
+        addList(body, "⚠ " + I18n.t("Avertissements"), s.warnings, COLOR_AMBER);
+        toggle.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                boolean open = body.getVisibility() != View.VISIBLE;
+                body.setVisibility(open ? View.VISIBLE : View.GONE);
+                toggle.setText((open ? "▾ " : "▸ ") + I18n.t("Détails de la conversion"));
+            }
+        });
+        box.addView(toggle);
+        box.addView(body);
+        return box;
+    }
+
+    private void addList(LinearLayout body, String title, List<String> lines, int color) {
+        if (lines == null || lines.isEmpty()) {
+            return;
+        }
+        TextView t = new TextView(getContext());
+        t.setText(title);
+        t.setTextColor(color);
+        t.setTextSize(12);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setPadding(0, dp(8), 0, dp(2));
+        body.addView(t);
+        for (String l : lines) {
+            TextView v = muted("• " + l);
+            v.setTextSize(12);
+            body.addView(v);
+        }
+    }
+
+    /** ① Convertir — ② Trancher, avec l'étape faite cochée. */
+    private View stepper(boolean converted, boolean sliced) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(stepPill(converted ? "✓ " + I18n.t("Converti") : "① " + I18n.t("Convertir"), converted, !converted));
+        View line = new View(getContext());
+        line.setBackgroundColor(COLOR_BORDER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(2), 1f);
+        lp.leftMargin = dp(6);
+        lp.rightMargin = dp(6);
+        row.addView(line, lp);
+        row.addView(stepPill(sliced ? "✓ " + I18n.t("Tranché") : "② " + I18n.t("Trancher"), sliced, converted && !sliced));
+        return row;
+    }
+
+    private TextView stepPill(String text, boolean done, boolean current) {
+        TextView p = new TextView(getContext());
+        p.setText(text);
+        p.setTextSize(12);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(14));
+        if (done) {
+            bg.setColor(Color.argb(50, 34, 179, 165));
+            p.setTextColor(COLOR_ORANGE);
+        } else if (current) {
+            bg.setColor(COLOR_ORANGE);
+            p.setTextColor(Color.BLACK);
+        } else {
+            bg.setColor(Color.rgb(38, 40, 44));
+            p.setTextColor(COLOR_MUTED);
+        }
+        p.setBackground(bg);
+        return p;
+    }
+
+    /** Pastille d'état courte (✓ OK, ⚠ matière, ✗ vide…). */
+    private TextView statusPill(String text, int color) {
+        TextView p = new TextView(getContext());
+        p.setText(text);
+        p.setTextSize(11);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setTextColor(color);
+        p.setPadding(dp(8), dp(2), dp(8), dp(2));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.argb(38, Color.red(color), Color.green(color), Color.blue(color)));
+        bg.setCornerRadius(dp(10));
+        p.setBackground(bg);
+        return p;
     }
 
     /** Réglages essentiels, hérités de l’auteur, modifiables au toucher. */
@@ -912,6 +1405,8 @@ final class MakerWorldView extends ScrollView {
                             }
                             message.append(I18n.t(". Vérifie, puis envoie à l’imprimante ci-dessous."));
                             setStatus(message.toString());
+                            keepWizardStep = true;
+                            wizardStep = 3;
                             refreshLibrary(outcome.gcodeFile);
                         } else {
                             setStatus(outcome.error);
@@ -950,81 +1445,52 @@ final class MakerWorldView extends ScrollView {
     }
 
     /**
-     * Bloc « Couleurs avant impression » du modèle (étapes 2 et 3,
-     * même mapping partagé) : pastille du modèle → tête T1-T4 au
-     * toucher (dessin de tête, tube à la couleur de la bobine
-     * réelle) → bobine ACE présente sur cette tête, avec
-     * avertissement si absente ou matière différente.
+     * Carte « Couleurs → têtes » du modèle (une seule fois) : pour chaque
+     * couleur, pastille, nom, matière, la tête choisie (T1-T4 au toucher)
+     * et la bobine réelle de cette tête, avec une pastille d'état courte.
      */
-    private View modelAssignmentBlock(boolean step3) {
-        LinearLayout box = new LinearLayout(getContext());
-        box.setOrientation(LinearLayout.VERTICAL);
-        TextView title = sectionTitle(I18n.t("Couleurs avant impression"));
-        title.setPadding(0, dp(12), 0, dp(2));
-        box.addView(title);
-        final boolean isStl = selected.getName().toLowerCase(Locale.ROOT)
-                .endsWith(".stl");
-        final boolean converted = selected.getName()
-                .toLowerCase(Locale.ROOT).endsWith("-u1.3mf");
-        box.addView(muted(isStl
-                ? I18n.t("Fichier STL : une seule couleur, imprimée sur T1. Vérifie la bobine présente sur T1.")
-                : step3 && converted
-                ? I18n.t("Dernière vérification avant de trancher : touche une tête pour changer l'affectation. Le choix part réellement dans le tranchage.")
-                : step3
-                ? I18n.t("Touche une tête pour changer l'affectation, puis convertis (étape 2) : c'est là qu'elle est appliquée, avant le tranchage.")
-                : I18n.t("Touche une tête pour la changer (T1 à T4). L'affectation est appliquée à la conversion, puis au tranchage.")));
+    private View modelAssignmentBlock(boolean converted) {
+        LinearLayout box = card();
+        final boolean isStl = selected.getName().toLowerCase(Locale.ROOT).endsWith(".stl");
+        int n = selectedSummary.filaments.size();
+        box.addView(cardHeader("🎨", I18n.t("Couleurs → têtes"),
+                isStl ? I18n.t("STL : une couleur, sur T1")
+                        : n > 4 ? n + I18n.t(" couleurs pour 4 têtes : choisis la tête de chaque couleur")
+                        : I18n.t("Touche T1 à T4 pour choisir la tête"), false));
         ColorAssignmentLogic.HeadSpool[] heads = headSpools();
         List<AceStateParser.Slot> spools = occupiedSpools();
-        for (int i = 0; i < selectedSummary.filaments.size(); i++) {
+        for (int i = 0; i < n; i++) {
             final int index = i;
-            ThreeMfConverter.Filament filament =
-                    selectedSummary.filaments.get(i);
-            StringBuilder label = new StringBuilder(I18n.t("Couleur "))
-                    .append(index + 1);
-            if (!filament.color.isEmpty()) {
-                label.append(" · ").append(filament.color);
-            }
-            if (!filament.type.isEmpty()) {
-                label.append(" · ").append(filament.type);
-            }
-            if (!filament.nozzleTemp.isEmpty()) {
-                label.append(" · ").append(filament.nozzleTemp)
-                        .append(" °C");
-            }
-            int head = filamentToHead != null
-                    && index < filamentToHead.length
+            ThreeMfConverter.Filament filament = selectedSummary.filaments.get(i);
+            int head = filamentToHead != null && index < filamentToHead.length
                     ? filamentToHead[index] : Math.min(index, 3);
-            String proposed = ColorAssignmentLogic.warningFor(
-                    filament.type, heads[head])
-                    == ColorAssignmentLogic.Warning.OK
-                    ? "" : proposedSpool(filament, spools);
-            box.addView(assignmentRow(label.toString(), filament.color,
+            String proposed = ColorAssignmentLogic.warningFor(filament.type, heads[head])
+                    == ColorAssignmentLogic.Warning.OK ? "" : proposedSpool(filament, spools);
+            String colorName = BridgeColors.name(filament.color);
+            String title = (index + 1) + " · " + (colorName.isEmpty() ? I18n.t("Couleur") : colorName);
+            String sub = (filament.type.isEmpty() ? "PLA" : filament.type)
+                    + (filament.nozzleTemp.isEmpty() ? "" : " · " + filament.nozzleTemp + " °C");
+            box.addView(assignmentRow(title + "\n" + sub, filament.color,
                     filament.type, head, heads[head], !isStl, proposed,
                     new HeadChangeListener() {
                         @Override public void onHead(int newHead) {
                             filamentToHead[index] = newHead;
                             renderDetailKeepingScroll();
                         }
-                    }));
+                    }), topMargin(matchWrap(), 10));
         }
-        if (selectedSummary.filaments.size() > 4) {
-            TextView warn = paddedMuted(I18n.t("Plus de 4 couleurs : le tranchage sur le téléphone est limité à 4 têtes. La conversion fusionnera les couleurs en trop vers la tête choisie ci-dessus. MultiACE pourra gérer plus de bobines plus tard, mais pas encore au tranchage sur téléphone."));
-            warn.setTextColor(COLOR_ORANGE);
-            box.addView(warn);
-        } else if (ColorAssignmentLogic
-                .duplicateHeadAmongFirstFour(filamentToHead)) {
-            TextView warn = paddedMuted(I18n.t("⚠ Deux couleurs partent sur la même tête : une seule bobine les imprimera toutes les deux."));
-            warn.setTextColor(COLOR_ORANGE);
-            box.addView(warn);
+        if (n > 4) {
+            box.addView(banner("🔀", I18n.t("Le téléphone tranche 4 têtes au plus : les couleurs qui partagent une tête seront imprimées avec la même bobine."), COLOR_AMBER), topMargin(matchWrap(), 10));
+        } else if (ColorAssignmentLogic.duplicateHeadAmongFirstFour(filamentToHead)) {
+            box.addView(banner("🔀", I18n.t("Deux couleurs partent sur la même tête : une seule bobine les imprimera."), COLOR_AMBER), topMargin(matchWrap(), 10));
         }
         if (converted && ColorAssignmentLogic.mappingChanged(
-                ColorAssignmentLogic.identityMapping(
-                        selectedSummary.filaments.size()),
-                filamentToHead)) {
-            TextView note = paddedMuted(I18n.t("Têtes modifiées après conversion : « Trancher ici » reconvertira d'abord le modèle avec ces têtes, puis tranchera. Pour le slicer externe, reconvertis d'abord (étape 2)."));
-            note.setTextColor(COLOR_ORANGE);
-            box.addView(note);
+                ColorAssignmentLogic.identityMapping(n), filamentToHead)) {
+            box.addView(banner("↻", I18n.t("Têtes changées : « Trancher ici » reconvertit d'abord le modèle."), COLOR_ORANGE), topMargin(matchWrap(), 8));
         }
+        LinearLayout.LayoutParams lp = matchWrap();
+        lp.topMargin = dp(10);
+        box.setLayoutParams(lp);
         return box;
     }
 
@@ -1087,7 +1553,7 @@ final class MakerWorldView extends ScrollView {
             box.addView(muted(I18n.t("Filaments du G-code non lisibles : vérifie les bobines sur les têtes avant d'imprimer.")));
             return box;
         }
-        box.addView(muted(I18n.t("Chaque filament du projet tranché et la tête qui l'imprimera, avec la bobine ACE réelle sur cette tête. Touche une tête pour changer l'affectation.")));
+        box.addView(muted(I18n.t("Touche T1 à T4 pour choisir la tête")));
         ColorAssignmentLogic.HeadSpool[] heads = headSpools();
         for (int i = 0; i < gcodeWantedHeads.length; i++) {
             if (gcodeUsedSlots != null && i < gcodeUsedSlots.length
@@ -1101,15 +1567,11 @@ final class MakerWorldView extends ScrollView {
             String type = selectedPreview != null
                     && slot < selectedPreview.filamentTypes.size()
                     ? selectedPreview.filamentTypes.get(slot) : "";
-            StringBuilder label = new StringBuilder(I18n.t("Filament "))
-                    .append(slot + 1).append(I18n.t(" du G-code"));
-            if (!color.isEmpty()) {
-                label.append(" · ").append(color);
-            }
-            if (!type.isEmpty()) {
-                label.append(" · ").append(type);
-            }
-            label.append(I18n.t(" · tranché pour T")).append(slot + 1);
+            String cname = BridgeColors.name(color);
+            StringBuilder label = new StringBuilder().append(slot + 1).append(" · ")
+                    .append(cname.isEmpty() ? I18n.t("Filament") : cname)
+                    .append("\n").append(type.isEmpty() ? "?" : type)
+                    .append(I18n.t(" · tranché pour T")).append(slot + 1);
             int head = gcodeWantedHeads[slot];
             box.addView(assignmentRow(label.toString(), color, type,
                     head, heads[head], true, "",
@@ -1138,76 +1600,140 @@ final class MakerWorldView extends ScrollView {
         return box;
     }
 
-    /** Une ligne : pastille modèle → tête (dessin) → bobine réelle. */
+    /**
+     * Une couleur : pastille du modèle, nom + matière, sélecteur T1-T4,
+     * puis la bobine réelle de la tête (point de couleur) et une pastille
+     * d'état courte. La bobine proposée n'apparaît qu'en cas de souci.
+     */
     private View assignmentRow(String label, String modelColor,
                                String modelType, final int head,
                                ColorAssignmentLogic.HeadSpool spool,
                                boolean headEditable, String proposed,
                                final HeadChangeListener listener) {
-        LinearLayout row = new LinearLayout(getContext());
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(5), 0, dp(5));
+        LinearLayout card = new LinearLayout(getContext());
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(10), dp(10), dp(10), dp(10));
+        GradientDrawable cb = new GradientDrawable();
+        cb.setColor(Color.rgb(38, 40, 44));
+        cb.setCornerRadius(dp(14));
+        card.setBackground(cb);
 
+        LinearLayout top = new LinearLayout(getContext());
+        top.setGravity(Gravity.CENTER_VERTICAL);
         View chip = new View(getContext());
         GradientDrawable chipBg = new GradientDrawable();
+        chipBg.setShape(GradientDrawable.OVAL);
         chipBg.setColor(parseColor(modelColor));
-        chipBg.setCornerRadius(dp(6));
-        chipBg.setStroke(dp(1), COLOR_BORDER);
+        chipBg.setStroke(dp(2), Color.rgb(122, 126, 134));
         chip.setBackground(chipBg);
         chip.setContentDescription(I18n.t("Couleur du modèle ") + modelColor);
-        row.addView(chip, new LinearLayout.LayoutParams(dp(26), dp(26)));
-
+        top.addView(chip, new LinearLayout.LayoutParams(dp(32), dp(32)));
+        String[] parts = label.split("\n", 2);
         LinearLayout texts = new LinearLayout(getContext());
         texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(dp(10), 0, dp(8), 0);
+        texts.setPadding(dp(10), 0, dp(6), 0);
         TextView labelText = new TextView(getContext());
-        labelText.setText(label);
+        labelText.setText(parts[0]);
         labelText.setTextColor(COLOR_TEXT);
-        labelText.setTextSize(13);
+        labelText.setTextSize(14);
+        labelText.setTypeface(Typeface.DEFAULT_BOLD);
+        labelText.setSingleLine(true);
+        labelText.setEllipsize(android.text.TextUtils.TruncateAt.END);
         texts.addView(labelText);
-        TextView spoolText = muted(ColorAssignmentLogic.spoolLine(spool));
-        spoolText.setTextSize(12);
-        texts.addView(spoolText);
-        String warning = ColorAssignmentLogic.warningText(modelType, spool);
-        if (!warning.isEmpty()) {
-            TextView warnText = muted(warning);
-            warnText.setTextSize(12);
-            warnText.setTextColor(ColorAssignmentLogic.warningFor(
-                    modelType, spool)
-                    == ColorAssignmentLogic.Warning.UNKNOWN
-                    ? COLOR_MUTED : COLOR_ORANGE);
-            texts.addView(warnText);
+        if (parts.length > 1) {
+            TextView subText = muted(parts[1]);
+            subText.setTextSize(12);
+            subText.setSingleLine(true);
+            texts.addView(subText);
         }
-        if (proposed != null && !proposed.isEmpty()) {
-            TextView proposedText = muted(proposed
-                    + I18n.t(" — charge-la sur T") + (head + 1)
-                    + I18n.t(" ou choisis sa tête."));
-            proposedText.setTextSize(12);
-            texts.addView(proposedText);
+        top.addView(texts, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        // Sélecteur de tête : T1 T2 T3 T4, la tête choisie en turquoise.
+        LinearLayout seg = new LinearLayout(getContext());
+        GradientDrawable sb = new GradientDrawable();
+        sb.setColor(Color.rgb(20, 23, 29));
+        sb.setCornerRadius(dp(12));
+        seg.setBackground(sb);
+        seg.setPadding(dp(2), dp(2), dp(2), dp(2));
+        for (int h = 0; h < ColorAssignmentLogic.HEAD_COUNT; h++) {
+            final int target = h;
+            TextView t = new TextView(getContext());
+            t.setText("T" + (h + 1));
+            t.setTextSize(12);
+            t.setGravity(Gravity.CENTER);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            boolean on = h == head;
+            t.setTextColor(on ? Color.BLACK : headEditable ? COLOR_TEXT : Color.rgb(122, 126, 134));
+            if (on) {
+                GradientDrawable ob = new GradientDrawable();
+                ob.setColor(COLOR_ORANGE);
+                ob.setCornerRadius(dp(10));
+                t.setBackground(ob);
+            }
+            t.setContentDescription(I18n.t("Tête T") + (h + 1) + (on ? " ✓" : ""));
+            if (headEditable && !on) {
+                t.setOnClickListener(new OnClickListener() {
+                    @Override public void onClick(View v) { listener.onHead(target); }
+                });
+            }
+            seg.addView(t, new LinearLayout.LayoutParams(dp(34), dp(30)));
         }
-        row.addView(texts, new LinearLayout.LayoutParams(
-                0, LayoutParams.WRAP_CONTENT, 1f));
+        top.addView(seg);
+        card.addView(top);
 
-        row.addView(headDrawing(spool));
-        final Button headButton = smallButton("T" + (head + 1));
-        headButton.setContentDescription(I18n.t("Tête T") + (head + 1)
-                + (headEditable ? I18n.t(", toucher pour changer") : ""));
-        headButton.setEnabled(headEditable);
-        if (headEditable) {
-            headButton.setOnClickListener(new OnClickListener() {
-                @Override public void onClick(View v) {
-                    listener.onHead(ColorAssignmentLogic.nextHead(head));
-                }
-            });
+        // Bobine réelle sur la tête choisie + état.
+        LinearLayout bottom = new LinearLayout(getContext());
+        bottom.setGravity(Gravity.CENTER_VERTICAL);
+        bottom.setPadding(dp(42), dp(8), 0, 0);
+        View dot = new View(getContext());
+        GradientDrawable db = new GradientDrawable();
+        db.setShape(GradientDrawable.OVAL);
+        boolean has = spool != null && spool.present;
+        db.setColor(has && !spool.color.isEmpty() ? parseColor(spool.color) : Color.rgb(53, 56, 61));
+        db.setStroke(dp(1), Color.rgb(122, 126, 134));
+        dot.setBackground(db);
+        bottom.addView(dot, new LinearLayout.LayoutParams(dp(14), dp(14)));
+        String where;
+        if (spool == null || !spool.stateKnown) {
+            where = "T" + (head + 1) + " · " + I18n.t("état inconnu");
+        } else if (!spool.present) {
+            where = "T" + (head + 1) + " · " + I18n.t("aucune bobine");
+        } else {
+            String cn = BridgeColors.name(spool.color);
+            where = "T" + (head + 1) + " · " + (spool.material + " " + cn).trim()
+                    + (spool.sourceLabel.isEmpty() ? "" : " · " + spool.sourceLabel);
         }
-        LinearLayout.LayoutParams buttonParams =
-                new LinearLayout.LayoutParams(
-                        LayoutParams.WRAP_CONTENT,
-                        LayoutParams.WRAP_CONTENT);
-        buttonParams.leftMargin = dp(6);
-        row.addView(headButton, buttonParams);
-        return row;
+        TextView whereText = muted(where);
+        whereText.setTextSize(12);
+        whereText.setSingleLine(true);
+        whereText.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        whereText.setPadding(dp(6), 0, dp(6), 0);
+        bottom.addView(whereText, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        ColorAssignmentLogic.Warning w = ColorAssignmentLogic.warningFor(modelType, spool);
+        TextView pill;
+        switch (w) {
+            case OK:
+                pill = statusPill("✓ OK", COLOR_ORANGE);
+                break;
+            case ABSENT:
+                pill = statusPill("✗ " + I18n.t("vide"), COLOR_RED);
+                break;
+            case MATERIAL_MISMATCH:
+                pill = statusPill("⚠ " + (spool.material.isEmpty() ? "?" : spool.material)
+                        + " ≠ " + (modelType == null || modelType.isEmpty() ? "PLA" : modelType), COLOR_AMBER);
+                break;
+            default:
+                pill = statusPill("? " + I18n.t("à vérifier"), COLOR_MUTED);
+                break;
+        }
+        bottom.addView(pill);
+        card.addView(bottom);
+        if (proposed != null && !proposed.isEmpty()) {
+            TextView p = muted("💡 " + proposed.replace(I18n.t("Bobine proposée : "), I18n.t("Mieux : ")));
+            p.setTextSize(12);
+            p.setPadding(dp(42), dp(4), 0, 0);
+            card.addView(p);
+        }
+        return card;
     }
 
     /**
@@ -1296,7 +1822,7 @@ final class MakerWorldView extends ScrollView {
         AceStateParser.Slot slot = spools.get(nearest);
         StringBuilder text = new StringBuilder(I18n.t("Bobine proposée : "));
         if (slot.aceIndex >= 0 && slot.slotIndex >= 0) {
-            text.append("ACE ").append(slot.aceIndex + 1)
+            text.append("MMU ").append(slot.aceIndex + 1)
                     .append(I18n.t(" · emplacement ")).append(slot.slotIndex + 1)
                     .append(" · ");
         }
@@ -1339,8 +1865,11 @@ final class MakerWorldView extends ScrollView {
                     @Override public void run() {
                         busy = false;
                         if (converted != null) {
-                            setStatus(I18n.t("Converti : ") + converted.getName()
-                                    + I18n.t(". Étape 3 : tranche-le avec le slicer U1."));
+                            setStatus(I18n.t("Converti : ") + converted.getName());
+                            if (wizardStep == 2) {
+                                keepWizardStep = true;
+                                autoSliceAfterConvert = SlicerEngine.isAvailable();
+                            }
                             refreshLibrary(converted);
                         } else {
                             setStatus(resultError == null
@@ -1439,15 +1968,10 @@ final class MakerWorldView extends ScrollView {
     // ------------------------------------------------------------ G-code
 
     private void renderGcodeDetail() {
+        detailBox.addView(wizardStepper(3));
+        detailBox.addView(printOptionsCard());
         LinearLayout step3 = card();
-        step3.addView(sectionTitle(I18n.t("3 · Trancher et imprimer")));
-        TextView fileName = new TextView(getContext());
-        fileName.setText(selected.getName());
-        fileName.setTextColor(COLOR_TEXT);
-        fileName.setTextSize(15);
-        fileName.setTypeface(Typeface.DEFAULT_BOLD);
-        fileName.setPadding(0, dp(4), 0, 0);
-        step3.addView(fileName);
+        step3.addView(cardHeader("🖨️", I18n.t("Prêt à imprimer"), I18n.t("G-code prêt pour la U1"), true));
         if (selectedGcode == null) {
             step3.addView(paddedMuted(I18n.t("Lecture du G-code…")));
         } else if (!selectedGcode.ok) {
@@ -1460,9 +1984,7 @@ final class MakerWorldView extends ScrollView {
             summary.setPadding(0, dp(6), 0, 0);
             step3.addView(summary);
             if (selectedGcode.filamentCount > 4) {
-                TextView warn = paddedMuted(I18n.t("Ce G-code utilise plus de 4 filaments : envoie-le en attente puis prépare l’assignation des bobines dans la page web MultiACE (preflight) avant de lancer."));
-                warn.setTextColor(COLOR_ORANGE);
-                step3.addView(warn);
+                step3.addView(banner("🔀", I18n.t("Plus de 4 filaments : envoie-le en attente, puis prépare les bobines dans MultiACE (Preflight)."), COLOR_AMBER), topMargin(matchWrap(), 8));
             }
         }
         // Miniature image du G-code (v9.3), celle que verront
@@ -1590,9 +2112,9 @@ final class MakerWorldView extends ScrollView {
         step3.addView(uploadProgressBar, topMargin(matchWrap(), 10));
         uploadProgressText = muted("");
         step3.addView(uploadProgressText);
-        Button print = primaryButton(gcodeAssignmentChanged()
+        Button print = bigPrimaryButton(gcodeAssignmentChanged()
                 ? I18n.t("Re-trancher pour appliquer les têtes")
-                : I18n.t("Envoyer à l’imprimante et imprimer"));
+                : I18n.t("Envoyer et imprimer"));
         print.setEnabled(!gcodeAssignmentChanged());
         print.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { confirmPrint(); }
@@ -1610,7 +2132,7 @@ final class MakerWorldView extends ScrollView {
         TextView preflightHint = muted(I18n.t("Conseillé en multicolore : multiACE prépare les couleurs et les échanges de bobines, puis tu lances depuis sa page."));
         step3.addView(preflightHint);
         Button uploadOnly = secondaryButton(
-                I18n.t("Envoyer en attente, sans lancer"));
+                I18n.t("Envoyer sans lancer"));
         uploadOnly.setEnabled(!gcodeAssignmentChanged());
         uploadOnly.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { uploadGcode(false); }
@@ -1643,7 +2165,7 @@ final class MakerWorldView extends ScrollView {
             step3.addView(diagnostic, topMargin(matchWrap(), 8));
         }
         step3.addView(paddedMuted(I18n.t("Surveille la première couche de la première impression d’un nouveau modèle.")));
-        detailBox.addView(step3);
+        detailBox.addView(step3, topMargin(matchWrap(), 10));
     }
 
     /** Résumé filament → tête → bobine, pour la confirmation. */
@@ -1762,11 +2284,24 @@ final class MakerWorldView extends ScrollView {
                     if (error == null) {
                         // multiACE Bridge Mobile : envoi compressé (.ufp)
                         // quand c'est utile, comme Bridge 0.70.2.
+                        File toSend = file;
+                        try {
+                            toSend = PrintPrefs.withPrefs(file, getContext().getCacheDir(),
+                                    PrintPrefs.get(getContext(), PrintPrefs.KEY_BED),
+                                    PrintPrefs.get(getContext(), PrintPrefs.KEY_FLOW),
+                                    PrintPrefs.get(getContext(), PrintPrefs.KEY_CAM));
+                        } catch (Exception prefsError) {
+                            toSend = file;
+                        }
                         MoonrakerUpload.Result result =
-                                MoonrakerUpload.uploadAuto(origin, file,
+                                MoonrakerUpload.uploadAuto(origin, toSend,
                                         getContext().getCacheDir(),
                                         UploadPrefs.compressEnabled(getContext()),
                                         uploadProgress());
+                        if (toSend != file) {
+                            //noinspection ResultOfMethodCallIgnored
+                            toSend.delete();
+                        }
                         uploaded = result.ok;
                         if (result.ok && !result.remoteName.isEmpty()) {
                             remoteName = result.remoteName;
@@ -2111,7 +2646,7 @@ final class MakerWorldView extends ScrollView {
         Button button = new Button(getContext());
         button.setText(text);
         button.setAllCaps(false);
-        button.setTextColor(Color.BLACK);
+        button.setTextColor(Color.rgb(6, 32, 29));
         button.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(COLOR_ORANGE);
@@ -2127,7 +2662,7 @@ final class MakerWorldView extends ScrollView {
         button.setAllCaps(false);
         button.setTextColor(COLOR_TEXT);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(31, 41, 55));
+        bg.setColor(Color.rgb(53, 56, 61));
         bg.setCornerRadius(dp(10));
         bg.setStroke(dp(1), COLOR_BORDER);
         button.setBackground(bg);

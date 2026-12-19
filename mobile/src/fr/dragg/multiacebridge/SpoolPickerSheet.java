@@ -32,14 +32,14 @@ final class SpoolPickerSheet {
         void onPick(AceStateParser.Spool spool);
     }
 
-    private static final int BAR = Color.rgb(23, 27, 33);
-    private static final int CARD = Color.rgb(32, 36, 45);
-    private static final int CARD_LINE = Color.rgb(44, 49, 60);
-    private static final int TEXT = Color.rgb(242, 243, 245);
-    private static final int MUTED = Color.rgb(160, 166, 178);
+    private static final int BAR = Color.rgb(34, 36, 40);
+    private static final int CARD = Color.rgb(38, 40, 44);
+    private static final int CARD_LINE = Color.rgb(53, 56, 61);
+    private static final int TEXT = Color.rgb(233, 234, 236);
+    private static final int MUTED = Color.rgb(154, 158, 166);
     private static final int TEAL = Color.rgb(34, 179, 165);
-    private static final int RED = Color.rgb(231, 76, 60);
-    private static final int TRACK = Color.rgb(42, 46, 54);
+    private static final int RED = Color.rgb(232, 105, 94);
+    private static final int TRACK = Color.rgb(53, 56, 61);
 
     private final Context ctx;
     private final List<AceStateParser.Spool> spools;
@@ -70,7 +70,7 @@ final class SpoolPickerSheet {
         root.setBackground(bg);
 
         View handle = new View(ctx);
-        handle.setBackground(rounded(Color.rgb(70, 76, 88), 3));
+        handle.setBackground(rounded(Color.rgb(76, 80, 87), 3));
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(40), dp(5));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         hlp.bottomMargin = dp(12);
@@ -87,7 +87,7 @@ final class SpoolPickerSheet {
         title.setTypeface(Typeface.DEFAULT_BOLD);
         titles.addView(title);
         TextView sub = new TextView(ctx);
-        sub.setText(I18n.t("Pour") + " ACE " + (ace + 1) + ", slot " + (slot + 1));
+        sub.setText(I18n.t("Pour") + " MMU " + (ace + 1) + ", slot " + (slot + 1));
         sub.setTextColor(TEAL);
         sub.setTextSize(13);
         titles.addView(sub);
@@ -109,7 +109,7 @@ final class SpoolPickerSheet {
         final EditText search = new EditText(ctx);
         search.setSingleLine(true);
         search.setHint("🔎 " + I18n.t("rouge, PETG, elegoo, >500g, stock, ace2…"));
-        search.setHintTextColor(Color.rgb(110, 116, 128));
+        search.setHintTextColor(Color.rgb(154, 158, 166));
         search.setTextColor(TEXT);
         search.setTextSize(15);
         search.setPadding(dp(14), dp(10), dp(14), dp(10));
@@ -207,7 +207,7 @@ final class SpoolPickerSheet {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
         d.setColor(rgb < 0 ? Color.rgb(119, 119, 119) : (0xFF000000 | rgb));
-        d.setStroke(dp(2), Color.rgb(90, 96, 108));
+        d.setStroke(dp(2), Color.rgb(122, 126, 134));
         dot.setBackground(d);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(38), dp(38));
         dlp.rightMargin = dp(12);
@@ -245,9 +245,9 @@ final class SpoolPickerSheet {
         place.setTextSize(11);
         place.setTypeface(Typeface.DEFAULT_BOLD);
         boolean busy = sp.inAce() || sp.feederHead >= 0;
-        place.setTextColor(here ? Color.rgb(6, 32, 29) : busy ? Color.rgb(250, 204, 120) : TEAL);
+        place.setTextColor(here ? Color.rgb(6, 32, 29) : busy ? Color.rgb(240, 167, 60) : TEAL);
         place.setPadding(dp(8), dp(2), dp(8), dp(2));
-        place.setBackground(rounded(here ? TEAL : Color.rgb(40, 45, 56), 10));
+        place.setBackground(rounded(here ? TEAL : Color.rgb(38, 40, 44), 10));
         LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         plp.topMargin = dp(5);
@@ -277,7 +277,7 @@ final class SpoolPickerSheet {
         right.addView(bar, blp);
         TextView id = new TextView(ctx);
         id.setText("#" + sp.id);
-        id.setTextColor(Color.rgb(110, 116, 128));
+        id.setTextColor(Color.rgb(154, 158, 166));
         id.setTextSize(11);
         id.setGravity(Gravity.END);
         id.setPadding(0, dp(4), 0, 0);

@@ -24,9 +24,9 @@ final class GcodePreviewView extends View {
 
     private static final int[] FALLBACK = {
             Color.rgb(34, 179, 165), Color.rgb(80, 200, 255),
-            Color.rgb(120, 230, 120), Color.rgb(255, 90, 90),
-            Color.rgb(200, 160, 255), Color.rgb(255, 220, 90),
-            Color.rgb(120, 255, 220), Color.rgb(240, 240, 240)};
+            Color.rgb(34, 179, 165), Color.rgb(232, 105, 94),
+            Color.rgb(200, 160, 255), Color.rgb(240, 167, 60),
+            Color.rgb(120, 255, 220), Color.rgb(233, 234, 236)};
 
     private static final int MAX_DRAWN_OLD = 70000;
 
@@ -247,11 +247,11 @@ final class GcodePreviewView extends View {
         }
         platePath.close();
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(22, 27, 36));
+        paint.setColor(Color.rgb(34, 36, 40));
         canvas.drawPath(platePath, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2f);
-        paint.setColor(Color.rgb(80, 90, 110));
+        paint.setColor(Color.rgb(76, 80, 87));
         canvas.drawPath(platePath, paint);
 
         // Grille 50 mm sur le plateau.
@@ -274,7 +274,7 @@ final class GcodePreviewView extends View {
 
         if (preview == null || !preview.ok) {
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.rgb(160, 166, 178));
+            paint.setColor(Color.rgb(154, 158, 166));
             paint.setTextSize(size * 0.045f);
             paint.setTextAlign(Paint.Align.CENTER);
             canvas.drawText(I18n.t("Aperçu en préparation…"), center,

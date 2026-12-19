@@ -35,13 +35,13 @@ import java.util.Map;
  */
 final class BigCamView extends ScrollView {
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
     private static final int TEAL = Color.rgb(34, 179, 165);
-    private static final int AMBER = Color.rgb(230, 162, 60);
-    private static final int RED = Color.rgb(220, 38, 38);
+    private static final int AMBER = Color.rgb(240, 167, 60);
+    private static final int RED = Color.rgb(232, 105, 94);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ImageView image;
@@ -633,9 +633,9 @@ final class BigCamView extends ScrollView {
         Button b = new Button(getContext());
         b.setText(t);
         b.setAllCaps(false);
-        b.setTextColor(COLOR_TEXT);
+        b.setTextColor(primary ? Color.rgb(6, 32, 29) : COLOR_TEXT);
         b.setTextSize(14);
-        b.setBackground(rounded(primary ? TEAL : Color.rgb(35, 41, 52), 12));
+        b.setBackground(rounded(primary ? TEAL : Color.rgb(53, 56, 61), 12));
         return b;
     }
 

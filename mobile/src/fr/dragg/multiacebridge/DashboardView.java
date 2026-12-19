@@ -42,16 +42,19 @@ final class DashboardView extends LinearLayout {
         /** multiACE Bridge Mobile : « Filament › » ouvre l'onglet MultiACE (les MMU). */
         default void onFilamentMore() {
         }
+        /** Gros bouton « Imprimer un modèle » : parcours Bobines → Conversion → Envoi. */
+        default void onPrintModel() {
+        }
     }
 
-    private static final int COLOR_BG = Color.rgb(5, 6, 7);
-    private static final int COLOR_CARD = Color.rgb(23, 26, 33);
-    private static final int COLOR_CARD_BORDER = Color.rgb(38, 42, 52);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
-    private static final int COLOR_BLUE = Color.rgb(47, 123, 255);
-    private static final int COLOR_RED = Color.rgb(220, 38, 38);
-    private static final int COLOR_GREEN = Color.rgb(46, 204, 113);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);
+    private static final int COLOR_CARD_BORDER = Color.rgb(38, 40, 44);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
+    private static final int COLOR_BLUE = Color.rgb(34, 179, 165);
+    private static final int COLOR_RED = Color.rgb(232, 105, 94);
+    private static final int COLOR_GREEN = Color.rgb(34, 179, 165);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
 
     private final TextView stateText;
@@ -145,7 +148,7 @@ final class DashboardView extends LinearLayout {
         stateText.setTypeface(Typeface.DEFAULT_BOLD);
         stateText.setPadding(dp(8), dp(3), dp(8), dp(3));
         stateBg.setCornerRadius(dp(6));
-        stateBg.setColor(Color.rgb(52, 57, 68));
+        stateBg.setColor(Color.rgb(53, 56, 61));
         stateText.setBackground(stateBg);
         header.addView(stateText);
         printerName = new TextView(context);
@@ -382,6 +385,25 @@ final class DashboardView extends LinearLayout {
         printCard.addView(printButtons);
         addCard(printCard);
 
+        Button printModel = new Button(context);
+        printModel.setText("＋  " + I18n.t("Imprimer un modèle"));
+        printModel.setAllCaps(false);
+        printModel.setTextSize(16);
+        printModel.setTypeface(Typeface.DEFAULT_BOLD);
+        printModel.setTextColor(Color.rgb(6, 32, 29));
+        printModel.setBackground(rounded(COLOR_BLUE, 16));
+        printModel.setMinHeight(dp(56));
+        printModel.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (listener != null) {
+                    listener.onPrintModel();
+                }
+            }
+        });
+        LayoutParams printModelParams = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        printModelParams.topMargin = dp(12);
+        addView(printModel, printModelParams);
+
         // Têtes d'outil T1-T4 en dessin (v7.10, maquette validée
         // par Fabrice) : vraie tête U1 dessinée, tube recoloré à la
         // couleur de la bobine, bandeau couleur, tête active
@@ -426,7 +448,7 @@ final class DashboardView extends LinearLayout {
             // Bandeau couleur de la bobine chargée, bien visible.
             toolBand[i] = new View(context);
             GradientDrawable band = new GradientDrawable();
-            band.setColor(Color.rgb(52, 57, 68));
+            band.setColor(Color.rgb(53, 56, 61));
             band.setCornerRadius(dp(4));
             toolBandBg[i] = band;
             toolBand[i].setBackground(band);
@@ -651,7 +673,7 @@ final class DashboardView extends LinearLayout {
         stateText.setText(s.stateLabel());
         stateBg.setColor(s.isPrinting() ? COLOR_ORANGE
                 : s.isPaused() ? Color.rgb(240, 167, 60)
-                : "error".equals(s.state) ? COLOR_RED : Color.rgb(52, 57, 68));
+                : "error".equals(s.state) ? COLOR_RED : Color.rgb(53, 56, 61));
         cameraBadge.setVisibility(s.isPrinting() ? VISIBLE : GONE);
 
         if (s.isActiveJob()) {
@@ -713,12 +735,12 @@ final class DashboardView extends LinearLayout {
             toolMaterial[i].setTextColor(COLOR_MUTED);
             boolean colored = dotColor != 0 && !empty;
             toolBandBg[i].setColor(colored ? dotColor
-                    : Color.rgb(52, 57, 68));
+                    : Color.rgb(53, 56, 61));
             toolBandBg[i].setStroke(colored ? dp(1) : 0,
-                    Color.rgb(120, 126, 138));
+                    Color.rgb(154, 158, 166));
             if (colored) {
                 toolDotBg[i].setColor(dotColor);
-                toolDotBg[i].setStroke(dp(1), Color.rgb(160, 166, 178));
+                toolDotBg[i].setStroke(dp(1), Color.rgb(154, 158, 166));
                 toolDot[i].setVisibility(VISIBLE);
             } else {
                 toolDot[i].setVisibility(GONE);

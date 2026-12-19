@@ -123,7 +123,7 @@ final class ToolheadFilamentLogic {
                                 boolean loadedKnown, boolean loaded,
                                 boolean official) {
         if (aceFed) {
-            return I18n.t("Cette tête est alimentée par un ACE : utilise l'onglet MultiACE pour charger/décharger.");
+            return I18n.t("Cette tête est alimentée par une MMU : utilise l'onglet MultiACE pour charger/décharger.");
         }
         if ("printing".equals(printState) || "paused".equals(printState)) {
             return I18n.t("Impression en cours")
@@ -308,7 +308,7 @@ final class ToolheadFilamentLogic {
     static String stateLabel(boolean aceFed, boolean loadedKnown,
                              boolean loaded, String source) {
         if (aceFed) {
-            return "ACE";
+            return "MMU";
         }
         if (loadedKnown) {
             return loaded ? I18n.t("Chargé") : I18n.t("Vide");

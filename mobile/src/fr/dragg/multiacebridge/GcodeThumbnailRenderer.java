@@ -30,9 +30,9 @@ final class GcodeThumbnailRenderer {
     private static final int BG = Color.rgb(16, 19, 25);
     private static final int[] FALLBACK = {
             Color.rgb(34, 179, 165), Color.rgb(80, 200, 255),
-            Color.rgb(120, 230, 120), Color.rgb(255, 90, 90),
-            Color.rgb(200, 160, 255), Color.rgb(255, 220, 90),
-            Color.rgb(120, 255, 220), Color.rgb(240, 240, 240)};
+            Color.rgb(34, 179, 165), Color.rgb(232, 105, 94),
+            Color.rgb(200, 160, 255), Color.rgb(240, 167, 60),
+            Color.rgb(120, 255, 220), Color.rgb(233, 234, 236)};
 
     private GcodeThumbnailRenderer() {
     }

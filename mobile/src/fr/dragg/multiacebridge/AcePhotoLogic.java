@@ -236,7 +236,7 @@ final class AcePhotoLogic {
                                  boolean aceConnected) {
         if (!slotReported) {
             return new SlotAction(ACTION_NONE, "—", false,
-                    I18n.t("Emplacement pas encore signalé par cet ACE."));
+                    I18n.t("Emplacement pas encore signalé par cette MMU."));
         }
         if (empty) {
             return new SlotAction(ACTION_NONE, I18n.t("Vide"), false,
@@ -246,7 +246,7 @@ final class AcePhotoLogic {
         String label = unload ? I18n.t("↑ Décharger") : I18n.t("↓ Charger");
         if (!aceConnected) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
-                    label, false, I18n.t("ACE non connecté."));
+                    label, false, I18n.t("MMU non connectée."));
         }
         if (swapInProgress) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
@@ -293,7 +293,7 @@ final class AcePhotoLogic {
 
     private static void checkAce(int ace) {
         if (ace < 0 || ace > 3) {
-            throw new IllegalArgumentException(I18n.t("Indice ACE hors limites : ") + ace);
+            throw new IllegalArgumentException(I18n.t("Indice MMU hors limites : ") + ace);
         }
     }
 
@@ -402,12 +402,12 @@ final class AcePhotoLogic {
         String loadReason = empty ? I18n.t("emplacement vide")
                 : fedHead >= 0 ? I18n.t("déjà chargée sur T") + (fedHead + 1)
                 : swapInProgress ? I18n.t("échange en cours")
-                : !aceConnected ? I18n.t("ACE déconnecté") : "";
+                : !aceConnected ? I18n.t("MMU déconnectée") : "";
         out.add(new PanelAction(PANEL_LOAD, I18n.t("↓ Charger"),
                 loadReason.isEmpty(), loadReason));
         String unloadReason = fedHead < 0 ? I18n.t("pas chargée")
                 : swapInProgress ? I18n.t("échange en cours")
-                : !aceConnected ? I18n.t("ACE déconnecté") : "";
+                : !aceConnected ? I18n.t("MMU déconnectée") : "";
         out.add(new PanelAction(PANEL_UNLOAD,
                 fedHead >= 0 ? I18n.t("↑ Décharger T") + (fedHead + 1)
                         : I18n.t("↑ Décharger"),

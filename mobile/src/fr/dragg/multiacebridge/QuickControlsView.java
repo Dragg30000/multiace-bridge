@@ -53,12 +53,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 final class QuickControlsView extends LinearLayout {
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);       // #0B0D10
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);     // #171B21
-    private static final int COLOR_BORDER = Color.rgb(38, 42, 52);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
-    private static final int COLOR_BLUE = Color.rgb(47, 123, 255);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);       // #0B0D10
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);     // #171B21
+    private static final int COLOR_BORDER = Color.rgb(53, 56, 61);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
+    private static final int COLOR_BLUE = Color.rgb(34, 179, 165);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
 
     private static final long POLL_PERIOD_MS = 3000;
@@ -1074,7 +1074,7 @@ final class QuickControlsView extends LinearLayout {
         button.setTextColor(COLOR_TEXT);
         button.setTextSize(14);
         button.setTypeface(Typeface.DEFAULT_BOLD);
-        button.setBackground(rounded(Color.rgb(35, 41, 52), 12));
+        button.setBackground(rounded(Color.rgb(53, 56, 61), 12));
         button.setPadding(dp(14), dp(9), dp(14), dp(9));
         button.setMinHeight(dp(44));
         button.setMinWidth(dp(48));

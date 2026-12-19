@@ -72,10 +72,10 @@ public class MainActivity extends Activity {
     private static final int REQUEST_IMPORT_MODEL = 1004;
     private static final int REQUEST_IMPORT_GCODE = 1005;
 
-    private static final int COLOR_BG = Color.rgb(16, 18, 22);
-    private static final int COLOR_BAR = Color.rgb(23, 26, 33);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(184, 189, 199);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_BAR = Color.rgb(34, 36, 40);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(196, 199, 204);
     private static final int COLOR_ACCENT = Color.rgb(34, 179, 165);
 
     private static final int TAB_HOME = 0;
@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
         tailscaleBanner = new LinearLayout(this);
         tailscaleBanner.setOrientation(LinearLayout.HORIZONTAL);
         tailscaleBanner.setGravity(Gravity.CENTER_VERTICAL);
-        tailscaleBanner.setBackgroundColor(Color.rgb(31, 41, 55));
+        tailscaleBanner.setBackgroundColor(Color.rgb(38, 40, 44));
         tailscaleBanner.setPadding(dp(16), dp(8), dp(8), dp(8));
         tailscaleBanner.setVisibility(View.GONE);
         tailscaleBannerText = new TextView(this);
@@ -388,6 +388,7 @@ public class MainActivity extends Activity {
             @Override public void onCommand(String action) { handleCommand(action); }
             @Override public void onToolheadTap(int head) { showToolheadPanel(head); }
             @Override public void onFilamentMore() { goMultiAce(); }
+            @Override public void onPrintModel() { goMakerWorld(); }
         });
         dashboardView.mirrorView().setListener(new RemoteScreenView.Listener() {
             @Override public void onOpenFirmwareConfig() { openFirmwareConfig(); }
@@ -1429,7 +1430,7 @@ public class MainActivity extends Activity {
 
         View handle = new View(this);
         GradientDrawable hbg = new GradientDrawable();
-        hbg.setColor(Color.rgb(70, 76, 88));
+        hbg.setColor(Color.rgb(76, 80, 87));
         hbg.setCornerRadius(dp(3));
         handle.setBackground(hbg);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(40), dp(5));
@@ -1450,7 +1451,7 @@ public class MainActivity extends Activity {
                 {R.drawable.ic_nav_history, I18n.t("Historique"), new Runnable() { @Override public void run() { goHistory(); } }},
                 {R.drawable.ic_nav_camera, I18n.t("Photos et timelapses"), new Runnable() { @Override public void run() { goMedia(); } }}});
         moreSection(root, sheet, I18n.t("Imprimer"), new Object[][]{
-                {R.drawable.ic_nav_slicer, "MakerWorld → U1", new Runnable() { @Override public void run() { goMakerWorld(); } }},
+                {R.drawable.ic_nav_slicer, I18n.t("Imprimer un modèle"), new Runnable() { @Override public void run() { goMakerWorld(); } }},
                 {R.drawable.ic_nav_multiace, I18n.t("Mes bobines"), new Runnable() { @Override public void run() { goSpools(); } }},
                 {R.drawable.ic_nav_multiace, I18n.t("Page web MultiACE"), new Runnable() { @Override public void run() { goWebMultiAce(); } }}});
         moreSection(root, sheet, I18n.t("Entretien et mises à jour"), new Object[][]{
@@ -1532,8 +1533,8 @@ public class MainActivity extends Activity {
         tile.setPadding(dp(10), dp(14), dp(10), dp(12));
         tile.setMinimumHeight(dp(wide ? 52 : 96));
         GradientDrawable card = new GradientDrawable();
-        card.setColor(Color.rgb(32, 36, 45));
-        card.setStroke(dp(1), Color.rgb(44, 49, 60));
+        card.setColor(Color.rgb(38, 40, 44));
+        card.setStroke(dp(1), Color.rgb(53, 56, 61));
         card.setCornerRadius(dp(16));
         tile.setBackground(new android.graphics.drawable.RippleDrawable(
                 ColorStateList.valueOf(Color.argb(60, 34, 179, 165)), card, null));
@@ -2523,7 +2524,7 @@ public class MainActivity extends Activity {
             info.append(I18n.t(" · couleur ")).append(tool.color);
         }
         info.append("\n").append(tool.aceFed
-                ? I18n.t("Alimentée par un ACE.")
+                ? I18n.t("Alimentée par une MMU.")
                 : tool.loadedKnown
                 ? (tool.loaded ? I18n.t("Filament chargé (capteur).")
                         : I18n.t("Aucun filament détecté (capteur)."))
@@ -2536,7 +2537,7 @@ public class MainActivity extends Activity {
         if (tool.aceFed) {
             new AlertDialog.Builder(this)
                     .setTitle(I18n.t("Tête T") + (head + 1))
-                    .setMessage(info + I18n.t("\n\nChargement et déchargement de cette tête se font dans l'onglet MultiACE, pour ne pas casser le flux ACE."))
+                    .setMessage(info + I18n.t("\n\nChargement et déchargement de cette tête se font dans l'onglet MultiACE, pour ne pas casser le flux MMU."))
                     .setNegativeButton(I18n.t("Fermer"), null)
                     .setPositiveButton(I18n.t("Ouvrir MultiACE"),
                             new android.content.DialogInterface.OnClickListener() {
@@ -2702,7 +2703,7 @@ public class MainActivity extends Activity {
                             || "paused".equals(fresh.state))) {
                         outcome = "T" + (head + 1) + I18n.t(" : couleur/matériau enregistrés dans l'application seulement (imprimante non modifiée : ")
                                 + (official ? I18n.t("bobine RFID reconnue")
-                                        : aceFed ? I18n.t("tête alimentée par un ACE")
+                                        : aceFed ? I18n.t("tête alimentée par une MMU")
                                         : I18n.t("impression en cours")) + ").";
                     } else {
                         String script;
@@ -2992,7 +2993,7 @@ public class MainActivity extends Activity {
         root.setBackground(bg);
         View handle = new View(this);
         GradientDrawable hbg = new GradientDrawable();
-        hbg.setColor(Color.rgb(70, 76, 88));
+        hbg.setColor(Color.rgb(76, 80, 87));
         hbg.setCornerRadius(dp(3));
         handle.setBackground(hbg);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(dp(40), dp(5));
@@ -3043,8 +3044,8 @@ public class MainActivity extends Activity {
         page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(14), dp(8), dp(14), dp(10));
         GradientDrawable card = new GradientDrawable();
-        card.setColor(Color.rgb(32, 36, 45));
-        card.setStroke(dp(1), Color.rgb(44, 49, 60));
+        card.setColor(Color.rgb(38, 40, 44));
+        card.setStroke(dp(1), Color.rgb(53, 56, 61));
         card.setCornerRadius(dp(16));
         page.setBackground(card);
         secs.add(new Object[]{icon, emoji, name, page});
@@ -3058,7 +3059,7 @@ public class MainActivity extends Activity {
             int[][] states = {{android.R.attr.state_checked}, {}};
             sw.setThumbTintList(new ColorStateList(states, new int[]{COLOR_ACCENT, Color.rgb(150, 156, 168)}));
             sw.setTrackTintList(new ColorStateList(states,
-                    new int[]{Color.argb(120, 34, 179, 165), Color.rgb(60, 66, 78)}));
+                    new int[]{Color.argb(120, 34, 179, 165), Color.rgb(53, 56, 61)}));
             sw.setPadding(0, dp(10), 0, dp(2));
         } else if (v instanceof Button && !(v instanceof android.widget.CompoundButton)) {
             Button b = (Button) v;
@@ -3066,7 +3067,7 @@ public class MainActivity extends Activity {
                     && ((android.graphics.drawable.ColorDrawable) b.getBackground()).getColor() == Color.TRANSPARENT
                     || !(b.getBackground() instanceof android.graphics.drawable.ColorDrawable)) {
                 GradientDrawable g = new GradientDrawable();
-                g.setColor(Color.rgb(40, 46, 58));
+                g.setColor(Color.rgb(38, 40, 44));
                 g.setCornerRadius(dp(12));
                 b.setBackground(g);
                 b.setTextColor(COLOR_TEXT);
@@ -3667,7 +3668,7 @@ public class MainActivity extends Activity {
             rowBg.setCornerRadius(dp(14));
             TextView label = new TextView(this);
             boolean isActive = active != null && active.id.equals(profile.id);
-            rowBg.setColor(isActive ? Color.argb(40, 34, 179, 165) : Color.rgb(40, 46, 58));
+            rowBg.setColor(isActive ? Color.argb(40, 34, 179, 165) : Color.rgb(38, 40, 44));
             if (isActive) {
                 rowBg.setStroke(dp(1), COLOR_ACCENT);
             }
@@ -3739,8 +3740,8 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp(14), dp(10), dp(14), dp(10));
         GradientDrawable addCard = new GradientDrawable();
-        addCard.setColor(Color.rgb(32, 36, 45));
-        addCard.setStroke(dp(1), Color.rgb(44, 49, 60));
+        addCard.setColor(Color.rgb(38, 40, 44));
+        addCard.setStroke(dp(1), Color.rgb(53, 56, 61));
         addCard.setCornerRadius(dp(16));
         layout.setBackground(addCard);
         TextView intro = new TextView(this);
@@ -3812,8 +3813,8 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp(14), dp(10), dp(14), dp(10));
         GradientDrawable card = new GradientDrawable();
-        card.setColor(Color.rgb(32, 36, 45));
-        card.setStroke(dp(1), Color.rgb(44, 49, 60));
+        card.setColor(Color.rgb(38, 40, 44));
+        card.setStroke(dp(1), Color.rgb(53, 56, 61));
         card.setCornerRadius(dp(16));
         layout.setBackground(card);
         TextView nameLabel = new TextView(this);

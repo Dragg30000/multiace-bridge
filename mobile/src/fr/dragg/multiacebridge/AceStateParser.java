@@ -989,7 +989,7 @@ final class AceStateParser {
     /** ACE_LOAD_HEAD HEAD=n ACE=n SLOT=n, indices 0-based (contrat). */
     static String loadCommand(int head, int ace, int slot) {
         checkIndex(I18n.t("tête"), head);
-        checkIndex("ACE", ace);
+        checkIndex("MMU", ace);
         checkIndex("emplacement", slot);
         return "ACE_LOAD_HEAD HEAD=" + head + " ACE=" + ace + " SLOT=" + slot;
     }

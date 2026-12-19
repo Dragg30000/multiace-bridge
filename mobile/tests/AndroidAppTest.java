@@ -24,6 +24,7 @@ public final class AndroidAppTest {
         bigCam();
         alerts();
         pickSpool();
+        printPrefs();
         smartSearch();
         slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
@@ -74,7 +75,7 @@ public final class AndroidAppTest {
                 SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_COLOR, 1, 1);
         check(b.keySet().toString().equals("[Noir et gris, Rouge et rose, Vert]"), "blocs par couleur : " + b.keySet());
         b = SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_PLACE, 1, 1);
-        check(b.keySet().toString().equals("[ACE 1, En stock]") && b.get("ACE 1").size() == 2, "blocs par emplacement : " + b.keySet());
+        check(b.keySet().toString().equals("[MMU 1, En stock]") && b.get("MMU 1").size() == 2, "blocs par emplacement : " + b.keySet());
         b = SpoolsLogic.blocks(st.spools, SpoolsLogic.SORT_WEIGHT, 1, 1);
         check(b.get("Du plus vide au plus plein").get(0).id.equals("4"), "du plus vide au plus plein");
         check(SpoolsLogic.filter(st.spools, SpoolsLogic.FILTER_LOW).size() == 0
@@ -159,6 +160,12 @@ public final class AndroidAppTest {
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
     }
 
+    static void printPrefs() {
+        check(PrintPrefs.prefsLine(true, false, true).equals("SET_PRINT_PREFERENCES BED_LEVEL=1 FLOW_CALIBRATE=0 TIME_LAPSE_CAMERA=1 FORCE=1"), "ligne des options");
+        check(PrintPrefs.transformLine("  set_print_preferences BED_LEVEL=0").startsWith("; Bridge disabled:"), "ancienne préférence neutralisée");
+        check(PrintPrefs.transformLine("G1 X10").equals("G1 X10"), "autres lignes intactes");
+    }
+
     static void pickSpool() {
         AceStateParser.State st = AceStateParser.parse(STATE);
         java.util.List<AceStateParser.Spool> order = SpoolsLogic.pickOrder(st.spools);
@@ -171,7 +178,7 @@ public final class AndroidAppTest {
         try {
             SpoolsLogic.assignSteps(st, "3", 0, 2);
         } catch (IllegalArgumentException e) {
-            refused = e.getMessage().contains("ACE 1, slot 1");
+            refused = e.getMessage().contains("MMU 1, slot 1");
         }
         check(refused, "bobine dans un slot plein ailleurs : refus expliqué");
         check(SpoolsLogic.assignJson(0, 1, null).equals("{\"name\":\"ACE_SPOOL_ASSIGN\",\"args\":{\"ACE\":0,\"SLOT\":1}}"),

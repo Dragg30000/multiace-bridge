@@ -77,16 +77,16 @@ final class FilesView extends LinearLayout {
         void onPrintStarted(String filename);
     }
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);        // #0B0D10
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);      // #171B21
-    private static final int COLOR_CARD_BORDER = Color.rgb(38, 43, 53);
-    private static final int COLOR_THUMB_BG = Color.rgb(35, 40, 51);
-    private static final int COLOR_DISABLED = Color.rgb(45, 50, 60);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
-    private static final int COLOR_BLUE = Color.rgb(47, 123, 255);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);        // #0B0D10
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);      // #171B21
+    private static final int COLOR_CARD_BORDER = Color.rgb(38, 40, 44);
+    private static final int COLOR_THUMB_BG = Color.rgb(38, 40, 44);
+    private static final int COLOR_DISABLED = Color.rgb(53, 56, 61);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
+    private static final int COLOR_BLUE = Color.rgb(34, 179, 165);
     private static final int COLOR_ORANGE = Color.rgb(34, 179, 165);
-    private static final int COLOR_GREEN = Color.rgb(52, 199, 123);
+    private static final int COLOR_GREEN = Color.rgb(34, 179, 165);
 
     private static final int MAX_RENDERED = 100;
     private static final String PREF_FILES_SORT = "files_sort";

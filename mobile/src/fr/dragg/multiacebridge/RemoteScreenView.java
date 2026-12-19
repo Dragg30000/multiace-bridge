@@ -36,10 +36,10 @@ final class RemoteScreenView extends FrameLayout {
         void onOpenFirmwareConfig();
     }
 
-    private static final int COLOR_BG = Color.rgb(5, 6, 7);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(184, 189, 199);
-    private static final int COLOR_ACCENT = Color.rgb(47, 123, 255);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(196, 199, 204);
+    private static final int COLOR_ACCENT = Color.rgb(34, 179, 165);
 
     /**
      * Cadence cible par défaut (onglet Écran) : ~5-6 images/s. Dans le

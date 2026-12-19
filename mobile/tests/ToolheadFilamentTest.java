@@ -115,7 +115,7 @@ public final class ToolheadFilamentTest {
         ToolheadFilamentLogic.decodeDeclared("9:#FFFFFF:PLA;garbage",
                 colors2, materials2);
         check("declared invalide ignoré", colors2[0].isEmpty());
-        check("label ace", "ACE".equals(
+        check("label ace", "MMU".equals(
                 ToolheadFilamentLogic.stateLabel(true, true, true, "ace")));
         check("label vide", "Vide".equals(
                 ToolheadFilamentLogic.stateLabel(false, true, false, "")));

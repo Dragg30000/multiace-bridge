@@ -32,7 +32,7 @@ final class ColorAssignmentLogic {
         boolean present;          // une bobine alimente la tête
         String material = "";
         String color = "";        // "#RRGGBB" ou ""
-        String sourceLabel = "";  // "ACE 1 · emplacement 3", I18n.t("chargé à la main")…
+        String sourceLabel = "";  // "MMU 1 · emplacement 3", I18n.t("chargé à la main")…
     }
 
     enum Warning { OK, ABSENT, MATERIAL_MISMATCH, UNKNOWN }
@@ -65,7 +65,7 @@ final class ColorAssignmentLogic {
                     spool.color = safe(toolhead.color);
                     if (toolhead.sourceAce >= 0
                             && toolhead.sourceSlot >= 0) {
-                        spool.sourceLabel = "ACE "
+                        spool.sourceLabel = "MMU "
                                 + state.displayIndex(toolhead.sourceAce)
                                 + I18n.t(" · emplacement ")
                                 + state.displayIndex(toolhead.sourceSlot);
@@ -127,7 +127,7 @@ final class ColorAssignmentLogic {
     static String spoolLine(HeadSpool spool) {
         String head = "T" + (spool.head + 1);
         if (!spool.stateKnown) {
-            return head + I18n.t(" : état ACE inconnu");
+            return head + I18n.t(" : état MMU inconnu");
         }
         if (!spool.present) {
             return head + I18n.t(" : aucune bobine");
@@ -155,7 +155,7 @@ final class ColorAssignmentLogic {
                         + (spool.head + 1) + I18n.t(" est en ") + spool.material
                         + I18n.t(" (températures du modèle).");
             case UNKNOWN:
-                return I18n.t("État ACE inconnu : vérifie la bobine sur T")
+                return I18n.t("État MMU inconnu : vérifie la bobine sur T")
                         + (spool.head + 1) + I18n.t(" avant d'imprimer.");
             default:
                 return "";

@@ -14,11 +14,11 @@ package fr.dragg.multiacebridge;
 final class ToolheadDrawingLogic {
 
     /** Tube neutre : couleur inconnue ou tête vide. */
-    static final int NEUTRAL_TUBE = 0xFF78828E;
+    static final int NEUTRAL_TUBE = 0xFF9A9EA6;
     /** Contour + libellé de la tête active (maquette). */
     static final int ACTIVE_ORANGE = 0xFF22B3A5;
     /** Contour d'une carte inactive. */
-    static final int INACTIVE_BORDER = 0xFF262A34;
+    static final int INACTIVE_BORDER = 0xFF26282C;
 
     private ToolheadDrawingLogic() {
     }

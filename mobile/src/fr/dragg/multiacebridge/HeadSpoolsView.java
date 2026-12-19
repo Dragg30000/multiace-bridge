@@ -25,9 +25,9 @@ final class HeadSpoolsView extends View {
     }
 
     private static final int TEAL = Color.rgb(34, 179, 165);
-    private static final int TRACK = Color.rgb(42, 46, 54);
-    private static final int HUB = Color.rgb(28, 30, 34);
-    private static final int RULE = Color.rgb(58, 63, 72);
+    private static final int TRACK = Color.rgb(53, 56, 61);
+    private static final int HUB = Color.rgb(34, 36, 40);
+    private static final int RULE = Color.rgb(76, 80, 87);
     private static final int CHALK = Color.rgb(233, 234, 236);
     private static final int FOG = Color.rgb(154, 158, 166);
     private static final int UNKNOWN = Color.rgb(138, 141, 145);

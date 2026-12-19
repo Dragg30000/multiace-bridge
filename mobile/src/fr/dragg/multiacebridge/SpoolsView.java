@@ -35,13 +35,13 @@ import java.util.Map;
  */
 final class SpoolsView extends ScrollView {
 
-    private static final int COLOR_BG = Color.rgb(11, 13, 16);
-    private static final int COLOR_CARD = Color.rgb(23, 27, 33);
-    private static final int COLOR_TEXT = Color.rgb(242, 243, 245);
-    private static final int COLOR_MUTED = Color.rgb(160, 166, 178);
+    private static final int COLOR_BG = Color.rgb(28, 29, 32);
+    private static final int COLOR_CARD = Color.rgb(38, 40, 44);
+    private static final int COLOR_TEXT = Color.rgb(233, 234, 236);
+    private static final int COLOR_MUTED = Color.rgb(154, 158, 166);
     private static final int TEAL = Color.rgb(34, 179, 165);
-    private static final int RED = Color.rgb(231, 76, 60);
-    private static final int TRACK = Color.rgb(42, 46, 54);
+    private static final int RED = Color.rgb(232, 105, 94);
+    private static final int TRACK = Color.rgb(53, 56, 61);
 
     private final LinearLayout content;
     private final LinearLayout sortRow;
@@ -103,12 +103,12 @@ final class SpoolsView extends ScrollView {
         final android.widget.EditText search = new android.widget.EditText(context);
         search.setSingleLine(true);
         search.setHint("🔎 " + I18n.t("rouge, PETG, elegoo, >500g, stock, ace2…"));
-        search.setHintTextColor(Color.rgb(110, 116, 128));
+        search.setHintTextColor(Color.rgb(154, 158, 166));
         search.setTextColor(COLOR_TEXT);
         search.setTextSize(15);
         search.setPadding(dp(14), dp(10), dp(14), dp(10));
         GradientDrawable sbg = rounded(COLOR_CARD, 14);
-        sbg.setStroke(dp(1), Color.rgb(58, 63, 72));
+        sbg.setStroke(dp(1), Color.rgb(76, 80, 87));
         search.setBackground(sbg);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
@@ -225,7 +225,7 @@ final class SpoolsView extends ScrollView {
                 addChoice(filterRow, m, SpoolsLogic.FILTER_MATERIAL + m, false);
             }
         }
-        addChoice(filterRow, I18n.t("Dans les ACE"), SpoolsLogic.FILTER_IN, false);
+        addChoice(filterRow, I18n.t("Dans les MMU"), SpoolsLogic.FILTER_IN, false);
         addChoice(filterRow, I18n.t("Presque vides"), SpoolsLogic.FILTER_LOW, false);
 
         list.removeAllViews();
@@ -296,7 +296,7 @@ final class SpoolsView extends ScrollView {
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
         d.setColor(rgb < 0 ? Color.rgb(119, 119, 119) : (0xFF000000 | rgb));
-        d.setStroke(dp(1), Color.rgb(90, 96, 108));
+        d.setStroke(dp(1), Color.rgb(122, 126, 134));
         dot.setBackground(d);
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(28), dp(28));
         dlp.rightMargin = dp(12);
@@ -575,7 +575,7 @@ final class SpoolsView extends ScrollView {
         c.setPadding(dp(12), dp(7), dp(12), dp(7));
         GradientDrawable bg = rounded(on ? TEAL : COLOR_CARD, 16);
         if (!on) {
-            bg.setStroke(dp(1), Color.rgb(58, 63, 72));
+            bg.setStroke(dp(1), Color.rgb(76, 80, 87));
         }
         c.setBackground(bg);
         return c;

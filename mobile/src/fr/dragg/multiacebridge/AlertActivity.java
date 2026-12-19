@@ -79,7 +79,7 @@ public final class AlertActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(Color.rgb(11, 13, 16));
+        scroll.setBackgroundColor(Color.rgb(28, 29, 32));
         box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(18), dp(24), dp(18), dp(24));
@@ -104,24 +104,24 @@ public final class AlertActivity extends Activity {
         String text = in.getStringExtra(EXTRA_TEXT);
         final String url = in.getStringExtra(EXTRA_URL);
 
-        TextView app = small(I18n.t("multiACE Bridge – Alerte"), Color.rgb(160, 166, 178));
+        TextView app = small(I18n.t("multiACE Bridge – Alerte"), Color.rgb(154, 158, 166));
         box.addView(app);
         TextView t = new TextView(this);
         t.setText((err ? "⚠ " : "✓ ") + (title == null ? "" : title));
-        t.setTextColor(err ? Color.rgb(255, 120, 100) : Color.rgb(46, 204, 113));
+        t.setTextColor(err ? Color.rgb(232, 105, 94) : Color.rgb(34, 179, 165));
         t.setTextSize(24);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(0, dp(6), 0, dp(6));
         box.addView(t);
         if (text != null && !text.isEmpty()) {
-            TextView m = small((err ? I18n.t("Message de la U1 :\n") : "") + text, Color.rgb(242, 243, 245));
+            TextView m = small((err ? I18n.t("Message de la U1 :\n") : "") + text, Color.rgb(233, 234, 236));
             m.setTextSize(16);
             box.addView(m);
         }
         if (in.getBooleanExtra(EXTRA_TEST, false)) {
-            box.addView(small(I18n.t("Ceci est un essai : rien ne se passe sur la U1."), Color.rgb(230, 162, 60)));
+            box.addView(small(I18n.t("Ceci est un essai : rien ne se passe sur la U1."), Color.rgb(240, 167, 60)));
         }
-        othersView = small("", Color.rgb(230, 162, 60));
+        othersView = small("", Color.rgb(240, 167, 60));
         box.addView(othersView);
         if (others > 0) {
             othersView.setText(others == 1 ? I18n.t("1 autre alerte") : others + I18n.t(" autres alertes"));
@@ -135,7 +135,7 @@ public final class AlertActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         pp.topMargin = dp(12);
         box.addView(photo, pp);
-        final TextView photoLabel = small("", Color.rgb(160, 166, 178));
+        final TextView photoLabel = small("", Color.rgb(154, 158, 166));
         box.addView(photoLabel);
         if (url != null && !url.isEmpty()) {
             new Thread(new Runnable() {
@@ -184,7 +184,7 @@ public final class AlertActivity extends Activity {
         });
         box.addView(open, full(8));
         box.addView(small(I18n.t("Cette fenêtre reste devant les autres jusqu’à ce que tu touches « J’ai vu »."),
-                Color.rgb(160, 166, 178)));
+                Color.rgb(154, 158, 166)));
 
         handler.removeCallbacks(repeat);
         if (err && !muted && AlertSounds.repeatErr(this)) {
@@ -233,9 +233,9 @@ public final class AlertActivity extends Activity {
         b.setText(text);
         b.setAllCaps(false);
         b.setTextSize(16);
-        b.setTextColor(primary ? Color.rgb(6, 32, 29) : Color.rgb(242, 243, 245));
+        b.setTextColor(primary ? Color.rgb(6, 32, 29) : Color.rgb(233, 234, 236));
         GradientDrawable g = new GradientDrawable();
-        g.setColor(primary ? Color.rgb(34, 179, 165) : Color.rgb(35, 41, 52));
+        g.setColor(primary ? Color.rgb(34, 179, 165) : Color.rgb(53, 56, 61));
         g.setCornerRadius(dp(12));
         b.setBackground(g);
         b.setGravity(Gravity.CENTER);

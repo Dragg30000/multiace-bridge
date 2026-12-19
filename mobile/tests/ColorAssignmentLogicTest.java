@@ -63,21 +63,21 @@ public final class ColorAssignmentLogicTest {
         check(heads[0].stateKnown && heads[0].present, "T1 presente");
         check("PLA".equals(heads[0].material)
                 && "#FF0000".equals(heads[0].color), "T1 PLA rouge");
-        check("ACE 1 · emplacement 3".equals(heads[0].sourceLabel),
+        check("MMU 1 · emplacement 3".equals(heads[0].sourceLabel),
                 "T1 source ACE: " + heads[0].sourceLabel);
         check(heads[1].stateKnown && !heads[1].present, "T2 vide connue");
         check(heads[2].present
-                && "ACE 2 · emplacement 1".equals(heads[2].sourceLabel),
+                && "MMU 2 · emplacement 1".equals(heads[2].sourceLabel),
                 "T3 source ACE 2");
         check(!heads[3].stateKnown && !heads[3].present,
                 "T4 sans donnee = inconnue, pas vide");
         check(ColorAssignmentLogic.spoolLine(heads[0])
-                .contains("T1 : ACE 1 · emplacement 3 · PLA #FF0000"),
+                .contains("T1 : MMU 1 · emplacement 3 · PLA #FF0000"),
                 "ligne bobine T1");
         check(ColorAssignmentLogic.spoolLine(heads[1])
                 .equals("T2 : aucune bobine"), "ligne T2 vide");
         check(ColorAssignmentLogic.spoolLine(heads[3])
-                .equals("T4 : état ACE inconnu"), "ligne T4 inconnue");
+                .equals("T4 : état MMU inconnu"), "ligne T4 inconnue");
     }
 
     private static void testResolveHeadsManualAndUnknown() {
