@@ -13,7 +13,15 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLCHAIN_DIR="${TOOLCHAIN_DIR:-$HOME/.bridge-mobile-toolchain}"
 VERSION_NAME="$(tr -d ' \r\n' < "$PROJECT_DIR/VERSION")"
 IFS=. read -r V_MAJ V_MIN V_PAT <<< "$VERSION_NAME"
-VERSION_CODE=$(( ${V_MAJ:-0} * 10000 + ${V_MIN:-0} * 100 + ${V_PAT:-0} ))
+VERSION_BASE=$(( ${V_MAJ:-0} * 10000 + ${V_MIN:-0} * 100 + ${V_PAT:-0} ))
+# Version d'essai : BUILD_NUMBER (numéro de construction GitHub) en 4e partie, « 1.0.2.7 » ;
+# vraie version : « 1.0.2 ». Le code de version suit (base × 1000 + construction, 999 pour la vraie).
+if [ -n "${BUILD_NUMBER:-}" ]; then
+    VERSION_NAME="$VERSION_NAME.$BUILD_NUMBER"
+    VERSION_CODE=$(( VERSION_BASE * 1000 + BUILD_NUMBER % 999 ))
+else
+    VERSION_CODE=$(( VERSION_BASE * 1000 + 999 ))
+fi
 OUTPUT_APK="${OUTPUT_APK:-$PROJECT_DIR/build/multiACE-Bridge-Mobile-$VERSION_NAME.apk}"
 KEYSTORE="${KEYSTORE:-$PROJECT_DIR/bridge-mobile.keystore}"
 KEYSTORE_PASS="${KEYSTORE_PASS:?Definir KEYSTORE_PASS dans l environnement}"

@@ -228,7 +228,9 @@ final class AppUpdateManager {
             }
             return;
         }
-        AppUpdateLogic.Release release = AppUpdateLogic.parseLatestMobile(body);
+        // Version d'essai (1.0.2.7) : les pré-versions d'essai comptent aussi.
+        AppUpdateLogic.Release release = AppUpdateLogic.parseLatestMobile(
+                body, AppUpdateLogic.isTestBuild(current));
         if (release == null
                 || !AppUpdateLogic.isNewer(release.tag, current)) {
             clearKnown(activity);

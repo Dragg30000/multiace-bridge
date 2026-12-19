@@ -4,7 +4,7 @@
 
 Application Android **non officielle** pour piloter une **Snapmaker U1** (firmware étendu paxx12 + **multiACE**) depuis le téléphone, dans l'esprit de **multiACE Bridge**, le plugin OrcaSlicer de ce dépôt. Par Dragg avec son ami Claude.
 
-> **Version d'essai.** Pas encore de release : l'APK d'essai est construit par GitHub (onglet *Actions*, artefact `multiACE-Bridge-Mobile`). Commence par une petite pièce, reste à côté de l'imprimante.
+> **Version d'essai.** Chaque version d'essai est publiée en **pré-version** `mobile-v1.0.2.N` (page *Releases* du dépôt, APK en pièce jointe) ; l'appli d'essai la propose toute seule à l'ouverture. Commence par une petite pièce, reste à côté de l'imprimante.
 
 ## D'où elle vient
 
@@ -32,7 +32,7 @@ Elle s'installe **à côté** de U1 Home (paquet `fr.dragg.multiacebridge`).
 
 `build.sh` construit, teste et signe l'APK sans Gradle (JDK 17, plateforme Android 35, build-tools 35.0.0 : ceux du système s'ils sont là, sinon téléchargés). Il télécharge le moteur de tranchage depuis la release v5.0.15 de Your One Slicer et vérifie son empreinte. Il faut une clé : `KEYSTORE` (fichier) et `KEYSTORE_PASS` (variable d'environnement, jamais dans le dépôt).
 
-Sur GitHub, le workflow `.github/workflows/mobile-apk.yml` construit l'APK d'essai à chaque modification de `mobile/`, signé avec une clé de test.
+Sur GitHub, le workflow `.github/workflows/mobile-apk.yml` construit l'APK d'essai à chaque modification de `mobile/` (branche `mobile`), signé avec une clé de test, et le publie en pré-version `mobile-v<version>.<construction>` : jamais « dernière version » du dépôt, jamais sur Orca Cloud.
 
 ---
 

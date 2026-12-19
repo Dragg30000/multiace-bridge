@@ -323,6 +323,19 @@ public final class BridgeMobileTest {
         check(AppUpdateLogic.parseLatestMobile("[" + rel("v0.70.4", "x.py", false, false) + "]") == null,
                 "seulement des releases du plugin : rien à proposer");
         check(AppUpdateLogic.parseLatestMobile("{\"message\":\"Not Found\"}") == null, "réponse inattendue : rien");
+        // versions d'essai : pré-versions « mobile-v1.0.2.N » acceptées par une appli d'essai seulement
+        String essais = "[" + rel("mobile-v1.0.2.4", "multiACE-Bridge-Mobile-1.0.2.4.apk", false, true) + ","
+                + rel("mobile-v1.0.2.6", "multiACE-Bridge-Mobile-1.0.2.6.apk", false, true) + ","
+                + rel("mobile-v1.0.2.5", "multiACE-Bridge-Mobile-1.0.2.5.apk", false, true) + ","
+                + rel("v0.70.4", "multiace_bridge_any.py", false, false) + "]";
+        check(AppUpdateLogic.isTestBuild("1.0.2.5") && !AppUpdateLogic.isTestBuild("1.0.2") && !AppUpdateLogic.isTestBuild("x"),
+                "version d'essai = 4 parties");
+        AppUpdateLogic.Release e = AppUpdateLogic.parseLatestMobile(essais, true);
+        check(e != null && e.tag.equals("mobile-v1.0.2.6") && AppUpdateLogic.isNewer(e.tag, "1.0.2.5")
+                && !AppUpdateLogic.isNewer(e.tag, "1.0.2.6"), "appli d'essai : dernière pré-version proposée");
+        check(AppUpdateLogic.parseLatestMobile(essais, false) == null, "vraie version : les pré-versions d'essai sont ignorées");
+        check(!AppUpdateLogic.isNewer("mobile-v1.0.2", "1.0.2.6") && AppUpdateLogic.isNewer("mobile-v1.1.0", "1.0.2.6"),
+                "une vraie 1.0.2 ne remplace pas l'essai 1.0.2.6 ; une 1.1.0, si");
         check(AppUpdateLogic.LATEST_RELEASE_URL.equals(
                 "https://api.github.com/repos/Dragg30000/multiace-bridge/releases?per_page=30"), "adresse des releases");
     }

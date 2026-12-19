@@ -164,7 +164,7 @@ final class AppUpdateLogic {
         if (!(parsed instanceof Map)) {
             return null;
         }
-        return releaseFrom((Map<?, ?>) parsed);
+        return releaseFrom((Map<?, ?>) parsed, false);
     }
 
     /**
@@ -174,6 +174,20 @@ final class AppUpdateLogic {
      * du plugin Bridge (tags « v0.70.x ») sont ignorées.
      */
     static Release parseLatestMobile(String json) {
+        return parseLatestMobile(json, false);
+    }
+
+    /**
+     * Version d'essai : numéro à 4 parties (« 1.0.2.7 », le 4e est le
+     * numéro de construction GitHub). Elle accepte aussi les
+     * pré-versions « mobile-v1.0.2.8 » publiées pour les essais.
+     */
+    static boolean isTestBuild(String version) {
+        int[] v = parseVersion(version);
+        return v != null && v.length == 4;
+    }
+
+    static Release parseLatestMobile(String json, boolean includePrerelease) {
         Object parsed;
         try {
             parsed = MiniJson.parse(json);
@@ -193,7 +207,7 @@ final class AppUpdateLogic {
                     || !((String) tag).startsWith(TAG_PREFIX)) {
                 continue;
             }
-            Release release = releaseFrom((Map<?, ?>) item);
+            Release release = releaseFrom((Map<?, ?>) item, includePrerelease);
             if (release == null || release.apkUrl.isEmpty()) {
                 continue;
             }
@@ -205,9 +219,9 @@ final class AppUpdateLogic {
         return best;
     }
 
-    private static Release releaseFrom(Map<?, ?> map) {
+    private static Release releaseFrom(Map<?, ?> map, boolean allowPrerelease) {
         if (Boolean.TRUE.equals(map.get("draft"))
-                || Boolean.TRUE.equals(map.get("prerelease"))) {
+                || (!allowPrerelease && Boolean.TRUE.equals(map.get("prerelease")))) {
             return null;
         }
         Release release = new Release();

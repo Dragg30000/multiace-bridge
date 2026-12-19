@@ -1,5 +1,7 @@
-# multiACE Bridge Mobile : construit, teste et signe l'APK d'essai à chaque modification de mobile/.
-# Aucune release, rien vers Orca Cloud : l'APK est un artefact du run (onglet Actions, 30 jours).
+# multiACE Bridge Mobile : construit, teste et signe l'APK d'essai à chaque modification de mobile/
+# (branche mobile), puis le publie en PRÉ-VERSION GitHub « mobile-v1.0.2.N » (N = numéro de construction)
+# pour que l'appli d'essai se mette à jour toute seule. Pré-version jamais marquée « dernière version »,
+# jamais envoyée sur Orca Cloud (et une release créée par le jeton du workflow ne lance aucun autre workflow).
 # Signé avec la clé d'essai publique de mobile/cle-essai/ (mot de passe « android », voir son LISEZMOI).
 name: Bridge Mobile (APK d'essai)
 
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -33,16 +35,47 @@ jobs:
           "$sdk" --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
           ls "$ANDROID_HOME/build-tools/35.0.0/aapt2" "$ANDROID_HOME/platforms/android-35/android.jar"
 
+      - name: Version
+        id: version
+        run: |
+          set -euo pipefail
+          base="$(tr -d ' \r\n' < mobile/VERSION)"
+          echo "name=$base.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
       - name: Build, test and sign
         env:
+          BUILD_NUMBER: ${{ github.run_number }}
           KEYSTORE: ${{ github.workspace }}/mobile/cle-essai/essai.keystore
           KEYSTORE_PASS: android
-          OUTPUT_APK: ${{ runner.temp }}/apk/multiACE-Bridge-Mobile-essai.apk
+          OUTPUT_APK: ${{ runner.temp }}/apk/multiACE-Bridge-Mobile-${{ steps.version.outputs.name }}.apk
         run: bash mobile/build.sh
 
       - uses: actions/upload-artifact@v4
         with:
           name: multiACE-Bridge-Mobile-essai
-          path: ${{ runner.temp }}/apk/multiACE-Bridge-Mobile-essai.apk
+          path: ${{ runner.temp }}/apk/*.apk
           retention-days: 30
           if-no-files-found: error
+
+      - name: Test pre-release (in-app update)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          set -euo pipefail
+          tag="mobile-v$VERSION_NAME"
+          apk="${{ runner.temp }}/apk/multiACE-Bridge-Mobile-$VERSION_NAME.apk"
+          {
+            echo "Version d'essai de multiACE Bridge Mobile (APK Android), construite et testée par GitHub."
+            echo "L'appli d'essai la propose toute seule. Pas une version du plugin OrcaSlicer."
+            echo
+            echo "Dernière modification :"
+            git log -1 --format=%B | head -c 3000
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" "$apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Bridge Mobile $VERSION_NAME (essai)" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease \
+            --latest=false
