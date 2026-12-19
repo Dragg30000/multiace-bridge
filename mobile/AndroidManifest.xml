@@ -55,6 +55,7 @@
       d'autres hôtes sont ouverts dans le navigateur. Voir README.md.
     -->
     <application
+        android:name=".BridgeApp"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"

@@ -47,9 +47,9 @@ final class ToolheadFilamentLogic {
 
     /** Palette déclarable : noms français + #RRGGBB. */
     static final String[] COLOR_NAMES = {
-            "Blanc", "Noir", "Gris", "Argent", "Rouge", "Orange",
-            "Jaune", "Vert vif", "Vert foncé", "Bleu", "Bleu foncé",
-            "Violet", "Rose", "Marron", "Beige", "Transparent"};
+            I18n.t("Blanc"), I18n.t("Noir"), I18n.t("Gris"), I18n.t("Argent"), I18n.t("Rouge"), I18n.t("Orange"),
+            I18n.t("Jaune"), I18n.t("Vert vif"), I18n.t("Vert foncé"), I18n.t("Bleu"), I18n.t("Bleu foncé"),
+            I18n.t("Violet"), I18n.t("Rose"), I18n.t("Marron"), I18n.t("Beige"), I18n.t("Transparent")};
     static final String[] COLOR_HEX = {
             "#FFFFFF", "#1A1A1A", "#8A8D93", "#C0C4CC", "#E53935",
             "#FB8C00", "#FDD835", "#43D17C", "#1E7B34", "#1E88E5",
@@ -123,30 +123,24 @@ final class ToolheadFilamentLogic {
                                 boolean loadedKnown, boolean loaded,
                                 boolean official) {
         if (aceFed) {
-            return "Cette tête est alimentée par un ACE : utilise "
-                    + "l'onglet MultiACE pour charger/décharger.";
+            return I18n.t("Cette tête est alimentée par un ACE : utilise l'onglet MultiACE pour charger/décharger.");
         }
         if ("printing".equals(printState) || "paused".equals(printState)) {
-            return "Impression en cours"
-                    + ("paused".equals(printState) ? " (en pause)" : "")
-                    + " : chargement/déchargement refusé pour ne pas "
-                    + "ruiner l'impression.";
+            return I18n.t("Impression en cours")
+                    + ("paused".equals(printState) ? I18n.t(" (en pause)") : "")
+                    + I18n.t(" : chargement/déchargement refusé pour ne pas ruiner l'impression.");
         }
         if (printState == null || printState.isEmpty()) {
-            return "État d'impression inconnu (imprimante injoignable ?) : "
-                    + "action refusée par sécurité.";
+            return I18n.t("État d'impression inconnu (imprimante injoignable ?) : action refusée par sécurité.");
         }
         if (action == ACTION_LOAD && loadedKnown && loaded) {
-            return "Un filament est déjà chargé dans cette tête : "
-                    + "décharge-le d'abord.";
+            return I18n.t("Un filament est déjà chargé dans cette tête : décharge-le d'abord.");
         }
         if (action == ACTION_UNLOAD && loadedKnown && !loaded) {
-            return "Aucun filament détecté dans cette tête : "
-                    + "rien à décharger.";
+            return I18n.t("Aucun filament détecté dans cette tête : rien à décharger.");
         }
         if (action == ACTION_DECLARE && official) {
-            return "Bobine Snapmaker reconnue par RFID : l'imprimante "
-                    + "garde sa couleur/matériau, rien à déclarer.";
+            return I18n.t("Bobine Snapmaker reconnue par RFID : l'imprimante garde sa couleur/matériau, rien à déclarer.");
         }
         return "";
     }
@@ -317,9 +311,9 @@ final class ToolheadFilamentLogic {
             return "ACE";
         }
         if (loadedKnown) {
-            return loaded ? "Chargé" : "Vide";
+            return loaded ? I18n.t("Chargé") : I18n.t("Vide");
         }
-        return "declared".equals(source) ? "Déclaré" : "";
+        return "declared".equals(source) ? I18n.t("Déclaré") : "";
     }
 
     private static boolean isHex(String value) {
@@ -334,7 +328,7 @@ final class ToolheadFilamentLogic {
 
     private static void checkHead(int head) {
         if (head < 0 || head > 3) {
-            throw new IllegalArgumentException("Tête hors limites : " + head);
+            throw new IllegalArgumentException(I18n.t("Tête hors limites : ") + head);
         }
     }
 }

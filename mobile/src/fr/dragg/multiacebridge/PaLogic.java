@@ -102,18 +102,17 @@ final class PaLogic {
 
     /** Texte court de la pastille. */
     static String badge(Double pa) {
-        return pa != null ? "✓ Calibrée" : "✗ Pas calibrée";
+        return pa != null ? I18n.t("✓ Calibrée") : I18n.t("✗ Pas calibrée");
     }
 
     /** Phrase d'explication (titre de la pastille dans Bridge). */
     static String detail(Double pa, boolean spoolBound) {
         if (pa != null) {
-            return "Déjà calibrée pour cette buse : PA " + String.format(java.util.Locale.ROOT, "%.4f", pa) + ".";
+            return I18n.t("Déjà calibrée pour cette buse : PA ") + String.format(java.util.Locale.ROOT, "%.4f", pa) + ".";
         }
         if (!spoolBound) {
-            return "Pas encore calibrée : aucune bobine de « Mes bobines » n'est liée à cette voie, "
-                    + "le PA mesuré ne sera pas gardé.";
+            return I18n.t("Pas encore calibrée : aucune bobine de « Mes bobines » n'est liée à cette voie, le PA mesuré ne sera pas gardé.");
         }
-        return "Pas encore calibrée pour cette buse.";
+        return I18n.t("Pas encore calibrée pour cette buse.");
     }
 }

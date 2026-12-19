@@ -261,11 +261,11 @@ final class MakerWorldLogic {
         String summaryText() {
             if (!ok) {
                 return error == null || error.isEmpty()
-                        ? "Aucune estimation dans le G-code." : error;
+                        ? I18n.t("Aucune estimation dans le G-code.") : error;
             }
             StringBuilder sb = new StringBuilder();
             if (estimatedSeconds > 0) {
-                sb.append("Temps estimé : ")
+                sb.append(I18n.t("Temps estimé : "))
                         .append(formatDuration(estimatedSeconds));
             }
             if (filamentMm > 0 || filamentGrams > 0) {
@@ -292,30 +292,29 @@ final class MakerWorldLogic {
                 if (sb.length() > 0) {
                     sb.append("\n");
                 }
-                sb.append("Filaments utilisés : ")
+                sb.append(I18n.t("Filaments utilisés : "))
                         .append(filamentCount);
             }
             return sb.length() == 0
-                    ? "Aucune estimation dans le G-code."
+                    ? I18n.t("Aucune estimation dans le G-code.")
                     : sb.toString();
         }
     }
 
     private static final Pattern TIME_TOTAL = Pattern.compile(
-            "total estimated time\\s*[:=]\\s*([^;\\n]+)",
+            I18n.t("total estimated time\\s*[:=]\\s*([^;\\n]+)"),
             Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME_ESTIMATED = Pattern.compile(
-            "estimated printing time[^=:\\n]*[:=]\\s*([^;\\n]+)",
+            I18n.t("estimated printing time[^=:\\n]*[:=]\\s*([^;\\n]+)"),
             Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME_MODEL = Pattern.compile(
-            "model printing time\\s*[:=]\\s*([^;\\n]+)",
+            I18n.t("model printing time\\s*[:=]\\s*([^;\\n]+)"),
             Pattern.CASE_INSENSITIVE);
     private static final Pattern FILAMENT_USED = Pattern.compile(
-            "filament used \\[(mm|g)\\]\\s*[:=]\\s*([0-9.,\\s]+)",
+            I18n.t("filament used \\[(mm|g)\\]\\s*[:=]\\s*([0-9.,\\s]+)"),
             Pattern.CASE_INSENSITIVE);
     private static final Pattern FILAMENT_TOTAL = Pattern.compile(
-            "total filament (?:used|length|weight) \\[(mm|g)\\]"
-                    + "\\s*[:=]\\s*([0-9.]+)",
+            I18n.t("total filament (?:used|length|weight) \\[(mm|g)\\]\\s*[:=]\\s*([0-9.]+)"),
             Pattern.CASE_INSENSITIVE);
     private static final Pattern FILAMENT_LIST = Pattern.compile(
             "filament_(?:colour|color|type)\\s*[:=]\\s*([^\\n]+)",
@@ -332,7 +331,7 @@ final class MakerWorldLogic {
     static GcodeSummary analyzeGcode(String headText) {
         GcodeSummary summary = new GcodeSummary();
         if (headText == null || headText.trim().isEmpty()) {
-            summary.error = "G-code vide ou illisible.";
+            summary.error = I18n.t("G-code vide ou illisible.");
             return summary;
         }
         String text = headText;
@@ -413,8 +412,7 @@ final class MakerWorldLogic {
                 || summary.filamentMm > 0 || summary.filamentGrams > 0
                 || summary.filamentCount > 0;
         if (!summary.ok) {
-            summary.error = "Aucune estimation trouvée dans"
-                    + " l'en-tête du G-code.";
+            summary.error = I18n.t("Aucune estimation trouvée dans l'en-tête du G-code.");
         }
         return summary;
     }

@@ -21,8 +21,8 @@ final class SpoolsLogic {
 
     static final int LOW_GRAMS = 60;
 
-    static final String[] GROUPS = {"Noir et gris", "Blanc et beige", "Rouge et rose",
-            "Orange et jaune", "Vert", "Bleu et violet", "Marron", "Couleur inconnue"};
+    static final String[] GROUPS = {I18n.t("Noir et gris"), I18n.t("Blanc et beige"), I18n.t("Rouge et rose"),
+            I18n.t("Orange et jaune"), I18n.t("Vert"), I18n.t("Bleu et violet"), I18n.t("Marron"), I18n.t("Couleur inconnue")};
 
     static final String SORT_COLOR = "color";
     static final String SORT_PLACE = "place";
@@ -202,7 +202,7 @@ final class SpoolsLogic {
                     stock.add(sp);
                 }
             }
-            put(out, "Sur les chargeurs de la U1", feeders);
+            put(out, I18n.t("Sur les chargeurs de la U1"), feeders);
             Collections.sort(stock, new Comparator<AceStateParser.Spool>() {
                 @Override public int compare(AceStateParser.Spool a, AceStateParser.Spool b) {
                     int c = Integer.compare(group(a.color), group(b.color));
@@ -220,7 +220,7 @@ final class SpoolsLogic {
                     return c != 0 ? c : Integer.compare(idNum(a), idNum(b));
                 }
             });
-            put(out, "Du plus vide au plus plein", l);
+            put(out, I18n.t("Du plus vide au plus plein"), l);
         } else {
             for (int i = 0; i < GROUPS.length; i++) {
                 List<AceStateParser.Spool> l = new ArrayList<>();
@@ -247,7 +247,7 @@ final class SpoolsLogic {
     static String title(AceStateParser.Spool sp) {
         String c = BridgeColors.name(sp.color);
         if (c.isEmpty()) {
-            c = "Couleur inconnue";
+            c = I18n.t("Couleur inconnue");
         }
         return sp.name.isEmpty() ? c : c + " · " + sp.name;
     }
@@ -261,7 +261,7 @@ final class SpoolsLogic {
             }
         }
         if (sb.length() == 0) {
-            sb.append("matière inconnue");
+            sb.append(I18n.t("matière inconnue"));
         }
         sb.append(" · ");
         if (sp.inAce()) {
@@ -269,7 +269,7 @@ final class SpoolsLogic {
         } else if (sp.feederHead >= 0) {
             sb.append("chargeur U1 → T").append(sp.feederHead + 1);
         } else {
-            sb.append("en stock");
+            sb.append(I18n.t("en stock"));
         }
         return sb.toString();
     }
@@ -277,16 +277,16 @@ final class SpoolsLogic {
     /** PA mémorisés lisibles : « 0.4 mm standard = 0.0350 ». */
     static String paSummary(AceStateParser.Spool sp) {
         if (sp.paMatrix.isEmpty()) {
-            return "pas encore de PA mémorisé";
+            return I18n.t("pas encore de PA mémorisé");
         }
-        StringBuilder sb = new StringBuilder("PA mémorisé : ");
+        StringBuilder sb = new StringBuilder(I18n.t("PA mémorisé : "));
         boolean first = true;
         for (Map.Entry<String, Double> e : sp.paMatrix.entrySet()) {
             if (!first) {
                 sb.append(", ");
             }
             first = false;
-            sb.append(e.getKey().replaceFirst("_", " mm ").replace("high_flow", "haut débit"))
+            sb.append(e.getKey().replaceFirst("_", " mm ").replace("high_flow", I18n.t("haut débit")))
                     .append(" = ").append(String.format(Locale.ROOT, "%.4f", e.getValue()));
         }
         return sb.toString();
@@ -333,10 +333,10 @@ final class SpoolsLogic {
     static String addJson(String colorHex, String material, String brand, String label, Integer grams) {
         String c = colorHex == null ? "" : colorHex.trim();
         if (!c.matches("#[0-9a-fA-F]{6}")) {
-            throw new IllegalArgumentException("Couleur invalide.");
+            throw new IllegalArgumentException(I18n.t("Couleur invalide."));
         }
         if (grams != null && (grams < 0 || grams > 10000)) {
-            throw new IllegalArgumentException("Poids invalide : entre 0 et 10000 g.");
+            throw new IllegalArgumentException(I18n.t("Poids invalide : entre 0 et 10000 g."));
         }
         Map<String, Object> args = new LinkedHashMap<>();
         String m = gcodeSafe(material, 16).toUpperCase(Locale.ROOT);
@@ -359,17 +359,17 @@ final class SpoolsLogic {
     /** ACE_SPOOL_SET : nom et/ou poids d'une bobine ; null si rien à changer. */
     static String setJson(String id, String label, Integer grams) {
         if (id == null || !id.matches("[0-9]+")) {
-            throw new IllegalArgumentException("Bobine inconnue.");
+            throw new IllegalArgumentException(I18n.t("Bobine inconnue."));
         }
         if (grams != null && (grams < 0 || grams > 10000)) {
-            throw new IllegalArgumentException("Poids invalide : entre 0 et 10000 g.");
+            throw new IllegalArgumentException(I18n.t("Poids invalide : entre 0 et 10000 g."));
         }
         Map<String, Object> args = new LinkedHashMap<>();
         args.put("ID", id);
         if (label != null) {
             String l = gcodeSafe(label, 40);
             if (l.isEmpty()) {
-                throw new IllegalArgumentException("Donne un nom à la bobine (le nom ne peut pas être vidé).");
+                throw new IllegalArgumentException(I18n.t("Donne un nom à la bobine (le nom ne peut pas être vidé)."));
             }
             args.put("LABEL", l);
         }

@@ -988,7 +988,7 @@ final class AceStateParser {
 
     /** ACE_LOAD_HEAD HEAD=n ACE=n SLOT=n, indices 0-based (contrat). */
     static String loadCommand(int head, int ace, int slot) {
-        checkIndex("tête", head);
+        checkIndex(I18n.t("tête"), head);
         checkIndex("ACE", ace);
         checkIndex("emplacement", slot);
         return "ACE_LOAD_HEAD HEAD=" + head + " ACE=" + ace + " SLOT=" + slot;
@@ -996,14 +996,14 @@ final class AceStateParser {
 
     /** ACE_UNLOAD_HEAD HEAD=n, indice 0-based (contrat). */
     static String unloadCommand(int head) {
-        checkIndex("tête", head);
+        checkIndex(I18n.t("tête"), head);
         return "ACE_UNLOAD_HEAD HEAD=" + head;
     }
 
     private static void checkIndex(String label, int value) {
         if (value < 0 || value > 3) {
             throw new IllegalArgumentException(
-                    "Indice " + label + " hors limites : " + value);
+                    "Indice " + label + I18n.t(" hors limites : ") + value);
         }
     }
 
@@ -1090,25 +1090,25 @@ final class AceStateParser {
     static String slotStateLabel(String state) {
         String s = state == null ? "" : state.toLowerCase(Locale.ROOT);
         if ("empty".equals(s) || "none".equals(s) || "absent".equals(s)) {
-            return "Vide";
+            return I18n.t("Vide");
         }
         if ("ready".equals(s) || "available".equals(s) || "ok".equals(s)) {
-            return "Prêt";
+            return I18n.t("Prêt");
         }
         if ("loaded".equals(s)) {
-            return "Chargé";
+            return I18n.t("Chargé");
         }
         if ("present".equals(s)) {
-            return "Présent";
+            return I18n.t("Présent");
         }
         if ("feeding".equals(s) || "loading".equals(s)) {
             return "Chargement…";
         }
         if ("retracting".equals(s) || "unloading".equals(s)) {
-            return "Déchargement…";
+            return I18n.t("Déchargement…");
         }
         if ("error".equals(s) || "fault".equals(s)) {
-            return "Erreur";
+            return I18n.t("Erreur");
         }
         return state == null ? "" : state;
     }
@@ -1119,10 +1119,10 @@ final class AceStateParser {
             return "RFID";
         }
         if ("override".equals(s) || "manual".equals(s) || "user".equals(s)) {
-            return "Saisi à la main";
+            return I18n.t("Saisi à la main");
         }
         if ("derived".equals(s) || "inherited".equals(s)) {
-            return "Déduit (à vérifier)";
+            return I18n.t("Déduit (à vérifier)");
         }
         return source == null ? "" : source;
     }

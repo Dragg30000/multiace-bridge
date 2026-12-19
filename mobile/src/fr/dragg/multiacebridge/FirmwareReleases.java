@@ -67,11 +67,11 @@ final class FirmwareReleases {
         String kindLabel() {
             switch (kind()) {
                 case DEVELOP:
-                    return "Développement (rolling/develop)";
+                    return I18n.t("Développement (rolling/develop)");
                 case PRERELEASE:
-                    return "Pré-version";
+                    return I18n.t("Pré-version");
                 default:
-                    return "Version stable";
+                    return I18n.t("Version stable");
             }
         }
 
@@ -125,7 +125,7 @@ final class FirmwareReleases {
     static List<Release> parse(String json) {
         Object root = MiniJson.parse(json);
         if (!(root instanceof List)) {
-            throw new IllegalArgumentException("releases: tableau attendu");
+            throw new IllegalArgumentException(I18n.t("releases: tableau attendu"));
         }
         List<Release> releases = new ArrayList<>();
         for (Object entry : (List<?>) root) {

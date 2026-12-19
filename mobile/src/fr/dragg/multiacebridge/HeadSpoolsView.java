@@ -46,7 +46,7 @@ final class HeadSpoolsView extends View {
         super(context);
         setClickable(true);
         setFocusable(true);
-        setContentDescription("Filament des têtes T1 à T4, toucher une tête");
+        setContentDescription(I18n.t("Filament des têtes T1 à T4, toucher une tête"));
     }
 
     void setListener(Listener listener) {

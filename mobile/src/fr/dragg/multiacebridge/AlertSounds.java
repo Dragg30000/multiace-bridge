@@ -26,8 +26,8 @@ final class AlertSounds {
 
     /** Identifiants et noms, dans l'ordre du choix (comme Bridge, « Son du téléphone » au lieu de Windows). */
     static final String[][] SOUNDS = {
-            {"fanfare", "Fanfare 8-bit"}, {"tada", "Ta-da !"}, {"trombone", "Trombone triste"},
-            {"boing", "Boing boing"}, {"phone", "Son du téléphone"}, {"none", "Aucun son"}};
+            {"fanfare", "Fanfare 8-bit"}, {"tada", "Ta-da !"}, {"trombone", I18n.t("Trombone triste")},
+            {"boing", I18n.t("Boing boing")}, {"phone", I18n.t("Son du téléphone")}, {"none", I18n.t("Aucun son")}};
 
     /** Tommy, 14/12 : fanfare à la fin, trombone pour les erreurs. */
     static final String DEFAULT_DONE = "fanfare";

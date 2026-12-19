@@ -105,7 +105,7 @@ final class FilesParser {
         Object root = MiniJson.parse(json);
         List<Object> entries = extractEntries(root);
         if (entries == null) {
-            throw new IllegalArgumentException("liste de fichiers: forme inattendue");
+            throw new IllegalArgumentException(I18n.t("liste de fichiers: forme inattendue"));
         }
         List<GcodeFile> files = new ArrayList<>();
         for (Object entry : entries) {
@@ -183,7 +183,7 @@ final class FilesParser {
         Object root = MiniJson.parse(json);
         Map<String, Object> map = extractMetadataMap(root);
         if (map == null) {
-            throw new IllegalArgumentException("métadonnées: forme inattendue");
+            throw new IllegalArgumentException(I18n.t("métadonnées: forme inattendue"));
         }
         Metadata metadata = new Metadata();
         metadata.estimatedTimeSeconds =
@@ -325,7 +325,7 @@ final class FilesParser {
             switch (this) {
                 case NAME: return "Nom";
                 case SIZE: return "Taille";
-                default: return "Récents";
+                default: return I18n.t("Récents");
             }
         }
     }

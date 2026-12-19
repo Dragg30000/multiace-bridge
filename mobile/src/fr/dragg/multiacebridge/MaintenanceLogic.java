@@ -89,11 +89,11 @@ final class MaintenanceLogic {
      */
     static State defaultState(long nowMillis) {
         State state = new State();
-        state.reminders.add(reminder("plateau", "Nettoyage du plateau",
+        state.reminders.add(reminder("plateau", I18n.t("Nettoyage du plateau"),
                 ThresholdType.HOURS, 20, nowMillis));
-        state.reminders.add(reminder("buses", "Vérification des buses",
+        state.reminders.add(reminder("buses", I18n.t("Vérification des buses"),
                 ThresholdType.HOURS, 50, nowMillis));
-        state.reminders.add(reminder("axes", "Graissage des axes",
+        state.reminders.add(reminder("axes", I18n.t("Graissage des axes"),
                 ThresholdType.HOURS, 100, nowMillis));
         return state;
     }
@@ -269,17 +269,17 @@ final class MaintenanceLogic {
         }
         StringBuilder label = new StringBuilder();
         if (!state.deletedHistoryUids.isEmpty()) {
-            label.append("Compteurs conservés : ")
+            label.append(I18n.t("Compteurs conservés : "))
                     .append(state.deletedHistoryUids.size())
                     .append(state.deletedHistoryUids.size() > 1
-                            ? " impressions supprimées incluses"
-                            : " impression supprimée incluse");
+                            ? I18n.t(" impressions supprimées incluses")
+                            : I18n.t(" impression supprimée incluse"));
         }
         if (state.manualAdjustHours > 0 || state.manualAdjustCount > 0) {
             if (label.length() > 0) {
                 label.append(" · ");
             }
-            label.append("ajustement manuel +")
+            label.append(I18n.t("ajustement manuel +"))
                     .append(formatHours(state.manualAdjustHours))
                     .append(" / +").append(state.manualAdjustCount)
                     .append(" impression(s)");
@@ -304,8 +304,8 @@ final class MaintenanceLogic {
                 ? String.valueOf((long) threshold)
                 : String.format(java.util.Locale.FRANCE, "%.1f", threshold);
         return reminder.type == ThresholdType.DAYS
-                ? "tous les " + value + " jours"
-                : "toutes les " + value + " h d'impression";
+                ? I18n.t("tous les ") + value + " jours"
+                : I18n.t("toutes les ") + value + " h d'impression";
     }
 
     // ------------------------------------------------------ Sérialisation

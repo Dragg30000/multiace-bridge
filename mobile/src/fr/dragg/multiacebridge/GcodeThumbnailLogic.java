@@ -57,14 +57,14 @@ final class GcodeThumbnailLogic {
         StringBuilder out = new StringBuilder();
         // Taille déclarée = longueur du base64 (format Prusa/
         // Orca lu par Moonraker), surtout pas png.length.
-        out.append("; thumbnail begin ").append(width).append('x')
+        out.append(I18n.t("; thumbnail begin ")).append(width).append('x')
                 .append(height).append(' ').append(b64.length())
                 .append('\n');
         for (int i = 0; i < b64.length(); i += 76) {
             out.append("; ").append(b64, i,
                     Math.min(b64.length(), i + 76)).append('\n');
         }
-        out.append("; thumbnail end\n");
+        out.append(I18n.t("; thumbnail end\n"));
         return out.toString();
     }
 

@@ -15,7 +15,7 @@ final class BigCamLogic {
     }
 
     static final String[] VERBS = {"light", "exhaust", "inner", "enclosure_off", "speed", "flow", "fan", "babystep"};
-    static final String[] MODES = {"Repos", "Refroidir la chambre", "Préchauffer la chambre", "Chambre chaude"};
+    static final String[] MODES = {I18n.t("Repos"), I18n.t("Refroidir la chambre"), I18n.t("Préchauffer la chambre"), I18n.t("Chambre chaude")};
     static final double BABYSTEP = 0.05;
 
     static final class Control {
@@ -144,13 +144,13 @@ final class BigCamLogic {
             known |= v.equals(verb);
         }
         if (!known) {
-            throw new IllegalArgumentException("commande inconnue");
+            throw new IllegalArgumentException(I18n.t("commande inconnue"));
         }
         if ("enclosure_off".equals(verb)) {
             return "{\"verb\":\"enclosure_off\"}";
         }
         if (Double.isNaN(value) || Double.isInfinite(value) || Math.abs(value) > 1000) {
-            throw new IllegalArgumentException("valeur invalide");
+            throw new IllegalArgumentException(I18n.t("valeur invalide"));
         }
         if ("babystep".equals(verb)) {
             value = Math.max(-BABYSTEP, Math.min(BABYSTEP, value));
@@ -164,7 +164,7 @@ final class BigCamLogic {
             Map<String, Object> m = AceStateParser.asMap(MiniJson.parse(json));
             if (m != null && Boolean.FALSE.equals(m.get("ok"))) {
                 String d = str(m.get("detail"));
-                return d.isEmpty() ? "refusé" : d;
+                return d.isEmpty() ? I18n.t("refusé") : d;
             }
         } catch (RuntimeException ignored) {
             // réponse vide ou non JSON : acceptée

@@ -147,8 +147,7 @@ final class ServerConfig {
         }
         if ("print_task_config".equals(objectName)) {
             // Filament par tête (couleur/matériau/état) de l'écran.
-            return "filament_exist,filament_type,filament_sub_type,"
-                    + "filament_vendor,filament_color_rgba,filament_official";
+            return "filament_exist,filament_type,filament_sub_type,filament_vendor,filament_color_rgba,filament_official";
         }
         if ("heater_bed".equals(objectName)
                 || PrinterStatus.isExtruderName(objectName)

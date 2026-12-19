@@ -141,7 +141,7 @@ final class MoonrakerUpload {
             boolean compress, Progress progress) throws Exception {
         long size = file.length();
         if (!ufpWanted(origin, size, compress, System.currentTimeMillis())) {
-            stage(progress, "Envoi à l’imprimante");
+            stage(progress, I18n.t("Envoi à l’imprimante"));
             return upload(origin, file, file.getName(), progress);
         }
         String stem = stem(file.getName());
@@ -149,17 +149,17 @@ final class MoonrakerUpload {
         try {
             long zsize;
             try {
-                stage(progress, "Compression du fichier");
+                stage(progress, I18n.t("Compression du fichier"));
                 zsize = makeUfp(file, ufp, progress);
             } catch (Exception e) {       // place, mémoire… : envoi normal
-                stage(progress, "Envoi à l’imprimante");
+                stage(progress, I18n.t("Envoi à l’imprimante"));
                 return upload(origin, file, file.getName(), progress);
             }
             if (zsize > size * 0.9) {     // presque rien à gagner
-                stage(progress, "Envoi à l’imprimante");
+                stage(progress, I18n.t("Envoi à l’imprimante"));
                 return upload(origin, file, file.getName(), progress);
             }
-            stage(progress, "Envoi compressé (" + megabytes(size) + " → "
+            stage(progress, I18n.t("Envoi compressé (") + megabytes(size) + " → "
                     + megabytes(zsize) + " Mo)");
             Result zipped = upload(origin, ufp, stem + ".ufp", progress);
             if (!zipped.ok) {
@@ -167,7 +167,7 @@ final class MoonrakerUpload {
                     return zipped;        // imprimante injoignable
                 }
                 markUfpBad(origin, System.currentTimeMillis());
-                stage(progress, "Envoi à l’imprimante");
+                stage(progress, I18n.t("Envoi à l’imprimante"));
                 return upload(origin, file, file.getName(), progress);
             }
             Long remote = remoteSize(origin, stem + ".gcode");
@@ -178,7 +178,7 @@ final class MoonrakerUpload {
             }
             // pas dézippé, ou pas en entier : envoi normal
             markUfpBad(origin, System.currentTimeMillis());
-            stage(progress, "Envoi à l’imprimante");
+            stage(progress, I18n.t("Envoi à l’imprimante"));
             return upload(origin, file, file.getName(), progress);
         } finally {
             if (ufp.exists() && !ufp.delete()) {
@@ -232,26 +232,21 @@ final class MoonrakerUpload {
 
     static byte[] inboxHead(String boundary, String filename)
             throws Exception {
-        return ("--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"file\"; filename=\""
-                + safeFilename(filename) + "\"\r\n"
-                + "Content-Type: application/octet-stream\r\n\r\n")
+        return ("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\""
+                + safeFilename(filename) + "\"\r\nContent-Type: application/octet-stream\r\n\r\n")
                 .getBytes("UTF-8");
     }
 
     /** Message clair pour les refus de la boîte d'arrivée de multiACE. */
     static String inboxErrorFr(int code, String serverMessage) {
         if (code == 409) {
-            return "multiACE refuse ce fichier : il est déjà préparé par "
-                    + "multiACE. Envoie le G-code d’origine du tranchage.";
+            return I18n.t("multiACE refuse ce fichier : il est déjà préparé par multiACE. Envoie le G-code d’origine du tranchage.");
         }
         if (code == 413) {
-            return "Fichier trop gros pour la boîte d’arrivée de multiACE "
-                    + "(réglable dans ace.cfg : inbox_max_mb).";
+            return I18n.t("Fichier trop gros pour la boîte d’arrivée de multiACE (réglable dans ace.cfg : inbox_max_mb).");
         }
         if (code == 404) {
-            return "La page multiACE de la U1 ne connaît pas l’envoi "
-                    + "direct (« Send to multiACE ») : mets multiACE à jour.";
+            return I18n.t("La page multiACE de la U1 ne connaît pas l’envoi direct (« Send to multiACE ») : mets multiACE à jour.");
         }
         return errorFr(code, serverMessage);
     }
@@ -264,7 +259,7 @@ final class MoonrakerUpload {
         byte[] head = inboxHead(boundary, file.getName());
         byte[] tail = multipartTail(boundary);
         long total = head.length + file.length() + tail.length;
-        stage(progress, "Envoi au Preflight de multiACE");
+        stage(progress, I18n.t("Envoi au Preflight de multiACE"));
         HttpURLConnection connection = (HttpURLConnection) new URL(
                 origin + INBOX_PATH).openConnection(Proxy.NO_PROXY);
         connection.setConnectTimeout(10000);
@@ -325,16 +320,8 @@ final class MoonrakerUpload {
 
     static byte[] multipartHead(String boundary, String filename)
             throws Exception {
-        String head = "--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"root\"\r\n\r\n"
-                + "gcodes\r\n"
-                + "--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"print\"\r\n\r\n"
-                + "false\r\n"
-                + "--" + boundary + "\r\n"
-                + "Content-Disposition: form-data; name=\"file\"; filename=\""
-                + safeFilename(filename) + "\"\r\n"
-                + "Content-Type: application/octet-stream\r\n\r\n";
+        String head = "--" + boundary + "\r\nContent-Disposition: form-data; name=\"root\"\r\n\r\ngcodes\r\n--" + boundary + "\r\nContent-Disposition: form-data; name=\"print\"\r\n\r\nfalse\r\n--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\""
+                + safeFilename(filename) + "\"\r\nContent-Type: application/octet-stream\r\n\r\n";
         return head.getBytes("UTF-8");
     }
 
@@ -369,30 +356,25 @@ final class MoonrakerUpload {
     static String errorFr(int code, String serverMessage) {
         String base;
         if (code == 401 || code == 403) {
-            base = "Envoi refusé : l’imprimante demande une "
-                    + "autorisation (HTTP " + code + ").";
+            base = I18n.t("Envoi refusé : l’imprimante demande une autorisation (HTTP ") + code + ").";
         } else if (code == 404) {
-            base = "Envoi refusé : service d’envoi introuvable sur "
-                    + "l’imprimante (HTTP 404).";
+            base = I18n.t("Envoi refusé : service d’envoi introuvable sur l’imprimante (HTTP 404).");
         } else if (code == 411) {
-            base = "Envoi refusé : taille du fichier non annoncée "
-                    + "(HTTP 411). Réessaie avec cette version.";
+            base = I18n.t("Envoi refusé : taille du fichier non annoncée (HTTP 411). Réessaie avec cette version.");
         } else if (code == 413) {
-            base = "Envoi refusé : fichier trop gros pour "
-                    + "l’imprimante (HTTP 413).";
+            base = I18n.t("Envoi refusé : fichier trop gros pour l’imprimante (HTTP 413).");
         } else if (code == 507) {
-            base = "Envoi refusé : plus de place sur l’imprimante "
-                    + "(HTTP 507). Supprime de vieux fichiers.";
+            base = I18n.t("Envoi refusé : plus de place sur l’imprimante (HTTP 507). Supprime de vieux fichiers.");
         } else if (code >= 500) {
-            base = "Envoi refusé : erreur de l’imprimante (HTTP "
+            base = I18n.t("Envoi refusé : erreur de l’imprimante (HTTP ")
                     + code + ").";
         } else if (code > 0) {
-            base = "Envoi refusé par l’imprimante (HTTP " + code + ").";
+            base = I18n.t("Envoi refusé par l’imprimante (HTTP ") + code + ").";
         } else {
-            base = "Envoi impossible : pas de réponse de l’imprimante.";
+            base = I18n.t("Envoi impossible : pas de réponse de l’imprimante.");
         }
         if (serverMessage != null && !serverMessage.isEmpty()) {
-            base += " Message de l’imprimante : " + serverMessage;
+            base += I18n.t(" Message de l’imprimante : ") + serverMessage;
         }
         return base;
     }
@@ -401,12 +383,12 @@ final class MoonrakerUpload {
     static String diagnostic(String filename, long fileBytes, int code,
             String serverMessage, String exception) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Diagnostic envoi G-code Bridge Android 9.2\n");
+        sb.append(I18n.t("Diagnostic envoi G-code Bridge Android 9.2\n"));
         sb.append("Fichier : ").append(safeFilename(filename))
                 .append(" (").append(fileBytes).append(" octets)\n");
         sb.append("HTTP : ").append(code).append('\n');
         if (serverMessage != null && !serverMessage.isEmpty()) {
-            sb.append("Message serveur : ")
+            sb.append(I18n.t("Message serveur : "))
                     .append(stripAddresses(serverMessage)).append('\n');
         }
         if (exception != null && !exception.isEmpty()) {
@@ -512,7 +494,7 @@ final class MoonrakerUpload {
         }
         if (sent != head.length + file.length()) {
             throw new java.io.IOException(
-                    "Fichier modifié pendant l’envoi (" + sent + "/"
+                    I18n.t("Fichier modifié pendant l’envoi (") + sent + "/"
                             + total + " octets).");
         }
         out.write(tail);

@@ -41,14 +41,14 @@ final class QuickControlsLogic {
     }
 
     static final class Light {
-        String objectName = "";        // ex. "led chamber_light"
+        String objectName = "";        // ex. I18n.t("led chamber_light")
         String configName = "";        // ex. "chamber_light"
         LightKind kind = LightKind.LED;
         String label = "";
     }
 
     static final class Fan {
-        String objectName = "";        // "fan" ou "fan_generic exhaust_fan"
+        String objectName = "";        // "fan" ou I18n.t("fan_generic exhaust_fan")
         String configName = "";        // "" pour l'objet [fan]
         boolean generic;               // fan_generic (SET_FAN_SPEED)
         String label = "";
@@ -170,7 +170,7 @@ final class QuickControlsLogic {
                 fan.objectName = "fan";
                 fan.configName = "";
                 fan.generic = false;
-                fan.label = "Pièce";
+                fan.label = I18n.t("Pièce");
                 discovery.fans.add(fan);
             } else if (lower.startsWith("fan_generic ")) {
                 String configName = objectName.substring("fan_generic ".length()).trim();
@@ -378,7 +378,7 @@ final class QuickControlsLogic {
 
     static String lightCommand(Light light, boolean on) {
         if (light == null || light.configName.isEmpty()) {
-            throw new IllegalArgumentException("Lumière inconnue");
+            throw new IllegalArgumentException(I18n.t("Lumière inconnue"));
         }
         if (light.kind == LightKind.OUTPUT_PIN) {
             return "SET_PIN PIN=" + light.configName + " VALUE=" + (on ? 1 : 0);
@@ -391,7 +391,7 @@ final class QuickControlsLogic {
 
     static String fanCommand(Fan fan, int percent) {
         if (fan == null) {
-            throw new IllegalArgumentException("Ventilateur inconnu");
+            throw new IllegalArgumentException(I18n.t("Ventilateur inconnu"));
         }
         int clamped = clampPercent(percent);
         if (!fan.generic) {
@@ -399,7 +399,7 @@ final class QuickControlsLogic {
             return "M106 S" + pwm;
         }
         if (fan.configName.isEmpty()) {
-            throw new IllegalArgumentException("Ventilateur inconnu");
+            throw new IllegalArgumentException(I18n.t("Ventilateur inconnu"));
         }
         return "SET_FAN_SPEED FAN=" + fan.configName
                 + " SPEED=" + formatSpeed(clamped);
@@ -433,7 +433,7 @@ final class QuickControlsLogic {
             return "SET_HEATER_TEMPERATURE HEATER=" + heaterObjectName
                     + " TARGET=" + clampNozzleTarget(targetCelsius);
         }
-        throw new IllegalArgumentException("Chauffage inconnu : "
+        throw new IllegalArgumentException(I18n.t("Chauffage inconnu : ")
                 + heaterObjectName);
     }
 
@@ -637,15 +637,15 @@ final class QuickControlsLogic {
     static String lightLabel(String configName) {
         String lower = configName.toLowerCase(Locale.ROOT);
         if (lower.contains("chamber") || lower.contains("cavity")) {
-            return "Lumière cavité";
+            return I18n.t("Lumière cavité");
         }
         if (lower.contains("case") || lower.contains("enclosure")) {
-            return "Lumière boîtier";
+            return I18n.t("Lumière boîtier");
         }
         if (lower.contains("status")) {
-            return "Voyant d'état";
+            return I18n.t("Voyant d'état");
         }
-        return "Lumière";
+        return I18n.t("Lumière");
     }
 
     /**
@@ -660,44 +660,44 @@ final class QuickControlsLogic {
                 .compile("(?:head|tool|extruder|nozzle)[_ -]?(\\d)")
                 .matcher(lower);
         if (head.find()) {
-            return "Tête " + (Integer.parseInt(head.group(1)) + 1);
+            return I18n.t("Tête ") + (Integer.parseInt(head.group(1)) + 1);
         }
         if (lower.contains("exhaust") || lower.contains("extraction")
                 || lower.contains("outlet")) {
-            return "Extraction";
+            return I18n.t("Extraction");
         }
         if (lower.contains("circulat")) {
-            return "Circulation";
+            return I18n.t("Circulation");
         }
         if (lower.contains("chamber") || lower.contains("cavity")) {
-            return "Cavité";
+            return I18n.t("Cavité");
         }
         if (lower.contains("top_cover") || lower.contains("topcover")
                 || lower.contains("cover") || lower.contains("lid")
                 || lower.contains("hood")) {
-            return "Capot";
+            return I18n.t("Capot");
         }
         if (lower.contains("aux")) {
-            return "Auxiliaire";
+            return I18n.t("Auxiliaire");
         }
         if (lower.contains("part") || lower.contains("model")
                 || lower.contains("piece") || lower.contains("print")) {
-            return "Pièce";
+            return I18n.t("Pièce");
         }
         if (lower.contains("nevermore") || lower.contains("filter")
                 || lower.contains("carbon") || lower.contains("purifier")) {
-            return "Filtration";
+            return I18n.t("Filtration");
         }
         if (lower.contains("board") || lower.contains("mcu")
                 || lower.contains("controller") || lower.contains("electronic")
                 || lower.contains("mainboard")) {
-            return "Carte mère";
+            return I18n.t("Carte mère");
         }
         if (lower.contains("psu") || lower.contains("power")) {
-            return "Alimentation";
+            return I18n.t("Alimentation");
         }
         if (lower.contains("cooling")) {
-            return "Refroidissement";
+            return I18n.t("Refroidissement");
         }
         // Repli : retirer fan_/…_fan puis franciser les mots connus,
         // "fan2" devient "Ventilateur 2" plutôt que "Ventilateur Fan2".
@@ -711,7 +711,7 @@ final class QuickControlsLogic {
             return "Ventilateur " + numbered.group(1);
         }
         if (cleaned.isEmpty() || "fan".equals(cleaned)) {
-            return "Ventilateur";
+            return I18n.t("Ventilateur");
         }
         StringBuilder sb = new StringBuilder();
         for (String word : cleaned.split("\\s+")) {
@@ -722,7 +722,7 @@ final class QuickControlsLogic {
         }
         String label = sb.toString().trim();
         if (label.isEmpty()) {
-            return "Ventilateur";
+            return I18n.t("Ventilateur");
         }
         return Character.toUpperCase(label.charAt(0)) + label.substring(1);
     }

@@ -18,8 +18,7 @@ import java.util.Map;
 final class AppUpdateLogic {
 
     static final String LATEST_RELEASE_URL =
-            "https://api.github.com/repos/Dragg30000/multiace-bridge"
-                    + "/releases?per_page=30";
+            "https://api.github.com/repos/Dragg30000/multiace-bridge/releases?per_page=30";
     /** Préfixe des tags de l'appli dans le dépôt de Bridge (depuis 1.1). */
     static final String TAG_PREFIX = "android-v";
     /** Ancien préfixe (versions 1.0.x), toujours reconnu. */

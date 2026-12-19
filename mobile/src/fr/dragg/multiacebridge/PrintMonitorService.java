@@ -163,7 +163,7 @@ public class PrintMonitorService extends Service {
         // Premier plan immédiatement (délai système de quelques
         // secondes), texte affiné dès le premier poll.
         startForegroundCompat(buildMonitorNotification(
-                "Surveillance de l'impression", "Connexion à l'imprimante…"));
+                I18n.t("Surveillance de l'impression"), I18n.t("Connexion à l'imprimante…")));
     }
 
     @Override
@@ -277,8 +277,8 @@ public class PrintMonitorService extends Service {
             transitions.reset();
             watchedProfileKey = "";
             lastStatus = null;
-            updateMonitorNotification("Surveillance de l'impression",
-                    "Aucune imprimante configurée");
+            updateMonitorNotification(I18n.t("Surveillance de l'impression"),
+                    I18n.t("Aucune imprimante configurée"));
             return POLL_NO_PROFILE_MS;
         }
         String profileKey = profile.id + "|" + profile.url;
@@ -304,7 +304,7 @@ public class PrintMonitorService extends Service {
                     NotificationTransitions.Snapshot.unreachable(),
                     System.currentTimeMillis()), null);
             updateMonitorNotification(profile.name,
-                    "Injoignable · nouvel essai dans quelques minutes");
+                    I18n.t("Injoignable · nouvel essai dans quelques minutes"));
             CameraWidgetProvider.requestAutoUpdate(this);
             PrintWidgetProvider.requestAutoUpdate(this);
             return -1;
@@ -350,11 +350,7 @@ public class PrintMonitorService extends Service {
      */
     private static String statusQueryUrl(String serverUrl) {
         return ServerConfig.originOf(serverUrl)
-                + "/printer/objects/query"
-                + "?print_stats=state,filename,print_duration,total_duration,info,message"
-                + "&display_status=progress,message"
-                + "&virtual_sdcard=progress"
-                + "&webhooks=state,state_message";
+                + "/printer/objects/query?print_stats=state,filename,print_duration,total_duration,info,message&display_status=progress,message&virtual_sdcard=progress&webhooks=state,state_message";
     }
 
     /** Extrait message + exception, tolérant aux champs absents. */
@@ -464,41 +460,41 @@ public class PrintMonitorService extends Service {
             String text;
             switch (event.type) {
                 case COMPLETED:
-                    title = "Impression terminée";
+                    title = I18n.t("Impression terminée");
                     text = joinNonEmpty(profile.name, baseName(event.filename));
                     break;
                 case PAUSED:
-                    title = "Impression en pause";
+                    title = I18n.t("Impression en pause");
                     text = joinNonEmpty(profile.name, baseName(event.filename));
                     break;
                 case RESUMED:
-                    title = "Impression reprise";
+                    title = I18n.t("Impression reprise");
                     text = joinNonEmpty(profile.name, baseName(event.filename));
                     break;
                 case CANCELLED:
-                    title = "Impression annulée";
+                    title = I18n.t("Impression annulée");
                     text = joinNonEmpty(profile.name, baseName(event.filename));
                     break;
                 case ERROR:
-                    title = "Erreur d'impression";
+                    title = I18n.t("Erreur d'impression");
                     text = joinNonEmpty(profile.name,
                             event.detail.isEmpty() ? baseName(event.filename) : event.detail);
                     break;
                 case EXCEPTION:
-                    title = "Exception de l'imprimante";
+                    title = I18n.t("Exception de l'imprimante");
                     text = joinNonEmpty(profile.name, event.detail);
                     break;
                 case FILAMENT_MESSAGE:
-                    title = "Filament : intervention requise";
+                    title = I18n.t("Filament : intervention requise");
                     text = joinNonEmpty(profile.name, event.detail);
                     break;
                 case UNREACHABLE:
-                    title = "Imprimante injoignable";
+                    title = I18n.t("Imprimante injoignable");
                     text = joinNonEmpty(profile.name,
-                            "Même Wi-Fi ou Tailscale, imprimante allumée ?");
+                            I18n.t("Même Wi-Fi ou Tailscale, imprimante allumée ?"));
                     break;
                 case RECONNECTED:
-                    title = "Imprimante revenue";
+                    title = I18n.t("Imprimante revenue");
                     text = status == null ? profile.name
                             : joinNonEmpty(profile.name, status.stateLabel());
                     break;
@@ -651,18 +647,17 @@ public class PrintMonitorService extends Service {
                 CHANNEL_MONITOR, "Bridge Android — surveillance",
                 NotificationManager.IMPORTANCE_LOW);
         monitor.setDescription(
-                "État discret de l'impression surveillée, sans son.");
+                I18n.t("État discret de l'impression surveillée, sans son."));
         monitor.setShowBadge(false);
         NotificationChannel events = new NotificationChannel(
-                CHANNEL_EVENTS, "Bridge Android — événements",
+                CHANNEL_EVENTS, I18n.t("Bridge Android — événements"),
                 NotificationManager.IMPORTANCE_DEFAULT);
         events.setDescription(
-                "Impression terminée, pause, erreur, filament, coupure…");
+                I18n.t("Impression terminée, pause, erreur, filament, coupure…"));
         NotificationChannel alerts = new NotificationChannel(
                 CHANNEL_ALERTS, "Bridge Android — alertes",
                 NotificationManager.IMPORTANCE_HIGH);
-        alerts.setDescription("Fenêtre d'alerte au premier plan : pause, erreur (et fin si tu le demandes). "
-                + "Le son est celui choisi dans Réglages → Alertes et sons.");
+        alerts.setDescription(I18n.t("Fenêtre d'alerte au premier plan : pause, erreur (et fin si tu le demandes). Le son est celui choisi dans Réglages → Alertes et sons."));
         alerts.setSound(null, null);   // l'appli joue elle-même le son choisi
         alerts.enableVibration(true);
         manager.createNotificationChannels(Arrays.asList(monitor, events, alerts));
@@ -691,7 +686,7 @@ public class PrintMonitorService extends Service {
             while ((read = input.read(buffer)) != -1) {
                 total += read;
                 if (total > 512 * 1024) {
-                    throw new IllegalStateException("Réponse trop grande");
+                    throw new IllegalStateException(I18n.t("Réponse trop grande"));
                 }
                 output.write(buffer, 0, read);
             }

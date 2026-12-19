@@ -78,19 +78,18 @@ final class ThreeMfConverter {
 
         String summaryText() {
             if (!ok) {
-                return "Conversion impossible : "
+                return I18n.t("Conversion impossible : ")
                         + (error == null || error.isEmpty()
-                                ? "fichier illisible." : error);
+                                ? I18n.t("fichier illisible.") : error);
             }
             StringBuilder sb = new StringBuilder();
-            sb.append("Imprimante source : ")
+            sb.append(I18n.t("Imprimante source : "))
                     .append(sourcePrinter.isEmpty()
-                            ? "Inconnue" : sourcePrinter);
+                            ? I18n.t("Inconnue") : sourcePrinter);
             if (!processName.isEmpty()) {
-                sb.append("\nProfil process : ").append(processName);
+                sb.append(I18n.t("\nProfil process : ")).append(processName);
             } else if (!hasAuthorProfile) {
-                sb.append("\nProfil process : aucun (réglages génériques"
-                        + " U1 seront appliqués)");
+                sb.append(I18n.t("\nProfil process : aucun (réglages génériques U1 seront appliqués)"));
             }
             sb.append("\nPlaques : ").append(plateCount);
             sb.append("\nFilaments : ").append(filaments.size());
@@ -124,13 +123,13 @@ final class ThreeMfConverter {
                 sb.append("\nVitesses : ").append(speeds);
             }
             if (boundsWidthMm > 0 || boundsDepthMm > 0) {
-                sb.append("\nDimensions approx. : ")
+                sb.append(I18n.t("\nDimensions approx. : "))
                         .append(fmtMm(boundsWidthMm)).append(" x ")
                         .append(fmtMm(boundsDepthMm)).append(" mm");
             }
-            appendSection(sb, "Gardé", kept);
-            appendSection(sb, "Adapté", adapted);
-            appendSection(sb, "Avertissements", warnings);
+            appendSection(sb, I18n.t("Gardé"), kept);
+            appendSection(sb, I18n.t("Adapté"), adapted);
+            appendSection(sb, I18n.t("Avertissements"), warnings);
             return sb.toString();
         }
 
@@ -203,7 +202,7 @@ final class ThreeMfConverter {
 
     static Summary analyze(byte[] data) {
         if (data == null || data.length == 0) {
-            return failedSummary("Fichier vide.");
+            return failedSummary(I18n.t("Fichier vide."));
         }
         return analyze(new StreamOpener() {
             @Override public InputStream open() {
@@ -215,7 +214,7 @@ final class ThreeMfConverter {
     /** Analyse en flux : la géométrie n'est jamais chargée entière. */
     static Summary analyze(File file) {
         if (file == null || !file.isFile() || file.length() == 0) {
-            return failedSummary("Fichier vide ou introuvable.");
+            return failedSummary(I18n.t("Fichier vide ou introuvable."));
         }
         final File source = file;
         return analyze(new StreamOpener() {
@@ -251,7 +250,7 @@ final class ThreeMfConverter {
     static Result convert(byte[] data, int[] filamentToHead) {
         Result result = new Result();
         if (data == null || data.length == 0) {
-            result.error = "Fichier vide.";
+            result.error = I18n.t("Fichier vide.");
             result.summary = failedSummary(result.error);
             return result;
         }
@@ -268,7 +267,7 @@ final class ThreeMfConverter {
         } catch (OutOfMemoryError e) {
             fail(result, tooBigMessage());
         } catch (Throwable t) {
-            fail(result, "Conversion impossible : " + message(t));
+            fail(result, I18n.t("Conversion impossible : ") + message(t));
         }
         return result;
     }
@@ -284,7 +283,7 @@ final class ThreeMfConverter {
             int[] filamentToHead) {
         Result result = new Result();
         if (source == null || !source.isFile() || source.length() == 0) {
-            result.error = "Fichier vide ou introuvable.";
+            result.error = I18n.t("Fichier vide ou introuvable.");
             result.summary = failedSummary(result.error);
             return result;
         }
@@ -313,7 +312,7 @@ final class ThreeMfConverter {
                 return result;
             }
             if (destination.exists() && !destination.delete()) {
-                throw new IOException("remplacement du fichier impossible");
+                throw new IOException(I18n.t("remplacement du fichier impossible"));
             }
             if (!temp.renameTo(destination)) {
                 copyFile(temp, destination);
@@ -331,7 +330,7 @@ final class ThreeMfConverter {
             if (temp != null) {
                 temp.delete();
             }
-            fail(result, "Conversion impossible : " + message(t));
+            fail(result, I18n.t("Conversion impossible : ") + message(t));
             return result;
         }
     }
@@ -346,9 +345,7 @@ final class ThreeMfConverter {
     }
 
     private static String tooBigMessage() {
-        return "Ce modèle est trop gros pour la mémoire du téléphone. "
-                + "Essaie une version allégée du modèle, ou convertis-le "
-                + "sur un ordinateur.";
+        return I18n.t("Ce modèle est trop gros pour la mémoire du téléphone. Essaie une version allégée du modèle, ou convertis-le sur un ordinateur.");
     }
 
     private static void copyFile(File from, File to) throws IOException {
@@ -387,10 +384,7 @@ final class ThreeMfConverter {
         }
         SlotPlan plan = plan(filamentToHead, count);
         if (!plan.identityEffective && parsed.modelSettingsTooLarge) {
-            result.error = "Les réglages par pièce de ce modèle sont "
-                    + "trop gros pour changer les têtes sur le téléphone. "
-                    + "Garde les têtes du fichier ou convertis-le sur "
-                    + "un ordinateur.";
+            result.error = I18n.t("Les réglages par pièce de ce modèle sont trop gros pour changer les têtes sur le téléphone. Garde les têtes du fichier ou convertis-le sur un ordinateur.");
             result.summary = buildSummary(parsed, filamentToHead, null);
             return;
         }
@@ -556,11 +550,7 @@ final class ThreeMfConverter {
                     while ((read = zip.read(buffer)) > 0) {
                         total += read;
                         if (total > MAX_TOTAL_BYTES) {
-                            parsed.error = "Ce modèle est trop gros "
-                                    + "pour être converti sur le "
-                                    + "téléphone (plus de 512 Mo "
-                                    + "décompressé). Essaie une version "
-                                    + "allégée ou un ordinateur.";
+                            parsed.error = I18n.t("Ce modèle est trop gros pour être converti sur le téléphone (plus de 512 Mo décompressé). Essaie une version allégée ou un ordinateur.");
                             return parsed;
                         }
                         if (scanner != null) {
@@ -624,18 +614,16 @@ final class ThreeMfConverter {
             parsed.error = tooBigMessage();
             return parsed;
         } catch (IOException | RuntimeException e) {
-            parsed.error = "Archive 3MF invalide ou corrompue ("
+            parsed.error = I18n.t("Archive 3MF invalide ou corrompue (")
                     + message(e) + ").";
             return parsed;
         }
         if (parsed.entries.isEmpty()) {
-            parsed.error = "Archive 3MF invalide ou corrompue"
-                    + " (aucun fichier dedans).";
+            parsed.error = I18n.t("Archive 3MF invalide ou corrompue (aucun fichier dedans).");
             return parsed;
         }
         if (!hasModel) {
-            parsed.error = "Ce fichier ne ressemble pas à un 3MF"
-                    + " (aucun modèle 3D trouvé).";
+            parsed.error = I18n.t("Ce fichier ne ressemble pas à un 3MF (aucun modèle 3D trouvé).");
             return parsed;
         }
         parsed.filaments = extractFilaments(parsed.settings);
@@ -871,119 +859,91 @@ final class ThreeMfConverter {
                 modelFiles++;
             }
         }
-        summary.kept.add("Géométrie et plaques inchangées ("
+        summary.kept.add(I18n.t("Géométrie et plaques inchangées (")
                 + modelFiles + " fichier(s) 3D)");
         if (parsed.hasPaint) {
-            summary.kept.add("Peinture multi-couleurs conservée");
+            summary.kept.add(I18n.t("Peinture multi-couleurs conservée"));
         }
         if (summary.hasAuthorProfile) {
-            summary.kept.add("Réglages de l'auteur conservés (couche,"
-                    + " parois, remplissage, supports, vitesses)");
+            summary.kept.add(I18n.t("Réglages de l'auteur conservés (couche, parois, remplissage, supports, vitesses)"));
         }
         if (parsed.modelSettingsText != null) {
-            summary.kept.add("Réglages par pièce conservés"
-                    + " (model_settings.config)");
+            summary.kept.add(I18n.t("Réglages par pièce conservés (model_settings.config)"));
         }
-        summary.kept.add("Couleurs, types et températures des filaments"
-                + " conservés");
+        summary.kept.add(I18n.t("Couleurs, types et températures des filaments conservés"));
 
         // Adapté
         if (summary.alreadyU1) {
-            summary.adapted.add("Imprimante déjà Snapmaker U1 : profil"
-                    + " conservé, nettoyage du G-code embarqué");
+            summary.adapted.add(I18n.t("Imprimante déjà Snapmaker U1 : profil conservé, nettoyage du G-code embarqué"));
         } else {
-            summary.adapted.add("Imprimante -> Snapmaker U1,"
-                    + " plateau 270 x 270 mm");
+            summary.adapted.add("Imprimante -> Snapmaker U1, plateau 270 x 270 mm");
         }
         if (summary.hasAuthorProfile && !summary.processName.isEmpty()
                 && !summary.processName.endsWith("@Snapmaker U1")) {
-            summary.adapted.add("Profil process renommé « "
+            summary.adapted.add(I18n.t("Profil process renommé « ")
                     + summary.processName + " @Snapmaker U1 »");
         }
         if (!summary.hasAuthorProfile) {
-            summary.adapted.add("Profil générique U1 créé (couche"
-                    + " 0,20 mm, 2 parois, remplissage 15 %)");
+            summary.adapted.add(I18n.t("Profil générique U1 créé (couche 0,20 mm, 2 parois, remplissage 15 %)"));
         } else {
-            summary.adapted.add("Profils filament -> Generic <type>"
-                    + " @Snapmaker U1");
+            summary.adapted.add("Profils filament -> Generic <type> @Snapmaker U1");
         }
         if (plan.finalCount > 1) {
-            summary.adapted.add("Tour de purge (prime tower) activée"
-                    + " pour le multi-couleurs");
+            summary.adapted.add(I18n.t("Tour de purge (prime tower) activée pour le multi-couleurs"));
         }
         for (Entry entry : parsed.entries) {
             String norm = normalizePath(entry.name);
             if (isRemovedEntry(norm)) {
-                summary.adapted.add("Retiré : " + entry.name
+                summary.adapted.add(I18n.t("Retiré : ") + entry.name
                         + " (" + removedEntryReason(norm) + ")");
             }
         }
         List<String> removedKeys = actualRemovedKeys != null
                 ? actualRemovedKeys : previewRemovedKeys(settings);
         if (!removedKeys.isEmpty()) {
-            summary.adapted.add("G-code machine et réglages Bambu/AMS"
-                    + " retirés : " + join(removedKeys, ", "));
+            summary.adapted.add(I18n.t("G-code machine et réglages Bambu/AMS retirés : ") + join(removedKeys, ", "));
         }
         if (filamentToHead != null && plan.finalCount != count) {
-            summary.adapted.add("Filaments réduits de " + count + " à "
+            summary.adapted.add(I18n.t("Filaments réduits de ") + count + I18n.t(" à ")
                     + plan.finalCount + " : " + mappingText(plan));
         } else if (remapped) {
-            summary.adapted.add("Filaments remappés : "
+            summary.adapted.add(I18n.t("Filaments remappés : ")
                     + mappingText(plan));
         }
         if (remapped && parsed.modelSettingsText != null) {
-            summary.adapted.add("Extrudeurs des pièces remappés dans"
-                    + " model_settings.config");
+            summary.adapted.add(I18n.t("Extrudeurs des pièces remappés dans model_settings.config"));
         }
 
         // Avertissements
         if (!summary.hasAuthorProfile) {
             summary.warnings.add(parsed.settingsUnreadable
-                    ? "Profil auteur illisible dans le fichier :"
-                            + " réglages génériques U1 appliqués"
-                            + " (couche 0,20 mm), à vérifier dans"
-                            + " le slicer."
-                    : "Aucun profil auteur dans le fichier : réglages"
-                            + " génériques U1 appliqués (couche"
-                            + " 0,20 mm), à vérifier dans le slicer.");
+                    ? I18n.t("Profil auteur illisible dans le fichier : réglages génériques U1 appliqués (couche 0,20 mm), à vérifier dans le slicer.")
+                    : I18n.t("Aucun profil auteur dans le fichier : réglages génériques U1 appliqués (couche 0,20 mm), à vérifier dans le slicer."));
         }
         if (summary.alreadyU1) {
-            summary.warnings.add("Ce fichier est déjà pour Snapmaker"
-                    + " U1 : conversion quand même sûre (retrait du"
-                    + " G-code embarqué).");
+            summary.warnings.add(I18n.t("Ce fichier est déjà pour Snapmaker U1 : conversion quand même sûre (retrait du G-code embarqué)."));
         }
         if (summary.hasAuthorProfile
                 && summary.sourcePrinter.isEmpty()) {
-            summary.warnings.add("Imprimante source inconnue dans le"
-                    + " profil auteur.");
+            summary.warnings.add(I18n.t("Imprimante source inconnue dans le profil auteur."));
         }
         if (count > 4) {
-            summary.warnings.add("Plus de 4 filaments (" + count
-                    + ") : le tranchage sur téléphone est limité à"
-                    + " 4 couleurs, choisissez une réduction vers"
-                    + " les 4 têtes.");
+            summary.warnings.add(I18n.t("Plus de 4 filaments (") + count
+                    + I18n.t(") : le tranchage sur téléphone est limité à 4 couleurs, choisissez une réduction vers les 4 têtes."));
         }
         if (summary.outOfBed) {
-            summary.warnings.add("La pièce dépasse le plateau"
-                    + " 270 x 270 mm de la U1 (approx. "
+            summary.warnings.add(I18n.t("La pièce dépasse le plateau 270 x 270 mm de la U1 (approx. ")
                     + fmtMm(summary.boundsWidthMm) + " x "
                     + fmtMm(summary.boundsDepthMm)
-                    + " mm) : la replacer ou la réduire dans le"
-                    + " slicer"
+                    + I18n.t(" mm) : la replacer ou la réduire dans le slicer")
                     + (summary.plateCount > 1
-                            ? " (plusieurs plaques : décalage normal"
-                                    + " possible)" : "")
+                            ? I18n.t(" (plusieurs plaques : décalage normal possible)") : "")
                     + ".");
         } else if (parsed.boundsApprox && parsed.hasVertices) {
-            summary.warnings.add("Dimensions approximatives"
-                    + " (transformation complexe ou plusieurs"
-                    + " pièces/plaques) : vérifier le placement sur"
-                    + " le plateau 270 x 270 mm dans le slicer.");
+            summary.warnings.add(I18n.t("Dimensions approximatives (transformation complexe ou plusieurs pièces/plaques) : vérifier le placement sur le plateau 270 x 270 mm dans le slicer."));
         }
         if (parsed.hasPaint && remapped) {
-            summary.warnings.add("Peinture présente et filaments"
-                    + " remappés : vérifier les couleurs peintes"
-                    + " dans le slicer.");
+            summary.warnings.add(I18n.t("Peinture présente et filaments remappés : vérifier les couleurs peintes dans le slicer."));
         }
         return summary;
     }
@@ -1042,8 +1002,8 @@ final class ThreeMfConverter {
 
     private static String speedsText(Map<String, Object> settings) {
         String[][] keys = {
-                {"outer_wall_speed", "paroi ext."},
-                {"inner_wall_speed", "paroi int."},
+                {"outer_wall_speed", I18n.t("paroi ext.")},
+                {"inner_wall_speed", I18n.t("paroi int.")},
                 {"sparse_infill_speed", "remplissage"},
                 {"top_surface_speed", "dessus"},
         };
@@ -1073,13 +1033,13 @@ final class ThreeMfConverter {
             return null;
         }
         if (mapping.length != count) {
-            return "Mapping invalide : " + mapping.length
+            return I18n.t("Mapping invalide : ") + mapping.length
                     + " valeur(s) pour " + count + " filament(s).";
         }
         for (int head : mapping) {
             if (head < 0 || head > 3) {
-                return "Mapping invalide : tête " + head
-                        + " hors de 0..3.";
+                return I18n.t("Mapping invalide : tête ") + head
+                        + I18n.t(" hors de 0..3.");
             }
         }
         return null;
@@ -1186,11 +1146,11 @@ final class ThreeMfConverter {
         List<String> parts = new ArrayList<>();
         for (int i = 0; i < plan.slotOf.length; i++) {
             if (plan.slotOf[i] != i) {
-                parts.add("filament " + (i + 1) + " -> tête "
+                parts.add("filament " + (i + 1) + I18n.t(" -> tête ")
                         + (plan.slotOf[i] + 1));
             }
         }
-        return parts.isEmpty() ? "ordre conservé" : join(parts, ", ");
+        return parts.isEmpty() ? I18n.t("ordre conservé") : join(parts, ", ");
     }
 
     // ------------------------------------------------------------------
@@ -1426,15 +1386,15 @@ final class ThreeMfConverter {
 
     private static String removedEntryReason(String normPath) {
         if (normPath.endsWith(".gcode")) {
-            return "G-code embarqué pour l'imprimante source";
+            return I18n.t("G-code embarqué pour l'imprimante source");
         }
         if (normPath.endsWith("slice_info.config")) {
-            return "résultat de tranchage source";
+            return I18n.t("résultat de tranchage source");
         }
         if (normPath.endsWith("filament_sequence.json")) {
-            return "séquence filament source";
+            return I18n.t("séquence filament source");
         }
-        return "G-code personnalisé par couche source";
+        return I18n.t("G-code personnalisé par couche source");
     }
 
     /**
@@ -1487,8 +1447,7 @@ final class ThreeMfConverter {
             return text;
         }
         return text.substring(0, close)
-                + "<Default Extension=\"config\""
-                + " ContentType=\"text/plain\"/>"
+                + "<Default Extension=\"config\" ContentType=\"text/plain\"/>"
                 + text.substring(close);
     }
 

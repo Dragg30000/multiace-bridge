@@ -103,7 +103,7 @@ final class BigCamView extends ScrollView {
         LinearLayout head = new LinearLayout(context);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(context);
-        title.setText("Caméra de la U1");
+        title.setText(I18n.t("Caméra de la U1"));
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -129,7 +129,7 @@ final class BigCamView extends ScrollView {
         temps.setTextSize(13);
         content.addView(temps);
 
-        Button toggle = button("Masquer les commandes", false);
+        Button toggle = button(I18n.t("Masquer les commandes"), false);
         content.addView(toggle, fullWidth(8));
 
         controls = new LinearLayout(context);
@@ -139,14 +139,14 @@ final class BigCamView extends ScrollView {
             @Override public void onClick(View v) {
                 boolean show = controls.getVisibility() != VISIBLE;
                 controls.setVisibility(show ? VISIBLE : GONE);
-                ((Button) v).setText(show ? "Masquer les commandes" : "Commandes");
+                ((Button) v).setText(show ? I18n.t("Masquer les commandes") : I18n.t("Commandes"));
             }
         });
 
         // impression
         LinearLayout printRow = new LinearLayout(context);
-        pauseBtn = button("Pause", false);
-        cancelBtn = button("Arrêter", false);
+        pauseBtn = button(I18n.t("Pause"), false);
+        cancelBtn = button(I18n.t("Arrêter"), false);
         printRow.addView(pauseBtn, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
         cp.leftMargin = dp(8);
@@ -162,7 +162,7 @@ final class BigCamView extends ScrollView {
             @Override public void onClick(View v) { onCancel(); }
         });
 
-        light = button("Lumière éteinte", false);
+        light = button(I18n.t("Lumière éteinte"), false);
         controls.addView(light, fullWidth(8));
         light.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -172,20 +172,19 @@ final class BigCamView extends ScrollView {
             }
         });
 
-        noControl = small("Ces réglages demandent multiACE 1.90 ou plus récent sur la U1 : ici, la caméra et "
-                + "l’avancement seulement.", COLOR_MUTED);
+        noControl = small(I18n.t("Ces réglages demandent multiACE 1.90 ou plus récent sur la U1 : ici, la caméra et l’avancement seulement."), COLOR_MUTED);
         noControl.setVisibility(GONE);
         controls.addView(noControl);
 
         enclosureCard = card();
-        enclosureCard.addView(sectionTitle("Capot"));
+        enclosureCard.addView(sectionTitle(I18n.t("Capot")));
         enclosureMode = small("", TEAL);
         enclosureCard.addView(enclosureMode);
-        slider(enclosureCard, "exhaust", "Extraction", 0, 100);
-        slider(enclosureCard, "inner", "Ventilateur intérieur", 0, 100);
+        slider(enclosureCard, "exhaust", I18n.t("Extraction"), 0, 100);
+        slider(enclosureCard, "inner", I18n.t("Ventilateur intérieur"), 0, 100);
         enclosureHint = small("", AMBER);
         enclosureCard.addView(enclosureHint);
-        enclosureOff = button("Arrêter le capot", false);
+        enclosureOff = button(I18n.t("Arrêter le capot"), false);
         enclosureCard.addView(enclosureOff, fullWidth(8));
         enclosureOff.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { send("enclosure_off", 0); }
@@ -194,15 +193,15 @@ final class BigCamView extends ScrollView {
         controls.addView(enclosureCard, fullWidth(10));
 
         liveCard = card();
-        liveCard.addView(sectionTitle("Réglages en direct"));
-        slider(liveCard, "speed", "Vitesse", 10, 300);
-        slider(liveCard, "flow", "Débit", 50, 150);
-        slider(liveCard, "fan", "Ventilateur de pièce", 0, 100);
+        liveCard.addView(sectionTitle(I18n.t("Réglages en direct")));
+        slider(liveCard, "speed", I18n.t("Vitesse"), 10, 300);
+        slider(liveCard, "flow", I18n.t("Débit"), 50, 150);
+        slider(liveCard, "fan", I18n.t("Ventilateur de pièce"), 0, 100);
         liveCard.addView(sectionTitle("Babystep Z"));
         LinearLayout zRow = new LinearLayout(context);
         zRow.setGravity(Gravity.CENTER_VERTICAL);
-        Button down = button("− 0,05 mm\nbuse plus bas", false);
-        Button up = button("+ 0,05 mm\nbuse plus haut", false);
+        Button down = button(I18n.t("− 0,05 mm\nbuse plus bas"), false);
+        Button up = button(I18n.t("+ 0,05 mm\nbuse plus haut"), false);
         zText = new TextView(context);
         zText.setTextColor(COLOR_TEXT);
         zText.setTextSize(15);
@@ -211,7 +210,7 @@ final class BigCamView extends ScrollView {
         zRow.addView(zText, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         zRow.addView(up, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         liveCard.addView(zRow);
-        liveCard.addView(small("Pas de 0,05 mm, ±0,5 mm au plus par impression (limite de multiACE).", COLOR_MUTED));
+        liveCard.addView(small(I18n.t("Pas de 0,05 mm, ±0,5 mm au plus par impression (limite de multiACE)."), COLOR_MUTED));
         down.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { send("babystep", -BigCamLogic.BABYSTEP); }
         });
@@ -290,7 +289,7 @@ final class BigCamView extends ScrollView {
                             image.setImageBitmap(result);
                             camError.setText("");
                         } else {
-                            camError.setText("Caméra indisponible pour le moment. Nouvel essai automatique.");
+                            camError.setText(I18n.t("Caméra indisponible pour le moment. Nouvel essai automatique."));
                         }
                     }
                 });
@@ -351,32 +350,32 @@ final class BigCamView extends ScrollView {
         BigCamLogic.Control c = control;
         boolean printing = c != null && c.printing();
         if (c == null) {
-            chip.setText(serverUrl == null ? "Pas d'imprimante" : "Connexion à la U1…");
+            chip.setText(serverUrl == null ? "Pas d'imprimante" : I18n.t("Connexion à la U1…"));
             chip.setBackground(rounded(COLOR_CARD, 10));
             chip.setTextColor(COLOR_MUTED);
         } else if (printing) {
             boolean paused = "paused".equals(c.state);
-            chip.setText(paused ? "En pause" : "Impression en cours");
+            chip.setText(paused ? "En pause" : I18n.t("Impression en cours"));
             chip.setBackground(rounded(paused ? AMBER : TEAL, 10));
             chip.setTextColor(Color.rgb(6, 32, 29));
         } else {
-            chip.setText("Pas d’impression en cours.");
+            chip.setText(I18n.t("Pas d’impression en cours."));
             chip.setBackground(rounded(COLOR_CARD, 10));
             chip.setTextColor(COLOR_MUTED);
         }
         temps.setText(c == null ? "" : BigCamLogic.temps(c));
         pauseBtn.setEnabled(printing);
         cancelBtn.setEnabled(printing);
-        pauseBtn.setText(c != null && "paused".equals(c.state) ? "Reprendre" : "Pause");
-        cancelBtn.setText(cancelArmedUntil > System.currentTimeMillis() ? "Confirmer l'arrêt" : "Arrêter");
+        pauseBtn.setText(c != null && "paused".equals(c.state) ? I18n.t("Reprendre") : I18n.t("Pause"));
+        cancelBtn.setText(cancelArmedUntil > System.currentTimeMillis() ? I18n.t("Confirmer l'arrêt") : I18n.t("Arrêter"));
 
         boolean hasLight = c != null && !Double.isNaN(c.light);
         light.setVisibility(hasLight ? VISIBLE : GONE);
         if (hasLight) {
-            light.setText(c.light > 0 ? "💡 Lumière allumée" : "Lumière éteinte");
+            light.setText(c.light > 0 ? I18n.t("💡 Lumière allumée") : I18n.t("Lumière éteinte"));
             light.setEnabled(!c.lightLocked() && !busy("light"));
             if (c.lightLocked()) {
-                light.setText("💡 Lumière allumée (la détection IA de la U1 a besoin de la caméra)");
+                light.setText(I18n.t("💡 Lumière allumée (la détection IA de la U1 a besoin de la caméra)"));
             }
         }
         enclosureCard.setVisibility(c != null && c.enclosure ? VISIBLE : GONE);
@@ -385,9 +384,9 @@ final class BigCamView extends ScrollView {
             setSlider("exhaust", c.exhaust, c.enclosureLocked());
             setSlider("inner", c.inner, c.enclosureLocked());
             String h = c.enclosureLocked()
-                    ? "Le capot tourne dans un mode et règle ses ventilateurs lui-même : arrête-le d’abord."
+                    ? I18n.t("Le capot tourne dans un mode et règle ses ventilateurs lui-même : arrête-le d’abord.")
                     : printing && c.enclosureMode > 0
-                            ? "Pendant l’impression, le mode du capot peut reprendre la main sur l’extraction." : "";
+                            ? I18n.t("Pendant l’impression, le mode du capot peut reprendre la main sur l’extraction.") : "";
             enclosureHint.setText(h);
             enclosureHint.setVisibility(h.isEmpty() ? GONE : VISIBLE);
             enclosureOff.setEnabled(!busy("enclosure_off")
@@ -404,7 +403,7 @@ final class BigCamView extends ScrollView {
             setSlider("speed", c.speed, false);
             setSlider("flow", c.flow, false);
             setSlider("fan", c.fan, false);
-            zText.setText("décalage total\n" + BigCamLogic.zText(z));
+            zText.setText(I18n.t("décalage total\n") + BigCamLogic.zText(z));
         }
     }
 
@@ -491,13 +490,13 @@ final class BigCamView extends ScrollView {
                     if (refused == null) {
                         ok = true;
                         msg = BigCamLogic.queued(resp)
-                                ? "La U1 finit d’abord l’échange de bobine en cours, puis applique."
-                                : "Envoyé à la U1.";
+                                ? I18n.t("La U1 finit d’abord l’échange de bobine en cours, puis applique.")
+                                : I18n.t("Envoyé à la U1.");
                     } else {
-                        msg = "Refusé par la U1 : " + refused;
+                        msg = I18n.t("Refusé par la U1 : ") + refused;
                     }
                 } catch (Exception e) {
-                    msg = "Refusé par la U1 : " + e.getMessage();
+                    msg = I18n.t("Refusé par la U1 : ") + e.getMessage();
                 }
                 final String m = msg;
                 final boolean success = ok;
@@ -521,8 +520,8 @@ final class BigCamView extends ScrollView {
         if (url == null) {
             return;
         }
-        final String label = "pause".equals(verb) ? "Pause demandée" : "resume".equals(verb)
-                ? "Reprise demandée" : "Arrêt demandé";
+        final String label = "pause".equals(verb) ? I18n.t("Pause demandée") : "resume".equals(verb)
+                ? I18n.t("Reprise demandée") : I18n.t("Arrêt demandé");
         toast(label + "…");
         new Thread(new Runnable() {
             @Override public void run() {
@@ -538,9 +537,9 @@ final class BigCamView extends ScrollView {
                         resp = postJson(ServerConfig.commandUrl(url, verb), "");   // multiACE ancien : Moonraker
                     }
                     msg = label + (BigCamLogic.queued(resp)
-                            ? " : la U1 finit d'abord l'échange de bobine en cours." : ".");
+                            ? I18n.t(" : la U1 finit d'abord l'échange de bobine en cours.") : ".");
                 } catch (Exception e) {
-                    msg = label + " : échec (" + e.getMessage() + ").";
+                    msg = label + I18n.t(" : échec (") + e.getMessage() + ").";
                 }
                 final String m = msg;
                 handler.post(new Runnable() {
@@ -557,10 +556,10 @@ final class BigCamView extends ScrollView {
         if (cancelArmedUntil > System.currentTimeMillis()) {
             cancelArmedUntil = 0;
             new AlertDialog.Builder(getContext())
-                    .setTitle("Arrêter l'impression ?")
-                    .setMessage("L'impression en cours sera annulée.")
+                    .setTitle(I18n.t("Arrêter l'impression ?"))
+                    .setMessage(I18n.t("L'impression en cours sera annulée."))
                     .setNegativeButton("Non", null)
-                    .setPositiveButton("Arrêter", new android.content.DialogInterface.OnClickListener() {
+                    .setPositiveButton(I18n.t("Arrêter"), new android.content.DialogInterface.OnClickListener() {
                         @Override public void onClick(android.content.DialogInterface d, int w) {
                             printControl("cancel");
                         }

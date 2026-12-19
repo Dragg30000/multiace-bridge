@@ -184,12 +184,12 @@ final class MaintenanceStore {
                                 MaintenanceLogic.thresholdLabel(reminder))
                         .append(")");
             }
-            text.append("\nPlus → Entretien, bouton « Fait » quand c'est fait.");
+            text.append(I18n.t("\nPlus → Entretien, bouton « Fait » quand c'est fait."));
             Notification notification = new Notification.Builder(
                     context, PrintMonitorService.CHANNEL_EVENTS)
                     .setSmallIcon(R.drawable.ic_nav_home)
                     .setContentTitle(due.size() == 1
-                            ? "Entretien à faire" : "Entretiens à faire")
+                            ? I18n.t("Entretien à faire") : I18n.t("Entretiens à faire"))
                     .setContentText(text.toString())
                     .setStyle(new Notification.BigTextStyle()
                             .bigText(text.toString()))
@@ -225,7 +225,7 @@ final class MaintenanceStore {
             while ((read = input.read(buffer)) != -1) {
                 total += read;
                 if (total > 4 * 1024 * 1024) {
-                    throw new IllegalStateException("Réponse trop grande");
+                    throw new IllegalStateException(I18n.t("Réponse trop grande"));
                 }
                 output.write(buffer, 0, read);
             }

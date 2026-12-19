@@ -43,7 +43,7 @@ public class ShareFileProvider extends ContentProvider {
     private File resolve(Uri uri) throws FileNotFoundException {
         Context context = getContext();
         if (context == null) {
-            throw new FileNotFoundException("Contexte absent");
+            throw new FileNotFoundException(I18n.t("Contexte absent"));
         }
         StringBuilder relative = new StringBuilder();
         for (String segment : uri.getPathSegments()) {
@@ -66,10 +66,10 @@ public class ShareFileProvider extends ContentProvider {
                     || canonicalFile.startsWith(canonicalBase + File.separator
                             + "updates" + File.separator);
             if (!allowed) {
-                throw new FileNotFoundException("Chemin refusé");
+                throw new FileNotFoundException(I18n.t("Chemin refusé"));
             }
         } catch (java.io.IOException e) {
-            throw new FileNotFoundException("Chemin illisible");
+            throw new FileNotFoundException(I18n.t("Chemin illisible"));
         }
         return file;
     }
@@ -132,7 +132,7 @@ public class ShareFileProvider extends ContentProvider {
 
     @Override
     public Uri insert(Uri uri, ContentValues values) {
-        throw new UnsupportedOperationException("Lecture seule");
+        throw new UnsupportedOperationException(I18n.t("Lecture seule"));
     }
 
     @Override

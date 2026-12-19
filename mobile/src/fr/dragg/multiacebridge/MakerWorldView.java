@@ -120,7 +120,7 @@ final class MakerWorldView extends ScrollView {
             if (next >= selectedPreview.layerCount()) {
                 previewPlaying = false;
                 if (previewPlayButton != null) {
-                    previewPlayButton.setText("▶ Lire les couches");
+                    previewPlayButton.setText(I18n.t("▶ Lire les couches"));
                 }
                 return;
             }
@@ -153,22 +153,14 @@ final class MakerWorldView extends ScrollView {
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         content.addView(title);
-        TextView intro = muted("Récupère un modèle MakerWorld avec le profil "
-                + "de l’auteur, convertis-le pour ta U1, tranche-le sur le "
-                + "téléphone et imprime depuis l’application.");
+        TextView intro = muted(I18n.t("Récupère un modèle MakerWorld avec le profil de l’auteur, convertis-le pour ta U1, tranche-le sur le téléphone et imprime depuis l’application."));
         intro.setPadding(0, dp(4), 0, dp(6));
         content.addView(intro);
 
         // ---- Étape 1 : Récupérer
         LinearLayout step1 = card();
-        step1.addView(sectionTitle("1 · Récupérer le modèle"));
-        step1.addView(muted("Colle le lien du modèle MakerWorld, puis "
-                + "« Ouvrir MakerWorld » : tu te connectes toi-même sur la "
-                + "page officielle (l’application ne voit ni ne garde ton "
-                + "mot de passe), tu choisis le profil de l’auteur et tu "
-                + "touches Télécharger. Le fichier .3mf arrivera tout seul "
-                + "dans la bibliothèque ci-dessous. Un compte MakerWorld est "
-                + "demandé par le site pour télécharger un profil."));
+        step1.addView(sectionTitle(I18n.t("1 · Récupérer le modèle")));
+        step1.addView(muted(I18n.t("Colle le lien du modèle MakerWorld, puis « Ouvrir MakerWorld » : tu te connectes toi-même sur la page officielle (l’application ne voit ni ne garde ton mot de passe), tu choisis le profil de l’auteur et tu touches Télécharger. Le fichier .3mf arrivera tout seul dans la bibliothèque ci-dessous. Un compte MakerWorld est demandé par le site pour télécharger un profil.")));
         linkInput = new EditText(context);
         linkInput.setHint("https://makerworld.com/fr/models/…");
         linkInput.setTextColor(COLOR_TEXT);
@@ -183,7 +175,7 @@ final class MakerWorldView extends ScrollView {
         });
         step1.addView(openButton, topMargin(matchWrap(), 10));
         Button importButton = secondaryButton(
-                "Importer un fichier .3mf ou .stl du téléphone");
+                I18n.t("Importer un fichier .3mf ou .stl du téléphone"));
         importButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 if (listener != null) {
@@ -192,13 +184,12 @@ final class MakerWorldView extends ScrollView {
             }
         });
         step1.addView(importButton, topMargin(matchWrap(), 8));
-        step1.addView(paddedMuted("Tu peux aussi partager un .3mf depuis "
-                + "Bambu Handy ou ton navigateur vers Bridge Android."));
+        step1.addView(paddedMuted(I18n.t("Tu peux aussi partager un .3mf depuis Bambu Handy ou ton navigateur vers Bridge Android.")));
         addCard(step1);
 
         // ---- Bibliothèque
         LinearLayout library = card();
-        library.addView(sectionTitle("Bibliothèque de l’application"));
+        library.addView(sectionTitle(I18n.t("Bibliothèque de l’application")));
         libraryBox = new LinearLayout(context);
         libraryBox.setOrientation(LinearLayout.VERTICAL);
         library.addView(libraryBox);
@@ -248,8 +239,8 @@ final class MakerWorldView extends ScrollView {
     /** Après import/partage/téléchargement : sélectionner le fichier. */
     void onFileArrived(File file) {
         refreshLibrary(file);
-        setStatus("Fichier reçu : " + file.getName()
-                + ". Vérifie le résumé, puis convertis.");
+        setStatus(I18n.t("Fichier reçu : ") + file.getName()
+                + I18n.t(". Vérifie le résumé, puis convertis."));
     }
 
     // ---------------------------------------------------------- Étape 1
@@ -263,9 +254,7 @@ final class MakerWorldView extends ScrollView {
                 url = "https://makerworld.com/";
             } else {
                 Toast.makeText(getContext(),
-                        "Ce lien n’est pas un lien MakerWorld. Colle un lien "
-                                + "makerworld.com, ou laisse le champ vide "
-                                + "pour ouvrir la page d’accueil.",
+                        I18n.t("Ce lien n’est pas un lien MakerWorld. Colle un lien makerworld.com, ou laisse le champ vide pour ouvrir la page d’accueil."),
                         Toast.LENGTH_LONG).show();
                 return;
             }
@@ -297,8 +286,7 @@ final class MakerWorldView extends ScrollView {
             }
         });
         if (models.isEmpty()) {
-            libraryBox.addView(paddedMuted("Aucun modèle pour l’instant. "
-                    + "Récupère un .3mf MakerWorld ou importe un fichier."));
+            libraryBox.addView(paddedMuted(I18n.t("Aucun modèle pour l’instant. Récupère un .3mf MakerWorld ou importe un fichier.")));
         }
         for (final File file : models) {
             LinearLayout row = new LinearLayout(getContext());
@@ -322,7 +310,7 @@ final class MakerWorldView extends ScrollView {
             texts.addView(meta);
             row.addView(texts, new LinearLayout.LayoutParams(
                     0, LayoutParams.WRAP_CONTENT, 1f));
-            Button delete = smallButton("Supprimer");
+            Button delete = smallButton(I18n.t("Supprimer"));
             delete.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     confirmDelete(file);
@@ -347,12 +335,10 @@ final class MakerWorldView extends ScrollView {
 
     private void confirmDelete(final File file) {
         new AlertDialog.Builder(getContext())
-                .setTitle("Supprimer ce fichier ?")
-                .setMessage(file.getName() + "\n\nSeule la copie dans "
-                        + "l’application part. Rien n’est touché sur "
-                        + "l’imprimante ni sur MakerWorld.")
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Supprimer",
+                .setTitle(I18n.t("Supprimer ce fichier ?"))
+                .setMessage(file.getName() + I18n.t("\n\nSeule la copie dans l’application part. Rien n’est touché sur l’imprimante ni sur MakerWorld."))
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Supprimer"),
                         new DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     DialogInterface dialog, int which) {
@@ -367,7 +353,7 @@ final class MakerWorldView extends ScrollView {
                                     refreshLibrary(null);
                                 } else {
                                     Toast.makeText(getContext(),
-                                            "Suppression impossible.",
+                                            I18n.t("Suppression impossible."),
                                             Toast.LENGTH_LONG).show();
                                 }
                             }
@@ -392,7 +378,7 @@ final class MakerWorldView extends ScrollView {
         sliceOverrides = null;
         refreshLibrary(null);
         renderDetail();
-        setStatus("Lecture de " + file.getName() + "…");
+        setStatus(I18n.t("Lecture de ") + file.getName() + "…");
         busy = true;
         network.execute(new Runnable() {
             @Override public void run() {
@@ -405,7 +391,7 @@ final class MakerWorldView extends ScrollView {
                 try {
                     if (name.endsWith(".gcode")) {
                         if (file.length() > MAX_GCODE_BYTES) {
-                            error = "G-code trop gros pour être lu ici ("
+                            error = I18n.t("G-code trop gros pour être lu ici (")
                                     + MakerWorldLogic.formatSize(file.length())
                                     + ").";
                         } else {
@@ -430,15 +416,14 @@ final class MakerWorldView extends ScrollView {
                     } else if (name.endsWith(".stl")) {
                         summary = stlSummary();
                     } else if (file.length() > MAX_MODEL_BYTES) {
-                        error = "Modèle trop gros pour être converti sur le "
-                                + "téléphone ("
+                        error = I18n.t("Modèle trop gros pour être converti sur le téléphone (")
                                 + MakerWorldLogic.formatSize(file.length())
                                 + ").";
                     } else {
                         summary = ThreeMfConverter.analyze(file);
                     }
                 } catch (Exception e) {
-                    error = "Lecture impossible : " + e.getMessage();
+                    error = I18n.t("Lecture impossible : ") + e.getMessage();
                 }
                 final ThreeMfConverter.Summary resultSummary = summary;
                 final MakerWorldLogic.GcodeSummary resultGcode = gcode;
@@ -511,7 +496,7 @@ final class MakerWorldView extends ScrollView {
 
     private void renderModelDetail() {
         LinearLayout step2 = card();
-        step2.addView(sectionTitle("2 · Convertir pour la U1"));
+        step2.addView(sectionTitle(I18n.t("2 · Convertir pour la U1")));
         TextView fileName = new TextView(getContext());
         fileName.setText(selected.getName());
         fileName.setTextColor(COLOR_TEXT);
@@ -520,13 +505,12 @@ final class MakerWorldView extends ScrollView {
         fileName.setPadding(0, dp(4), 0, 0);
         step2.addView(fileName);
         if (selectedSummary == null) {
-            step2.addView(paddedMuted("Lecture du fichier…"));
+            step2.addView(paddedMuted(I18n.t("Lecture du fichier…")));
             detailBox.addView(step2);
             return;
         }
         if (!selectedSummary.ok) {
-            TextView error = paddedMuted("Ce fichier ne peut pas être "
-                    + "converti : " + selectedSummary.error);
+            TextView error = paddedMuted(I18n.t("Ce fichier ne peut pas être converti : ") + selectedSummary.error);
             error.setTextColor(COLOR_RED);
             step2.addView(error);
             detailBox.addView(step2);
@@ -545,7 +529,7 @@ final class MakerWorldView extends ScrollView {
         final boolean alreadyConverted = selected.getName()
                 .toLowerCase(Locale.ROOT).endsWith("-u1.3mf");
         Button convert = primaryButton(alreadyConverted
-                ? "Reconvertir pour la U1" : "Convertir pour la U1");
+                ? I18n.t("Reconvertir pour la U1") : I18n.t("Convertir pour la U1"));
         convert.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { convertSelected(); }
         });
@@ -553,16 +537,12 @@ final class MakerWorldView extends ScrollView {
         detailBox.addView(step2);
 
         LinearLayout step3 = card();
-        step3.addView(sectionTitle("3 · Trancher et imprimer"));
+        step3.addView(sectionTitle(I18n.t("3 · Trancher et imprimer")));
         final boolean isStl = selected.getName().toLowerCase(Locale.ROOT)
                 .endsWith(".stl");
         step3.addView(muted(alreadyConverted || isStl
-                ? "Tranche directement ici, dans Bridge Android, avec le "
-                        + "moteur Snapmaker Orca embarqué. Les réglages "
-                        + "ci-dessous partent du profil de l’auteur : "
-                        + "touche pour changer."
-                : "Convertis d’abord le fichier (étape 2), puis tranche "
-                        + "le fichier « -U1.3mf » ici même."));
+                ? I18n.t("Tranche directement ici, dans Bridge Android, avec le moteur Snapmaker Orca embarqué. Les réglages ci-dessous partent du profil de l’auteur : touche pour changer.")
+                : I18n.t("Convertis d’abord le fichier (étape 2), puis tranche le fichier « -U1.3mf » ici même.")));
         if (!selectedSummary.filaments.isEmpty()) {
             step3.addView(modelAssignmentBlock(true));
         }
@@ -571,7 +551,7 @@ final class MakerWorldView extends ScrollView {
                     selectedSummary);
         }
         step3.addView(sliceSettingsRow());
-        sliceHereButton = primaryButton("Trancher ici");
+        sliceHereButton = primaryButton(I18n.t("Trancher ici"));
         sliceHereButton.setEnabled((alreadyConverted || isStl)
                 && !SlicerEngine.isSlicing());
         sliceHereButton.setOnClickListener(new OnClickListener() {
@@ -587,32 +567,30 @@ final class MakerWorldView extends ScrollView {
         step3.addView(sliceProgressBar, topMargin(matchWrap(), 10));
         sliceProgressText = muted("");
         step3.addView(sliceProgressText);
-        sliceCancelButton = secondaryButton("Annuler le tranchage");
+        sliceCancelButton = secondaryButton(I18n.t("Annuler le tranchage"));
         sliceCancelButton.setVisibility(SlicerEngine.isSlicing()
                 ? View.VISIBLE : View.GONE);
         sliceCancelButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 SlicerEngine.cancel();
-                setStatus("Annulation du tranchage…");
+                setStatus(I18n.t("Annulation du tranchage…"));
             }
         });
         step3.addView(sliceCancelButton, topMargin(matchWrap(), 8));
         if (!SlicerEngine.isAvailable()) {
-            TextView warn = paddedMuted("Le moteur embarqué ne démarre "
-                    + "pas sur ce téléphone (arm64 requis). Utilise le "
-                    + "slicer externe ci-dessous.");
+            TextView warn = paddedMuted(I18n.t("Le moteur embarqué ne démarre pas sur ce téléphone (arm64 requis). Utilise le slicer externe ci-dessous."));
             warn.setTextColor(COLOR_ORANGE);
             step3.addView(warn);
         }
         Button external = secondaryButton(
-                "Trancher avec le slicer externe (repli)");
+                I18n.t("Trancher avec le slicer externe (repli)"));
         external.setEnabled(alreadyConverted || isStl);
         external.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { sendToSlicer(); }
         });
         step3.addView(external, topMargin(matchWrap(), 8));
         Button importGcode = secondaryButton(
-                "Importer le G-code tranché (.gcode)");
+                I18n.t("Importer le G-code tranché (.gcode)"));
         importGcode.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 if (listener != null) {
@@ -623,7 +601,7 @@ final class MakerWorldView extends ScrollView {
         step3.addView(importGcode, topMargin(matchWrap(), 8));
         if (!lastSliceDiagnostic.isEmpty()) {
             Button diagnostic = secondaryButton(
-                    "Copier le diagnostic du dernier tranchage");
+                    I18n.t("Copier le diagnostic du dernier tranchage"));
             diagnostic.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     ClipboardManager clipboard = (ClipboardManager)
@@ -631,10 +609,9 @@ final class MakerWorldView extends ScrollView {
                                     Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
                         clipboard.setPrimaryClip(ClipData.newPlainText(
-                                "Diagnostic slicer", lastSliceDiagnostic));
+                                I18n.t("Diagnostic slicer"), lastSliceDiagnostic));
                         Toast.makeText(getContext(),
-                                "Diagnostic copié : colle-le dans ton "
-                                        + "message si ça bloque.",
+                                I18n.t("Diagnostic copié : colle-le dans ton message si ça bloque."),
                                 Toast.LENGTH_LONG).show();
                     }
                 }
@@ -799,8 +776,7 @@ final class MakerWorldView extends ScrollView {
         if (sliceCancelButton != null) {
             sliceCancelButton.setVisibility(View.VISIBLE);
         }
-        setStatus("Tranchage dans l’application… laisse l’application "
-                + "ouverte, ça peut prendre un moment selon le modèle.");
+        setStatus(I18n.t("Tranchage dans l’application… laisse l’application ouverte, ça peut prendre un moment selon le modèle."));
         network.execute(new Runnable() {
             @Override public void run() {
                 ThreeMfConverter.Summary sliceSummary = summary;
@@ -812,8 +788,7 @@ final class MakerWorldView extends ScrollView {
                                 ThreeMfConverter.convert(model, model,
                                         mapping);
                         if (!result.ok) {
-                            reconvertError = "Reconversion avec les "
-                                    + "nouvelles têtes impossible : "
+                            reconvertError = I18n.t("Reconversion avec les nouvelles têtes impossible : ")
                                     + result.error;
                         } else {
                             sliceSummary = result.summary;
@@ -841,8 +816,7 @@ final class MakerWorldView extends ScrollView {
                             });
                         }
                     } catch (Exception e) {
-                        reconvertError = "Reconversion avec les "
-                                + "nouvelles têtes impossible : "
+                        reconvertError = I18n.t("Reconversion avec les nouvelles têtes impossible : ")
                                 + e.getMessage();
                     }
                 }
@@ -889,7 +863,7 @@ final class MakerWorldView extends ScrollView {
                         }
                         if (outcome.ok && outcome.gcodeFile != null) {
                             StringBuilder message = new StringBuilder(
-                                    "Tranché ici : ")
+                                    I18n.t("Tranché ici : "))
                                     .append(outcome.gcodeFile.getName());
                             String duration = SlicerLogic.formatDuration(
                                     outcome.estimatedTimeSeconds);
@@ -914,8 +888,7 @@ final class MakerWorldView extends ScrollView {
                                         .append(outcome.totalLayers)
                                         .append(" couches");
                             }
-                            message.append(". Vérifie, puis envoie à "
-                                    + "l’imprimante ci-dessous.");
+                            message.append(I18n.t(". Vérifie, puis envoie à l’imprimante ci-dessous."));
                             setStatus(message.toString());
                             refreshLibrary(outcome.gcodeFile);
                         } else {
@@ -964,7 +937,7 @@ final class MakerWorldView extends ScrollView {
     private View modelAssignmentBlock(boolean step3) {
         LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(LinearLayout.VERTICAL);
-        TextView title = sectionTitle("Couleurs avant impression");
+        TextView title = sectionTitle(I18n.t("Couleurs avant impression"));
         title.setPadding(0, dp(12), 0, dp(2));
         box.addView(title);
         final boolean isStl = selected.getName().toLowerCase(Locale.ROOT)
@@ -972,19 +945,12 @@ final class MakerWorldView extends ScrollView {
         final boolean converted = selected.getName()
                 .toLowerCase(Locale.ROOT).endsWith("-u1.3mf");
         box.addView(muted(isStl
-                ? "Fichier STL : une seule couleur, imprimée sur T1. "
-                        + "Vérifie la bobine présente sur T1."
+                ? I18n.t("Fichier STL : une seule couleur, imprimée sur T1. Vérifie la bobine présente sur T1.")
                 : step3 && converted
-                ? "Dernière vérification avant de trancher : touche "
-                        + "une tête pour changer l'affectation. Le choix "
-                        + "part réellement dans le tranchage."
+                ? I18n.t("Dernière vérification avant de trancher : touche une tête pour changer l'affectation. Le choix part réellement dans le tranchage.")
                 : step3
-                ? "Touche une tête pour changer l'affectation, puis "
-                        + "convertis (étape 2) : c'est là qu'elle est "
-                        + "appliquée, avant le tranchage."
-                : "Touche une tête pour la changer (T1 à T4). "
-                        + "L'affectation est appliquée à la conversion, "
-                        + "puis au tranchage."));
+                ? I18n.t("Touche une tête pour changer l'affectation, puis convertis (étape 2) : c'est là qu'elle est appliquée, avant le tranchage.")
+                : I18n.t("Touche une tête pour la changer (T1 à T4). L'affectation est appliquée à la conversion, puis au tranchage.")));
         ColorAssignmentLogic.HeadSpool[] heads = headSpools();
         List<AceStateParser.Slot> spools = occupiedSpools();
         for (int i = 0; i < selectedSummary.filaments.size(); i++) {
@@ -1020,19 +986,12 @@ final class MakerWorldView extends ScrollView {
                     }));
         }
         if (selectedSummary.filaments.size() > 4) {
-            TextView warn = paddedMuted("Plus de 4 couleurs : le "
-                    + "tranchage sur le téléphone est limité à 4 têtes. "
-                    + "La conversion fusionnera les couleurs en trop "
-                    + "vers la tête choisie ci-dessus. MultiACE pourra "
-                    + "gérer plus de bobines plus tard, mais pas encore "
-                    + "au tranchage sur téléphone.");
+            TextView warn = paddedMuted(I18n.t("Plus de 4 couleurs : le tranchage sur le téléphone est limité à 4 têtes. La conversion fusionnera les couleurs en trop vers la tête choisie ci-dessus. MultiACE pourra gérer plus de bobines plus tard, mais pas encore au tranchage sur téléphone."));
             warn.setTextColor(COLOR_ORANGE);
             box.addView(warn);
         } else if (ColorAssignmentLogic
                 .duplicateHeadAmongFirstFour(filamentToHead)) {
-            TextView warn = paddedMuted("⚠ Deux couleurs partent sur "
-                    + "la même tête : une seule bobine les imprimera "
-                    + "toutes les deux.");
+            TextView warn = paddedMuted(I18n.t("⚠ Deux couleurs partent sur la même tête : une seule bobine les imprimera toutes les deux."));
             warn.setTextColor(COLOR_ORANGE);
             box.addView(warn);
         }
@@ -1040,11 +999,7 @@ final class MakerWorldView extends ScrollView {
                 ColorAssignmentLogic.identityMapping(
                         selectedSummary.filaments.size()),
                 filamentToHead)) {
-            TextView note = paddedMuted("Têtes modifiées après "
-                    + "conversion : « Trancher ici » reconvertira "
-                    + "d'abord le modèle avec ces têtes, puis "
-                    + "tranchera. Pour le slicer externe, reconvertis "
-                    + "d'abord (étape 2).");
+            TextView note = paddedMuted(I18n.t("Têtes modifiées après conversion : « Trancher ici » reconvertira d'abord le modèle avec ces têtes, puis tranchera. Pour le slicer externe, reconvertis d'abord (étape 2)."));
             note.setTextColor(COLOR_ORANGE);
             box.addView(note);
         }
@@ -1103,19 +1058,14 @@ final class MakerWorldView extends ScrollView {
     private View gcodeAssignmentBlock() {
         LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(LinearLayout.VERTICAL);
-        TextView title = sectionTitle("Couleurs avant impression");
+        TextView title = sectionTitle(I18n.t("Couleurs avant impression"));
         title.setPadding(0, dp(12), 0, dp(2));
         box.addView(title);
         if (gcodeWantedHeads == null || gcodeWantedHeads.length == 0) {
-            box.addView(muted("Filaments du G-code non lisibles : "
-                    + "vérifie les bobines sur les têtes avant "
-                    + "d'imprimer."));
+            box.addView(muted(I18n.t("Filaments du G-code non lisibles : vérifie les bobines sur les têtes avant d'imprimer.")));
             return box;
         }
-        box.addView(muted("Chaque filament du projet tranché et la "
-                + "tête qui l'imprimera, avec la bobine ACE réelle "
-                + "sur cette tête. Touche une tête pour changer "
-                + "l'affectation."));
+        box.addView(muted(I18n.t("Chaque filament du projet tranché et la tête qui l'imprimera, avec la bobine ACE réelle sur cette tête. Touche une tête pour changer l'affectation.")));
         ColorAssignmentLogic.HeadSpool[] heads = headSpools();
         for (int i = 0; i < gcodeWantedHeads.length; i++) {
             if (gcodeUsedSlots != null && i < gcodeUsedSlots.length
@@ -1137,7 +1087,7 @@ final class MakerWorldView extends ScrollView {
             if (!type.isEmpty()) {
                 label.append(" · ").append(type);
             }
-            label.append(" · tranché pour T").append(slot + 1);
+            label.append(I18n.t(" · tranché pour T")).append(slot + 1);
             int head = gcodeWantedHeads[slot];
             box.addView(assignmentRow(label.toString(), color, type,
                     head, heads[head], true, "",
@@ -1149,17 +1099,11 @@ final class MakerWorldView extends ScrollView {
                     }));
         }
         if (gcodeAssignmentChanged()) {
-            TextView banner = paddedMuted("⚠ Affectation modifiée "
-                    + "après tranchage : le G-code contient les "
-                    + "températures et macros de chaque tête, on ne "
-                    + "peut pas le réécrire sans risque. Re-tranche le "
-                    + "modèle avec ces têtes (étape 2/3 du modèle), "
-                    + "ou reviens aux têtes du G-code ci-dessous. "
-                    + "Envoi bloqué en attendant.");
+            TextView banner = paddedMuted(I18n.t("⚠ Affectation modifiée après tranchage : le G-code contient les températures et macros de chaque tête, on ne peut pas le réécrire sans risque. Re-tranche le modèle avec ces têtes (étape 2/3 du modèle), ou reviens aux têtes du G-code ci-dessous. Envoi bloqué en attendant."));
             banner.setTextColor(COLOR_RED);
             box.addView(banner);
             Button reset = secondaryButton(
-                    "Revenir aux têtes du G-code");
+                    I18n.t("Revenir aux têtes du G-code"));
             reset.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     gcodeWantedHeads = ColorAssignmentLogic
@@ -1189,7 +1133,7 @@ final class MakerWorldView extends ScrollView {
         chipBg.setCornerRadius(dp(6));
         chipBg.setStroke(dp(1), COLOR_BORDER);
         chip.setBackground(chipBg);
-        chip.setContentDescription("Couleur du modèle " + modelColor);
+        chip.setContentDescription(I18n.t("Couleur du modèle ") + modelColor);
         row.addView(chip, new LinearLayout.LayoutParams(dp(26), dp(26)));
 
         LinearLayout texts = new LinearLayout(getContext());
@@ -1215,8 +1159,8 @@ final class MakerWorldView extends ScrollView {
         }
         if (proposed != null && !proposed.isEmpty()) {
             TextView proposedText = muted(proposed
-                    + " — charge-la sur T" + (head + 1)
-                    + " ou choisis sa tête.");
+                    + I18n.t(" — charge-la sur T") + (head + 1)
+                    + I18n.t(" ou choisis sa tête."));
             proposedText.setTextSize(12);
             texts.addView(proposedText);
         }
@@ -1225,8 +1169,8 @@ final class MakerWorldView extends ScrollView {
 
         row.addView(headDrawing(spool));
         final Button headButton = smallButton("T" + (head + 1));
-        headButton.setContentDescription("Tête T" + (head + 1)
-                + (headEditable ? ", toucher pour changer" : ""));
+        headButton.setContentDescription(I18n.t("Tête T") + (head + 1)
+                + (headEditable ? I18n.t(", toucher pour changer") : ""));
         headButton.setEnabled(headEditable);
         if (headEditable) {
             headButton.setOnClickListener(new OnClickListener() {
@@ -1281,7 +1225,7 @@ final class MakerWorldView extends ScrollView {
         if (bitmap != null) {
             image.setImageBitmap(bitmap);
         }
-        image.setContentDescription("Tête T"
+        image.setContentDescription(I18n.t("Tête T")
                 + ((spool == null ? 0 : spool.head) + 1));
         image.setLayoutParams(new LinearLayout.LayoutParams(
                 dp(40), dp(40)));
@@ -1328,7 +1272,7 @@ final class MakerWorldView extends ScrollView {
             return "";
         }
         AceStateParser.Slot slot = spools.get(nearest);
-        StringBuilder text = new StringBuilder("Bobine proposée : ");
+        StringBuilder text = new StringBuilder(I18n.t("Bobine proposée : "));
         if (slot.aceIndex >= 0 && slot.slotIndex >= 0) {
             text.append("ACE ").append(slot.aceIndex + 1)
                     .append(" · emplacement ").append(slot.slotIndex + 1)
@@ -1346,7 +1290,7 @@ final class MakerWorldView extends ScrollView {
             return;
         }
         busy = true;
-        setStatus("Conversion pour la U1…");
+        setStatus(I18n.t("Conversion pour la U1…"));
         final File source = selected;
         final int[] mapping = filamentToHead == null
                 ? null : filamentToHead.clone();
@@ -1365,7 +1309,7 @@ final class MakerWorldView extends ScrollView {
                         output = null;
                     }
                 } catch (Exception e) {
-                    error = "Conversion impossible : " + e.getMessage();
+                    error = I18n.t("Conversion impossible : ") + e.getMessage();
                 }
                 final File converted = output;
                 final String resultError = error;
@@ -1374,11 +1318,11 @@ final class MakerWorldView extends ScrollView {
                         busy = false;
                         if (converted != null) {
                             setStatus("Converti : " + converted.getName()
-                                    + ". Étape 3 : tranche-le avec le slicer U1.");
+                                    + I18n.t(". Étape 3 : tranche-le avec le slicer U1."));
                             refreshLibrary(converted);
                         } else {
                             setStatus(resultError == null
-                                    ? "Conversion impossible." : resultError);
+                                    ? I18n.t("Conversion impossible.") : resultError);
                         }
                     }
                 });
@@ -1397,9 +1341,7 @@ final class MakerWorldView extends ScrollView {
                                 selectedSummary.filaments.size()),
                         filamentToHead)) {
             Toast.makeText(getContext(),
-                    "Têtes modifiées après conversion : reconvertis "
-                            + "d'abord (étape 2) pour appliquer "
-                            + "l'affectation, puis envoie au slicer.",
+                    I18n.t("Têtes modifiées après conversion : reconvertis d'abord (étape 2) pour appliquer l'affectation, puis envoie au slicer."),
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -1418,33 +1360,27 @@ final class MakerWorldView extends ScrollView {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             try {
                 getContext().startActivity(intent);
-                setStatus("Fichier envoyé au slicer U1. Après le tranchage, "
-                        + "partage ou importe le G-code ici pour imprimer.");
+                setStatus(I18n.t("Fichier envoyé au slicer U1. Après le tranchage, partage ou importe le G-code ici pour imprimer."));
                 return;
             } catch (Exception e) {
                 // Repli partage ci-dessous.
             }
         }
         new AlertDialog.Builder(getContext())
-                .setTitle("Slicer U1 du téléphone")
+                .setTitle(I18n.t("Slicer U1 du téléphone"))
                 .setMessage(installed
-                        ? "Le slicer U1 n’a pas accepté le fichier directement. "
-                                + "Tu peux le partager vers un autre slicer."
-                        : "Le tranchage se fait avec « Your One Slicer », le "
-                                + "slicer Android pour la U1 (moteur Snapmaker "
-                                + "Orca, gratuit, non officiel). Installe-le une "
-                                + "fois, puis reviens ici : le bouton enverra le "
-                                + "fichier converti directement dedans.")
-                .setNegativeButton("Plus tard", null)
-                .setNeutralButton("Partager vers un autre slicer",
+                        ? I18n.t("Le slicer U1 n’a pas accepté le fichier directement. Tu peux le partager vers un autre slicer.")
+                        : I18n.t("Le tranchage se fait avec « Your One Slicer », le slicer Android pour la U1 (moteur Snapmaker Orca, gratuit, non officiel). Installe-le une fois, puis reviens ici : le bouton enverra le fichier converti directement dedans."))
+                .setNegativeButton(I18n.t("Plus tard"), null)
+                .setNeutralButton(I18n.t("Partager vers un autre slicer"),
                         new DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     DialogInterface dialog, int which) {
                                 shareFile(selected, "model/3mf");
                             }
                         })
-                .setPositiveButton(installed ? "Ouvrir la page du slicer"
-                                : "Installer le slicer U1",
+                .setPositiveButton(installed ? I18n.t("Ouvrir la page du slicer")
+                                : I18n.t("Installer le slicer U1"),
                         new DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     DialogInterface dialog, int which) {
@@ -1454,7 +1390,7 @@ final class MakerWorldView extends ScrollView {
                                             Uri.parse(SLICER_INSTALL_URL)));
                                 } catch (Exception e) {
                                     Toast.makeText(getContext(),
-                                            "Impossible d’ouvrir le navigateur.",
+                                            I18n.t("Impossible d’ouvrir le navigateur."),
                                             Toast.LENGTH_LONG).show();
                                 }
                             }
@@ -1470,10 +1406,10 @@ final class MakerWorldView extends ScrollView {
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
             getContext().startActivity(Intent.createChooser(
-                    intent, "Envoyer le modèle au slicer"));
+                    intent, I18n.t("Envoyer le modèle au slicer")));
         } catch (Exception e) {
             Toast.makeText(getContext(),
-                    "Aucune application pour recevoir ce fichier.",
+                    I18n.t("Aucune application pour recevoir ce fichier."),
                     Toast.LENGTH_LONG).show();
         }
     }
@@ -1482,7 +1418,7 @@ final class MakerWorldView extends ScrollView {
 
     private void renderGcodeDetail() {
         LinearLayout step3 = card();
-        step3.addView(sectionTitle("3 · Trancher et imprimer"));
+        step3.addView(sectionTitle(I18n.t("3 · Trancher et imprimer")));
         TextView fileName = new TextView(getContext());
         fileName.setText(selected.getName());
         fileName.setTextColor(COLOR_TEXT);
@@ -1491,23 +1427,18 @@ final class MakerWorldView extends ScrollView {
         fileName.setPadding(0, dp(4), 0, 0);
         step3.addView(fileName);
         if (selectedGcode == null) {
-            step3.addView(paddedMuted("Lecture du G-code…"));
+            step3.addView(paddedMuted(I18n.t("Lecture du G-code…")));
         } else if (!selectedGcode.ok) {
             // En-têtes sans estimation lisible : on peut quand même
             // envoyer, simplement sans durée/filament annoncés.
-            step3.addView(paddedMuted("Estimations non lisibles dans "
-                    + "l’en-tête de ce G-code : vérifie le fichier dans "
-                    + "le slicer avant d’imprimer."));
+            step3.addView(paddedMuted(I18n.t("Estimations non lisibles dans l’en-tête de ce G-code : vérifie le fichier dans le slicer avant d’imprimer.")));
         } else {
             TextView summary = muted(selectedGcode.summaryText());
             summary.setTextSize(13);
             summary.setPadding(0, dp(6), 0, 0);
             step3.addView(summary);
             if (selectedGcode.filamentCount > 4) {
-                TextView warn = paddedMuted("Ce G-code utilise plus de "
-                        + "4 filaments : envoie-le en attente puis prépare "
-                        + "l’assignation des bobines dans la page web "
-                        + "MultiACE (preflight) avant de lancer.");
+                TextView warn = paddedMuted(I18n.t("Ce G-code utilise plus de 4 filaments : envoie-le en attente puis prépare l’assignation des bobines dans la page web MultiACE (preflight) avant de lancer."));
                 warn.setTextColor(COLOR_ORANGE);
                 step3.addView(warn);
             }
@@ -1518,7 +1449,7 @@ final class MakerWorldView extends ScrollView {
             ImageView thumb = new ImageView(getContext());
             thumb.setImageBitmap(selectedThumbnail);
             thumb.setContentDescription(
-                    "Miniature image de " + selected.getName());
+                    I18n.t("Miniature image de ") + selected.getName());
             LinearLayout.LayoutParams thumbParams =
                     new LinearLayout.LayoutParams(dp(200), dp(200));
             thumbParams.gravity = Gravity.CENTER_HORIZONTAL;
@@ -1529,7 +1460,7 @@ final class MakerWorldView extends ScrollView {
         // tourner, pincement zoom, boutons Vue 3D/Dessus/Face,
         // curseur de couches + lecture combinables.
         TextView previewTitle = new TextView(getContext());
-        previewTitle.setText("Aperçu 3D du fichier tranché");
+        previewTitle.setText(I18n.t("Aperçu 3D du fichier tranché"));
         previewTitle.setTextColor(COLOR_TEXT);
         previewTitle.setTextSize(15);
         previewTitle.setTypeface(Typeface.DEFAULT_BOLD);
@@ -1547,13 +1478,13 @@ final class MakerWorldView extends ScrollView {
                 previewView.view3d();
             }
         });
-        Button viewTop = secondaryButton("Dessus");
+        Button viewTop = secondaryButton(I18n.t("Dessus"));
         viewTop.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 previewView.viewTop();
             }
         });
-        Button viewFront = secondaryButton("Face");
+        Button viewFront = secondaryButton(I18n.t("Face"));
         viewFront.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 previewView.viewFront();
@@ -1576,13 +1507,11 @@ final class MakerWorldView extends ScrollView {
         viewParams3.leftMargin = dp(4);
         viewRow.addView(viewFront, viewParams3);
         step3.addView(viewRow, topMargin(matchWrap(), 8));
-        TextView previewHint = muted("Glisse sur l’aperçu pour "
-                + "tourner autour de la pièce, pince pour zoomer, "
-                + "double-tap pour recentrer.");
+        TextView previewHint = muted(I18n.t("Glisse sur l’aperçu pour tourner autour de la pièce, pince pour zoomer, double-tap pour recentrer."));
         previewHint.setPadding(0, dp(4), 0, 0);
         step3.addView(previewHint);
         final TextView layerLabel = muted(selectedPreview == null
-                ? "Aperçu en préparation…"
+                ? I18n.t("Aperçu en préparation…")
                 : selectedPreview.dimensionsText());
         layerLabel.setPadding(0, dp(6), 0, 0);
         step3.addView(layerLabel);
@@ -1612,12 +1541,12 @@ final class MakerWorldView extends ScrollView {
                                 SeekBar bar) { }
                     });
             step3.addView(previewSeek, topMargin(matchWrap(), 4));
-            previewPlayButton = secondaryButton("▶ Lire les couches");
+            previewPlayButton = secondaryButton(I18n.t("▶ Lire les couches"));
             previewPlayButton.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     if (previewPlaying) {
                         previewPlaying = false;
-                        previewPlayButton.setText("▶ Lire les couches");
+                        previewPlayButton.setText(I18n.t("▶ Lire les couches"));
                         return;
                     }
                     if (previewSeek.getProgress() >= layers - 1) {
@@ -1640,8 +1569,8 @@ final class MakerWorldView extends ScrollView {
         uploadProgressText = muted("");
         step3.addView(uploadProgressText);
         Button print = primaryButton(gcodeAssignmentChanged()
-                ? "Re-trancher pour appliquer les têtes"
-                : "Envoyer à l’imprimante et imprimer");
+                ? I18n.t("Re-trancher pour appliquer les têtes")
+                : I18n.t("Envoyer à l’imprimante et imprimer"));
         print.setEnabled(!gcodeAssignmentChanged());
         print.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { confirmPrint(); }
@@ -1650,24 +1579,22 @@ final class MakerWorldView extends ScrollView {
         // multiACE Bridge Mobile : passage par le Preflight de multiACE
         // (conseillé en multicolore, comme Bridge sur le PC).
         Button preflight = secondaryButton(
-                "Préparer avec le Preflight de multiACE");
+                I18n.t("Préparer avec le Preflight de multiACE"));
         preflight.setEnabled(!gcodeAssignmentChanged());
         preflight.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { sendToMultiAcePreflight(); }
         });
         step3.addView(preflight, topMargin(matchWrap(), 8));
-        TextView preflightHint = muted("Conseillé en multicolore : multiACE "
-                + "prépare les couleurs et les échanges de bobines, puis "
-                + "tu lances depuis sa page.");
+        TextView preflightHint = muted(I18n.t("Conseillé en multicolore : multiACE prépare les couleurs et les échanges de bobines, puis tu lances depuis sa page."));
         step3.addView(preflightHint);
         Button uploadOnly = secondaryButton(
-                "Envoyer en attente, sans lancer");
+                I18n.t("Envoyer en attente, sans lancer"));
         uploadOnly.setEnabled(!gcodeAssignmentChanged());
         uploadOnly.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { uploadGcode(false); }
         });
         step3.addView(uploadOnly, topMargin(matchWrap(), 8));
-        Button shareGcode = secondaryButton("Partager / enregistrer le G-code");
+        Button shareGcode = secondaryButton(I18n.t("Partager / enregistrer le G-code"));
         shareGcode.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 shareFile(selected, "text/x-gcode");
@@ -1676,7 +1603,7 @@ final class MakerWorldView extends ScrollView {
         step3.addView(shareGcode, topMargin(matchWrap(), 8));
         if (!lastUploadDiagnostic.isEmpty()) {
             Button diagnostic = secondaryButton(
-                    "Copier le diagnostic du dernier envoi");
+                    I18n.t("Copier le diagnostic du dernier envoi"));
             diagnostic.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
                     ClipboardManager clipboard = (ClipboardManager)
@@ -1684,18 +1611,16 @@ final class MakerWorldView extends ScrollView {
                                     Context.CLIPBOARD_SERVICE);
                     if (clipboard != null) {
                         clipboard.setPrimaryClip(ClipData.newPlainText(
-                                "Diagnostic envoi", lastUploadDiagnostic));
+                                I18n.t("Diagnostic envoi"), lastUploadDiagnostic));
                         Toast.makeText(getContext(),
-                                "Diagnostic copié : colle-le dans ton "
-                                        + "message si ça bloque.",
+                                I18n.t("Diagnostic copié : colle-le dans ton message si ça bloque."),
                                 Toast.LENGTH_LONG).show();
                     }
                 }
             });
             step3.addView(diagnostic, topMargin(matchWrap(), 8));
         }
-        step3.addView(paddedMuted("Surveille la première couche de la "
-                + "première impression d’un nouveau modèle."));
+        step3.addView(paddedMuted(I18n.t("Surveille la première couche de la première impression d’un nouveau modèle.")));
         detailBox.addView(step3);
     }
 
@@ -1745,8 +1670,7 @@ final class MakerWorldView extends ScrollView {
         }
         if (gcodeAssignmentChanged()) {
             Toast.makeText(getContext(),
-                    "Affectation modifiée après tranchage : "
-                            + "re-tranche le modèle avec ces têtes.",
+                    I18n.t("Affectation modifiée après tranchage : re-tranche le modèle avec ces têtes."),
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -1756,16 +1680,15 @@ final class MakerWorldView extends ScrollView {
         }
         String assignment = gcodeAssignmentSummary();
         if (!assignment.isEmpty()) {
-            message.append("\n\nCouleurs avant impression :\n")
+            message.append(I18n.t("\n\nCouleurs avant impression :\n"))
                     .append(assignment);
         }
-        message.append("\n\nPlateau libre et propre ? L’imprimante "
-                + "démarrera immédiatement. Surveille la première couche.");
+        message.append(I18n.t("\n\nPlateau libre et propre ? L’imprimante démarrera immédiatement. Surveille la première couche."));
         new AlertDialog.Builder(getContext())
-                .setTitle("Lancer l’impression ?")
+                .setTitle(I18n.t("Lancer l’impression ?"))
                 .setMessage(message.toString())
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Plateau libre, imprimer",
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Plateau libre, imprimer"),
                         new DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     DialogInterface dialog, int which) {
@@ -1782,22 +1705,20 @@ final class MakerWorldView extends ScrollView {
         if (gcodeAssignmentChanged()) {
             // Jamais d'envoi d'un G-code dont l'affectation voulue
             // diffère de celle tranchée : re-tranchage obligatoire.
-            setStatus("Affectation modifiée après tranchage : "
-                    + "re-tranche le modèle avec ces têtes, ou reviens "
-                    + "aux têtes du G-code.");
+            setStatus(I18n.t("Affectation modifiée après tranchage : re-tranche le modèle avec ces têtes, ou reviens aux têtes du G-code."));
             return;
         }
         final String origin = serverUrl == null
                 ? "" : ServerConfig.originOf(serverUrl);
         if (origin.isEmpty()) {
             Toast.makeText(getContext(),
-                    "Aucune imprimante configurée.", Toast.LENGTH_LONG).show();
+                    I18n.t("Aucune imprimante configurée."), Toast.LENGTH_LONG).show();
             return;
         }
         busy = true;
         setStatus(startAfter
-                ? "Vérification de l’imprimante, envoi du G-code…"
-                : "Envoi du G-code en attente…");
+                ? I18n.t("Vérification de l’imprimante, envoi du G-code…")
+                : I18n.t("Envoi du G-code en attente…"));
         final File file = selected;
         network.execute(new Runnable() {
             @Override public void run() {
@@ -1811,13 +1732,9 @@ final class MakerWorldView extends ScrollView {
                         String decision =
                                 MakerWorldLogic.printGuardDecision(busyPrinter);
                         if ("unknown".equals(decision)) {
-                            error = "État de l’imprimante inconnu : lancement "
-                                    + "annulé par prudence. Vérifie la "
-                                    + "connexion puis réessaie.";
+                            error = I18n.t("État de l’imprimante inconnu : lancement annulé par prudence. Vérifie la connexion puis réessaie.");
                         } else if ("busy".equals(decision)) {
-                            error = "Une impression est déjà en cours ou en "
-                                    + "pause : lancement annulé. Tu peux "
-                                    + "envoyer le fichier en attente.";
+                            error = I18n.t("Une impression est déjà en cours ou en pause : lancement annulé. Tu peux envoyer le fichier en attente.");
                         }
                     }
                     if (error == null) {
@@ -1845,10 +1762,10 @@ final class MakerWorldView extends ScrollView {
                         String decision =
                                 MakerWorldLogic.printGuardDecision(busyPrinter);
                         if (!"ok".equals(decision)) {
-                            error = "Fichier envoyé, mais lancement annulé : "
+                            error = I18n.t("Fichier envoyé, mais lancement annulé : ")
                                     + ("busy".equals(decision)
-                                            ? "impression en cours ou en pause."
-                                            : "état de l’imprimante inconnu.");
+                                            ? I18n.t("impression en cours ou en pause.")
+                                            : I18n.t("état de l’imprimante inconnu."));
                         } else {
                             // Lumière de chambre (v9.7, réglage activé
                             // par défaut) : découverte + allumage juste
@@ -1859,13 +1776,12 @@ final class MakerWorldView extends ScrollView {
                                     + Uri.encode(remoteName, "/"));
                             started = code >= 200 && code < 300;
                             if (!started) {
-                                error = "Fichier envoyé, lancement refusé "
-                                        + "(HTTP " + code + ").";
+                                error = I18n.t("Fichier envoyé, lancement refusé (HTTP ") + code + ").";
                             }
                         }
                     }
                 } catch (Exception e) {
-                    error = "Imprimante injoignable : "
+                    error = I18n.t("Imprimante injoignable : ")
                             + MoonrakerUpload.stripAddresses(
                                     String.valueOf(e.getMessage()));
                     lastUploadDiagnostic = MoonrakerUpload.diagnostic(
@@ -1885,10 +1801,10 @@ final class MakerWorldView extends ScrollView {
                             uploadProgressText.setText("");
                         }
                         if (okStarted) {
-                            setStatus("Impression lancée : " + file.getName()
-                                    + ". Surveille la première couche.");
+                            setStatus(I18n.t("Impression lancée : ") + file.getName()
+                                    + I18n.t(". Surveille la première couche."));
                             Toast.makeText(getContext(),
-                                    "Impression lancée : " + file.getName(),
+                                    I18n.t("Impression lancée : ") + file.getName(),
                                     Toast.LENGTH_LONG).show();
                             if (listener != null) {
                                 listener.onPrintStarted(file.getName());
@@ -1899,10 +1815,8 @@ final class MakerWorldView extends ScrollView {
                                     Toast.LENGTH_LONG).show();
                             renderDetail();
                         } else if (okUploaded) {
-                            setStatus("G-code envoyé en attente : "
-                                    + file.getName() + ". Tu le retrouveras "
-                                    + "dans Fichiers, ou prépare-le dans "
-                                    + "MultiACE si plus de 4 filaments.");
+                            setStatus(I18n.t("G-code envoyé en attente : ")
+                                    + file.getName() + I18n.t(". Tu le retrouveras dans Fichiers, ou prépare-le dans MultiACE si plus de 4 filaments."));
                             if (selectedGcode != null
                                     && selectedGcode.filamentCount > 4
                                     && listener != null) {
@@ -1920,7 +1834,7 @@ final class MakerWorldView extends ScrollView {
      * cours (« Compression du fichier », « Envoi compressé (98 → 29 Mo) »…).
      */
     private MoonrakerUpload.Progress uploadProgress() {
-        final String[] label = {"Envoi à l’imprimante"};
+        final String[] label = {I18n.t("Envoi à l’imprimante")};
         return new MoonrakerUpload.Progress() {
             @Override public void onStage(String text) {
                 label[0] = text;
@@ -1954,20 +1868,18 @@ final class MakerWorldView extends ScrollView {
             return;
         }
         if (gcodeAssignmentChanged()) {
-            setStatus("Affectation modifiée après tranchage : "
-                    + "re-tranche le modèle avec ces têtes, ou reviens "
-                    + "aux têtes du G-code.");
+            setStatus(I18n.t("Affectation modifiée après tranchage : re-tranche le modèle avec ces têtes, ou reviens aux têtes du G-code."));
             return;
         }
         final String origin = serverUrl == null
                 ? "" : ServerConfig.originOf(serverUrl);
         if (origin.isEmpty()) {
             Toast.makeText(getContext(),
-                    "Aucune imprimante configurée.", Toast.LENGTH_LONG).show();
+                    I18n.t("Aucune imprimante configurée."), Toast.LENGTH_LONG).show();
             return;
         }
         busy = true;
-        setStatus("Envoi au Preflight de multiACE…");
+        setStatus(I18n.t("Envoi au Preflight de multiACE…"));
         final File file = selected;
         network.execute(new Runnable() {
             @Override public void run() {
@@ -1982,7 +1894,7 @@ final class MakerWorldView extends ScrollView {
                         lastUploadDiagnostic = "";
                     }
                 } catch (Exception e) {
-                    error = "Imprimante injoignable : "
+                    error = I18n.t("Imprimante injoignable : ")
                             + MoonrakerUpload.stripAddresses(
                                     String.valueOf(e.getMessage()));
                     lastUploadDiagnostic = MoonrakerUpload.diagnostic(
@@ -2006,10 +1918,7 @@ final class MakerWorldView extends ScrollView {
                             renderDetail();
                             return;
                         }
-                        setStatus("Fichier dans multiACE : termine la "
-                                + "préparation dans la page multiACE "
-                                + "(couleurs, échanges), puis lance "
-                                + "l’impression depuis cette page.");
+                        setStatus(I18n.t("Fichier dans multiACE : termine la préparation dans la page multiACE (couleurs, échanges), puis lance l’impression depuis cette page."));
                         if (listener != null) {
                             listener.onOpenWebMultiAce();
                         }

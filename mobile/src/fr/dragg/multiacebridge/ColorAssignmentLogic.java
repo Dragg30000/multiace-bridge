@@ -32,7 +32,7 @@ final class ColorAssignmentLogic {
         boolean present;          // une bobine alimente la tête
         String material = "";
         String color = "";        // "#RRGGBB" ou ""
-        String sourceLabel = "";  // "ACE 1 · emplacement 3", "chargé à la main"…
+        String sourceLabel = "";  // "ACE 1 · emplacement 3", I18n.t("chargé à la main")…
     }
 
     enum Warning { OK, ABSENT, MATERIAL_MISMATCH, UNKNOWN }
@@ -81,7 +81,7 @@ final class ColorAssignmentLogic {
                 spool.material = manualMaterial;
                 spool.color = i < state.manualColor.length
                         ? safe(state.manualColor[i]) : "";
-                spool.sourceLabel = "chargé à la main";
+                spool.sourceLabel = I18n.t("chargé à la main");
             }
         }
         return heads;
@@ -127,10 +127,10 @@ final class ColorAssignmentLogic {
     static String spoolLine(HeadSpool spool) {
         String head = "T" + (spool.head + 1);
         if (!spool.stateKnown) {
-            return head + " : état ACE inconnu";
+            return head + I18n.t(" : état ACE inconnu");
         }
         if (!spool.present) {
-            return head + " : aucune bobine";
+            return head + I18n.t(" : aucune bobine");
         }
         StringBuilder text = new StringBuilder(head).append(" : ");
         if (!spool.sourceLabel.isEmpty()) {
@@ -147,16 +147,16 @@ final class ColorAssignmentLogic {
     static String warningText(String modelMaterial, HeadSpool spool) {
         switch (warningFor(modelMaterial, spool)) {
             case ABSENT:
-                return "⚠ Aucune bobine sur T" + (spool.head + 1)
-                        + " : charge une bobine ou choisis une autre tête.";
+                return I18n.t("⚠ Aucune bobine sur T") + (spool.head + 1)
+                        + I18n.t(" : charge une bobine ou choisis une autre tête.");
             case MATERIAL_MISMATCH:
-                return "⚠ Matière différente : le modèle demande "
-                        + safe(modelMaterial) + ", la bobine sur T"
-                        + (spool.head + 1) + " est en " + spool.material
-                        + " (températures du modèle).";
+                return I18n.t("⚠ Matière différente : le modèle demande ")
+                        + safe(modelMaterial) + I18n.t(", la bobine sur T")
+                        + (spool.head + 1) + I18n.t(" est en ") + spool.material
+                        + I18n.t(" (températures du modèle).");
             case UNKNOWN:
-                return "État ACE inconnu : vérifie la bobine sur T"
-                        + (spool.head + 1) + " avant d'imprimer.";
+                return I18n.t("État ACE inconnu : vérifie la bobine sur T")
+                        + (spool.head + 1) + I18n.t(" avant d'imprimer.");
             default:
                 return "";
         }

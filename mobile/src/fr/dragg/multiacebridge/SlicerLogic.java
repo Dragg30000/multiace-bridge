@@ -57,16 +57,12 @@ final class SlicerLogic {
     /** "" si on peut trancher, sinon message francais clair. */
     static String triangleRefusal(int triangles, long freeBytes) {
         if (triangles > MAX_TRIANGLES) {
-            return "Modèle trop lourd pour le téléphone (" + triangles
-                    + " triangles, limite " + MAX_TRIANGLES + "). "
-                    + "Essaie le slicer externe, un ordinateur, ou "
-                    + "une version allégée du modèle.";
+            return I18n.t("Modèle trop lourd pour le téléphone (") + triangles
+                    + " triangles, limite " + MAX_TRIANGLES + I18n.t("). Essaie le slicer externe, un ordinateur, ou une version allégée du modèle.");
         }
         if (triangles > HEAVY_TRIANGLES && freeBytes > 0
                 && freeBytes < MIN_FREE_BYTES_HEAVY) {
-            return "Modèle lourd (" + triangles + " triangles) et "
-                    + "mémoire du téléphone presque pleine. Ferme "
-                    + "les autres applications, puis réessaie.";
+            return I18n.t("Modèle lourd (") + triangles + I18n.t(" triangles) et mémoire du téléphone presque pleine. Ferme les autres applications, puis réessaie.");
         }
         return "";
     }
@@ -76,9 +72,7 @@ final class SlicerLogic {
     }
 
     static String heavyWarning(int triangles) {
-        return "Modèle lourd (" + triangles + " triangles) : "
-                + "tranchage long, garde l'application ouverte. "
-                + "Tu peux annuler avec le bouton ci-dessous.";
+        return I18n.t("Modèle lourd (") + triangles + I18n.t(" triangles) : tranchage long, garde l'application ouverte. Tu peux annuler avec le bouton ci-dessous.");
     }
 
     /** Reglages choisis dans l'ecran Trancher ; -1/0 = garder l'auteur. */
@@ -172,7 +166,7 @@ final class SlicerLogic {
             result.error = tooBigMessage();
         } catch (Throwable t) {
             result = new EmbedResult();
-            result.error = "Préparation du tranchage impossible : "
+            result.error = I18n.t("Préparation du tranchage impossible : ")
                     + message(t);
         }
         if (!result.ok && destination != null) {
@@ -183,9 +177,7 @@ final class SlicerLogic {
     }
 
     private static String tooBigMessage() {
-        return "Ce modèle est trop gros pour la mémoire du téléphone. "
-                + "Essaie une version allégée du modèle, ou tranche-le "
-                + "sur un ordinateur.";
+        return I18n.t("Ce modèle est trop gros pour la mémoire du téléphone. Essaie une version allégée du modèle, ou tranche-le sur un ordinateur.");
     }
 
     private static String message(Throwable t) {
@@ -253,7 +245,7 @@ final class SlicerLogic {
                 zip.close();
             }
             if (entryCount == 0) {
-                result.error = "Fichier 3MF illisible (archive vide).";
+                result.error = I18n.t("Fichier 3MF illisible (archive vide).");
                 return result;
             }
 
@@ -436,7 +428,7 @@ final class SlicerLogic {
             result.ok = false;
             result.error = t instanceof OutOfMemoryError
                     ? tooBigMessage()
-                    : "Préparation du tranchage impossible : "
+                    : I18n.t("Préparation du tranchage impossible : ")
                             + message(t);
             return result;
         }

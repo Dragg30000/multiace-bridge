@@ -78,7 +78,7 @@ final class ToolheadDrawingLogic {
      */
     static String materialLine(String material, String state, boolean empty) {
         if (empty) {
-            return "Vide";
+            return I18n.t("Vide");
         }
         String base = material == null || material.trim().isEmpty()
                 ? "Couleur ?" : material.trim();

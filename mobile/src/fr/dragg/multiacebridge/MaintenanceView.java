@@ -58,31 +58,25 @@ final class MaintenanceView extends ScrollView {
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(context);
-        title.setText("Entretien");
+        title.setText(I18n.t("Entretien"));
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(20);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         content.addView(title);
 
         LinearLayout countersCard = card();
-        countersCard.addView(sectionTitle("Compteurs de l'imprimante active"));
+        countersCard.addView(sectionTitle(I18n.t("Compteurs de l'imprimante active")));
         countersText = new TextView(context);
         countersText.setTextColor(COLOR_TEXT);
         countersText.setTextSize(14);
         countersText.setPadding(0, dp(6), 0, 0);
         countersCard.addView(countersText);
-        TextView countersHint = mutedText("Heures et nombre d'impressions "
-                + "d'après l'historique Moonraker (500 dernières "
-                + "impressions), plus les entrées supprimées depuis "
-                + "l'application : les compteurs ne bougent pas quand "
-                + "tu supprimes une ligne d'historique. Tout reste sur "
-                + "ce téléphone, par imprimante. Une notification "
-                + "prévient quand un rappel devient dû.");
+        TextView countersHint = mutedText(I18n.t("Heures et nombre d'impressions d'après l'historique Moonraker (500 dernières impressions), plus les entrées supprimées depuis l'application : les compteurs ne bougent pas quand tu supprimes une ligne d'historique. Tout reste sur ce téléphone, par imprimante. Une notification prévient quand un rappel devient dû."));
         countersHint.setTextSize(12);
         countersHint.setPadding(0, dp(8), 0, 0);
         countersCard.addView(countersHint);
         Button adjustButton = secondaryButton(
-                "Ajuster les compteurs (suppressions hors application)");
+                I18n.t("Ajuster les compteurs (suppressions hors application)"));
         adjustButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 showCounterAdjustForm();
@@ -96,14 +90,14 @@ final class MaintenanceView extends ScrollView {
         countersCard.addView(adjustButton, adjustParams);
         addCard(countersCard);
 
-        TextView remindersTitle = sectionTitle("Rappels");
+        TextView remindersTitle = sectionTitle(I18n.t("Rappels"));
         remindersTitle.setPadding(dp(2), dp(16), dp(2), dp(4));
         content.addView(remindersTitle);
         remindersBox = new LinearLayout(context);
         remindersBox.setOrientation(LinearLayout.VERTICAL);
         content.addView(remindersBox);
 
-        Button addButton = secondaryButton("Ajouter un rappel");
+        Button addButton = secondaryButton(I18n.t("Ajouter un rappel"));
         addButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 showReminderForm(null);
@@ -114,7 +108,7 @@ final class MaintenanceView extends ScrollView {
         addParams.topMargin = dp(12);
         content.addView(addButton, addParams);
 
-        TextView journalTitle = sectionTitle("Historique d'entretien");
+        TextView journalTitle = sectionTitle(I18n.t("Historique d'entretien"));
         journalTitle.setPadding(dp(2), dp(16), dp(2), dp(4));
         content.addView(journalTitle);
         journalBox = new LinearLayout(context);
@@ -134,7 +128,7 @@ final class MaintenanceView extends ScrollView {
     void refresh() {
         PrinterProfiles.Profile profile = PrinterProfiles.active(getContext());
         if (profile == null) {
-            countersText.setText("Aucune imprimante configurée.");
+            countersText.setText(I18n.t("Aucune imprimante configurée."));
             remindersBox.removeAllViews();
             journalBox.removeAllViews();
             return;
@@ -145,10 +139,10 @@ final class MaintenanceView extends ScrollView {
         if (state.cachedTotalHours >= 0) {
             counters.append("\n").append(
                     MaintenanceLogic.formatHours(state.cachedTotalHours))
-                    .append(" d'impression cumulées · ")
+                    .append(I18n.t(" d'impression cumulées · "))
                     .append(state.cachedPrintCount).append(" impression(s)");
             if (state.countersUpdatedAtMillis > 0) {
-                counters.append("\nCompteurs mis à jour le ")
+                counters.append(I18n.t("\nCompteurs mis à jour le "))
                         .append(formatDate(state.countersUpdatedAtMillis));
             }
             String kept = MaintenanceLogic.countersKeptLabel(state);
@@ -156,8 +150,7 @@ final class MaintenanceView extends ScrollView {
                 counters.append("\n").append(kept);
             }
         } else {
-            counters.append("\nCompteurs pas encore récupérés : "
-                    + "l'imprimante doit être joignable.");
+            counters.append(I18n.t("\nCompteurs pas encore récupérés : l'imprimante doit être joignable."));
         }
         countersText.setText(counters.toString());
 
@@ -167,15 +160,14 @@ final class MaintenanceView extends ScrollView {
             remindersBox.addView(reminderCard(profile, state, reminder, now));
         }
         if (state.reminders.isEmpty()) {
-            TextView empty = mutedText("Aucun rappel. Ajoutes-en un ci-dessous.");
+            TextView empty = mutedText(I18n.t("Aucun rappel. Ajoutes-en un ci-dessous."));
             empty.setPadding(dp(2), dp(8), dp(2), dp(8));
             remindersBox.addView(empty);
         }
 
         journalBox.removeAllViews();
         if (state.journal.isEmpty()) {
-            TextView empty = mutedText("Rien pour le moment : le bouton "
-                    + "« Fait » d'un rappel journalisera l'entretien ici.");
+            TextView empty = mutedText(I18n.t("Rien pour le moment : le bouton « Fait » d'un rappel journalisera l'entretien ici."));
             empty.setPadding(dp(2), dp(8), dp(2), dp(8));
             journalBox.addView(empty);
         } else {
@@ -183,7 +175,7 @@ final class MaintenanceView extends ScrollView {
                 TextView line = mutedText("✓ " + entry.reminderName + " · "
                         + formatDate(entry.doneAtMillis)
                         + (entry.totalHoursAtDone >= 0
-                                ? " · à " + MaintenanceLogic.formatHours(
+                                ? I18n.t(" · à ") + MaintenanceLogic.formatHours(
                                         entry.totalHoursAtDone)
                                 : ""));
                 line.setPadding(dp(2), dp(5), dp(2), dp(5));
@@ -212,14 +204,14 @@ final class MaintenanceView extends ScrollView {
         StringBuilder detail = new StringBuilder(
                 MaintenanceLogic.thresholdLabel(reminder));
         if (due) {
-            detail.append(" · à faire maintenant");
+            detail.append(I18n.t(" · à faire maintenant"));
         } else if (remaining >= 0) {
             detail.append(" · encore ").append(
                     reminder.type == MaintenanceLogic.ThresholdType.DAYS
                             ? Math.ceil(remaining) + " jour(s)"
                             : MaintenanceLogic.formatHours(remaining));
         } else {
-            detail.append(" · compteurs inconnus pour le moment");
+            detail.append(I18n.t(" · compteurs inconnus pour le moment"));
         }
         if (reminder.lastDoneAtMillis > 0) {
             detail.append("\nDernier : ")
@@ -232,7 +224,7 @@ final class MaintenanceView extends ScrollView {
         LinearLayout buttons = new LinearLayout(getContext());
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setPadding(0, dp(10), 0, 0);
-        Button done = primaryButton("Fait");
+        Button done = primaryButton(I18n.t("Fait"));
         done.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 synchronized (MaintenanceStore.class) {
@@ -249,18 +241,18 @@ final class MaintenanceView extends ScrollView {
                     MaintenanceStore.save(getContext(), profile.id, current);
                 }
                 Toast.makeText(getContext(),
-                        reminder.name + " : noté, compteur remis à zéro.",
+                        reminder.name + I18n.t(" : noté, compteur remis à zéro."),
                         Toast.LENGTH_LONG).show();
                 refresh();
             }
         });
         buttons.addView(done);
-        buttons.addView(actionButton("Modifier", new OnClickListener() {
+        buttons.addView(actionButton(I18n.t("Modifier"), new OnClickListener() {
             @Override public void onClick(View v) {
                 showReminderForm(reminder);
             }
         }));
-        buttons.addView(actionButton("Supprimer", new OnClickListener() {
+        buttons.addView(actionButton(I18n.t("Supprimer"), new OnClickListener() {
             @Override public void onClick(View v) {
                 confirmDelete(profile, reminder);
             }
@@ -280,7 +272,7 @@ final class MaintenanceView extends ScrollView {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp(20), dp(8), dp(20), dp(4));
         final EditText nameInput = new EditText(getContext());
-        nameInput.setHint("Nom (ex. Filtre à air)");
+        nameInput.setHint(I18n.t("Nom (ex. Filtre à air)"));
         nameInput.setSingleLine(true);
         nameInput.setTextColor(COLOR_TEXT);
         nameInput.setHintTextColor(COLOR_MUTED);
@@ -302,28 +294,28 @@ final class MaintenanceView extends ScrollView {
                     : String.valueOf(threshold));
         }
         layout.addView(thresholdInput);
-        final String[] types = {"Heures d'impression", "Jours"};
+        final String[] types = {I18n.t("Heures d'impression"), I18n.t("Jours")};
         final int[] selectedType = {existing != null
                 && existing.type == MaintenanceLogic.ThresholdType.DAYS ? 1 : 0};
-        TextView typeLabel = mutedText("Type de seuil : "
-                + types[selectedType[0]] + " (toucher pour changer)");
+        TextView typeLabel = mutedText(I18n.t("Type de seuil : ")
+                + types[selectedType[0]] + I18n.t(" (toucher pour changer)"));
         typeLabel.setPadding(0, dp(10), 0, dp(4));
         typeLabel.setClickable(true);
         typeLabel.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 selectedType[0] = 1 - selectedType[0];
-                ((TextView) v).setText("Type de seuil : "
-                        + types[selectedType[0]] + " (toucher pour changer)");
+                ((TextView) v).setText(I18n.t("Type de seuil : ")
+                        + types[selectedType[0]] + I18n.t(" (toucher pour changer)"));
             }
         });
         layout.addView(typeLabel);
 
         new AlertDialog.Builder(getContext())
-                .setTitle(existing == null ? "Ajouter un rappel"
-                        : "Modifier le rappel")
+                .setTitle(existing == null ? I18n.t("Ajouter un rappel")
+                        : I18n.t("Modifier le rappel"))
                 .setView(layout)
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Enregistrer",
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Enregistrer"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     android.content.DialogInterface dialog,
@@ -347,12 +339,12 @@ final class MaintenanceView extends ScrollView {
             threshold = Double.parseDouble(
                     thresholdText.trim().replace(',', '.'));
         } catch (Exception e) {
-            Toast.makeText(getContext(), "Seuil invalide : entre un nombre.",
+            Toast.makeText(getContext(), I18n.t("Seuil invalide : entre un nombre."),
                     Toast.LENGTH_LONG).show();
             return;
         }
         if (cleanName.isEmpty()) {
-            Toast.makeText(getContext(), "Donne un nom au rappel.",
+            Toast.makeText(getContext(), I18n.t("Donne un nom au rappel."),
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -392,11 +384,11 @@ final class MaintenanceView extends ScrollView {
     private void confirmDelete(final PrinterProfiles.Profile profile,
                                final MaintenanceLogic.Reminder reminder) {
         new AlertDialog.Builder(getContext())
-                .setTitle("Supprimer ce rappel ?")
+                .setTitle(I18n.t("Supprimer ce rappel ?"))
                 .setMessage(reminder.name
-                        + "\nLe journal d'entretien est conservé.")
+                        + I18n.t("\nLe journal d'entretien est conservé."))
                 .setNegativeButton("Non", null)
-                .setPositiveButton("Supprimer",
+                .setPositiveButton(I18n.t("Supprimer"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     android.content.DialogInterface dialog,
@@ -438,14 +430,10 @@ final class MaintenanceView extends ScrollView {
         LinearLayout layout = new LinearLayout(getContext());
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(dp(20), dp(8), dp(20), dp(4));
-        TextView explain = mutedText("À utiliser seulement si des "
-                + "entrées d'historique ont été supprimées hors de "
-                + "l'application (Fluidd, Mainsail) ou avant la 7.13. "
-                + "Les suppressions depuis l'application sont déjà "
-                + "compensées toutes seules, ne les rajoute pas ici.");
+        TextView explain = mutedText(I18n.t("À utiliser seulement si des entrées d'historique ont été supprimées hors de l'application (Fluidd, Mainsail) ou avant la 7.13. Les suppressions depuis l'application sont déjà compensées toutes seules, ne les rajoute pas ici."));
         layout.addView(explain);
         final EditText hoursInput = new EditText(getContext());
-        hoursInput.setHint("Heures à ajouter (ex. 12,5)");
+        hoursInput.setHint(I18n.t("Heures à ajouter (ex. 12,5)"));
         hoursInput.setSingleLine(true);
         hoursInput.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -457,7 +445,7 @@ final class MaintenanceView extends ScrollView {
         }
         layout.addView(hoursInput);
         final EditText countInput = new EditText(getContext());
-        countInput.setHint("Impressions à ajouter (ex. 5)");
+        countInput.setHint(I18n.t("Impressions à ajouter (ex. 5)"));
         countInput.setSingleLine(true);
         countInput.setInputType(InputType.TYPE_CLASS_NUMBER);
         countInput.setTextColor(COLOR_TEXT);
@@ -467,10 +455,10 @@ final class MaintenanceView extends ScrollView {
         }
         layout.addView(countInput);
         new AlertDialog.Builder(getContext())
-                .setTitle("Ajuster les compteurs")
+                .setTitle(I18n.t("Ajuster les compteurs"))
                 .setView(layout)
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Enregistrer",
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Enregistrer"),
                         new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(
                                     android.content.DialogInterface dialog,
@@ -489,14 +477,14 @@ final class MaintenanceView extends ScrollView {
                                             : Integer.parseInt(c);
                                 } catch (Exception e) {
                                     Toast.makeText(getContext(),
-                                            "Nombres invalides.",
+                                            I18n.t("Nombres invalides."),
                                             Toast.LENGTH_LONG).show();
                                     return;
                                 }
                                 if (hours < 0 || count < 0
                                         || Double.isNaN(hours)) {
                                     Toast.makeText(getContext(),
-                                            "Valeurs positives seulement.",
+                                            I18n.t("Valeurs positives seulement."),
                                             Toast.LENGTH_LONG).show();
                                     return;
                                 }

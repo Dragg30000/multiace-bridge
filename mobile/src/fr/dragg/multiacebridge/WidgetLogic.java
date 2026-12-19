@@ -179,12 +179,12 @@ final class WidgetLogic {
      */
     static String cameraStatus(boolean online, String time, boolean hasImage) {
         if (online) {
-            return time == null ? "Image à jour" : "Mis à jour à " + time;
+            return time == null ? I18n.t("Image à jour") : I18n.t("Mis à jour à ") + time;
         }
         if (hasImage && time != null) {
-            return "Caméra hors ligne · dernière image de " + time;
+            return I18n.t("Caméra hors ligne · dernière image de ") + time;
         }
-        return "Caméra hors ligne · même Wi-Fi ou Tailscale, imprimante allumée";
+        return I18n.t("Caméra hors ligne · même Wi-Fi ou Tailscale, imprimante allumée");
     }
 
     // ---- Suivi d'impression + boutons du widget caméra (v7.2) ----
@@ -198,21 +198,21 @@ final class WidgetLogic {
             return "En pause";
         }
         if ("standby".equals(state)) {
-            return "Prêt";
+            return I18n.t("Prêt");
         }
         if ("complete".equals(state)) {
-            return "Terminée";
+            return I18n.t("Terminée");
         }
         if ("cancelled".equals(state)) {
-            return "Annulée";
+            return I18n.t("Annulée");
         }
         if ("error".equals(state)) {
-            return "Erreur";
+            return I18n.t("Erreur");
         }
         if ("offline".equals(state)) {
-            return "Hors ligne";
+            return I18n.t("Hors ligne");
         }
-        return "État inconnu";
+        return I18n.t("État inconnu");
     }
 
     /**
@@ -274,28 +274,28 @@ final class WidgetLogic {
     /** Retour visible du bouton Capture. */
     static String captureFeedback(boolean success, boolean permissionMissing) {
         if (success) {
-            return "Photo enregistrée dans la galerie";
+            return I18n.t("Photo enregistrée dans la galerie");
         }
         if (permissionMissing) {
-            return "Photo : autorise le stockage via le bouton Photo de l'app";
+            return I18n.t("Photo : autorise le stockage via le bouton Photo de l'app");
         }
-        return "Photo impossible · imprimante injoignable ?";
+        return I18n.t("Photo impossible · imprimante injoignable ?");
     }
 
     /** Retour visible après Pause/Reprendre. */
     static String commandFeedback(String action, boolean success, String stateAfter) {
         if (!success) {
             return "pause".equals(action)
-                    ? "Pause impossible · réessaie"
-                    : "Reprise impossible · réessaie";
+                    ? I18n.t("Pause impossible · réessaie")
+                    : I18n.t("Reprise impossible · réessaie");
         }
         if ("paused".equals(stateAfter)) {
             return "En pause";
         }
         if ("printing".equals(stateAfter)) {
-            return "Impression reprise";
+            return I18n.t("Impression reprise");
         }
-        return "pause".equals(action) ? "Pause envoyée" : "Reprise envoyée";
+        return "pause".equals(action) ? I18n.t("Pause envoyée") : I18n.t("Reprise envoyée");
     }
 
     /** La dernière image en cache appartient-elle à l'imprimante active ? */

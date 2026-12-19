@@ -114,17 +114,17 @@ public final class AlertActivity extends Activity {
         t.setPadding(0, dp(6), 0, dp(6));
         box.addView(t);
         if (text != null && !text.isEmpty()) {
-            TextView m = small((err ? "Message de la U1 :\n" : "") + text, Color.rgb(242, 243, 245));
+            TextView m = small((err ? I18n.t("Message de la U1 :\n") : "") + text, Color.rgb(242, 243, 245));
             m.setTextSize(16);
             box.addView(m);
         }
         if (in.getBooleanExtra(EXTRA_TEST, false)) {
-            box.addView(small("Ceci est un essai : rien ne se passe sur la U1.", Color.rgb(230, 162, 60)));
+            box.addView(small(I18n.t("Ceci est un essai : rien ne se passe sur la U1."), Color.rgb(230, 162, 60)));
         }
         othersView = small("", Color.rgb(230, 162, 60));
         box.addView(othersView);
         if (others > 0) {
-            othersView.setText(others == 1 ? "1 autre alerte" : others + " autres alertes");
+            othersView.setText(others == 1 ? I18n.t("1 autre alerte") : others + I18n.t(" autres alertes"));
         }
 
         final ImageView photo = new ImageView(this);
@@ -146,7 +146,7 @@ public final class AlertActivity extends Activity {
                             if (b != null) {
                                 photo.setImageBitmap(b);
                                 photo.setVisibility(View.VISIBLE);
-                                photoLabel.setText("Photo de la U1 au moment de l’alerte");
+                                photoLabel.setText(I18n.t("Photo de la U1 au moment de l’alerte"));
                             }
                         }
                     });
@@ -154,7 +154,7 @@ public final class AlertActivity extends Activity {
             }, "alert-photo").start();
         }
 
-        Button seen = button("J’ai vu", true);
+        Button seen = button(I18n.t("J’ai vu"), true);
         seen.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 AlertSounds.stop();
@@ -162,7 +162,7 @@ public final class AlertActivity extends Activity {
             }
         });
         box.addView(seen, full(16));
-        Button mute = button("Couper le son", false);
+        Button mute = button(I18n.t("Couper le son"), false);
         mute.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 muted = true;
@@ -172,7 +172,7 @@ public final class AlertActivity extends Activity {
             }
         });
         box.addView(mute, full(8));
-        Button open = button("Ouvrir l’appli", false);
+        Button open = button(I18n.t("Ouvrir l’appli"), false);
         open.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 AlertSounds.stop();
@@ -183,7 +183,7 @@ public final class AlertActivity extends Activity {
             }
         });
         box.addView(open, full(8));
-        box.addView(small("Cette fenêtre reste devant les autres jusqu’à ce que tu touches « J’ai vu ».",
+        box.addView(small(I18n.t("Cette fenêtre reste devant les autres jusqu’à ce que tu touches « J’ai vu »."),
                 Color.rgb(160, 166, 178)));
 
         handler.removeCallbacks(repeat);

@@ -236,25 +236,25 @@ final class AcePhotoLogic {
                                  boolean aceConnected) {
         if (!slotReported) {
             return new SlotAction(ACTION_NONE, "—", false,
-                    "Emplacement pas encore signalé par cet ACE.");
+                    I18n.t("Emplacement pas encore signalé par cet ACE."));
         }
         if (empty) {
-            return new SlotAction(ACTION_NONE, "Vide", false,
-                    "Emplacement vide : rien à charger.");
+            return new SlotAction(ACTION_NONE, I18n.t("Vide"), false,
+                    I18n.t("Emplacement vide : rien à charger."));
         }
         boolean unload = headFed >= 0;
-        String label = unload ? "↑ Décharger" : "↓ Charger";
+        String label = unload ? I18n.t("↑ Décharger") : "↓ Charger";
         if (!aceConnected) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
-                    label, false, "ACE non connecté.");
+                    label, false, I18n.t("ACE non connecté."));
         }
         if (swapInProgress) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
-                    label, false, "Échange en cours.");
+                    label, false, I18n.t("Échange en cours."));
         }
         if (commandInFlight) {
             return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
-                    label, false, "Commande déjà en cours.");
+                    label, false, I18n.t("Commande déjà en cours."));
         }
         return new SlotAction(unload ? ACTION_UNLOAD : ACTION_LOAD,
                 label, true, "");
@@ -276,11 +276,11 @@ final class AcePhotoLogic {
         checkAce(ace);
         if (tempC < 30 || tempC > 70) {
             throw new IllegalArgumentException(
-                    "Température de séchage hors limites : " + tempC);
+                    I18n.t("Température de séchage hors limites : ") + tempC);
         }
         if (durationMinutes < 30 || durationMinutes > 720) {
             throw new IllegalArgumentException(
-                    "Durée de séchage hors limites : " + durationMinutes);
+                    I18n.t("Durée de séchage hors limites : ") + durationMinutes);
         }
         return "ACE_DRY ACE=" + ace + " TEMP=" + tempC
                 + " DURATION=" + durationMinutes;
@@ -293,7 +293,7 @@ final class AcePhotoLogic {
 
     private static void checkAce(int ace) {
         if (ace < 0 || ace > 3) {
-            throw new IllegalArgumentException("Indice ACE hors limites : " + ace);
+            throw new IllegalArgumentException(I18n.t("Indice ACE hors limites : ") + ace);
         }
     }
 
@@ -319,14 +319,11 @@ final class AcePhotoLogic {
         checkAce(ace);
         if (slot < 0 || slot > 3) {
             throw new IllegalArgumentException(
-                    "Indice emplacement hors limites : " + slot);
+                    I18n.t("Indice emplacement hors limites : ") + slot);
         }
         String color = AceStateParser.normalizeColor(colorHex);
         return "{\"ace\":" + ace + ",\"slot\":" + slot
-                + ",\"material\":\"" + jsonEscape(trim(material)) + "\""
-                + ",\"brand\":\"" + jsonEscape(trim(brand)) + "\""
-                + ",\"subtype\":\"" + jsonEscape(trim(subtype)) + "\""
-                + ",\"color\":\""
+                + ",\"material\":\"" + jsonEscape(trim(material)) + "\",\"brand\":\"" + jsonEscape(trim(brand)) + "\",\"subtype\":\"" + jsonEscape(trim(subtype)) + "\",\"color\":\""
                 + (color.isEmpty() ? "" : color.toLowerCase(Locale.ROOT))
                 + "\"}";
     }
@@ -349,11 +346,11 @@ final class AcePhotoLogic {
         if (spoolId == null || !spoolId.trim().matches("[0-9]+")
                 || Long.parseLong(spoolId.trim()) < 1) {
             throw new IllegalArgumentException(
-                    "Aucune bobine liée à cet emplacement.");
+                    I18n.t("Aucune bobine liée à cet emplacement."));
         }
         if (grams < 0 || grams > 10000) {
             throw new IllegalArgumentException(
-                    "Quantité hors limites : 0 à 10000 g.");
+                    I18n.t("Quantité hors limites : 0 à 10000 g."));
         }
         return "ACE_SPOOL_SET ID=" + Long.parseLong(spoolId.trim())
                 + " WEIGHT=" + grams;
@@ -394,27 +391,27 @@ final class AcePhotoLogic {
             boolean spoolBound) {
         java.util.List<PanelAction> out =
                 new java.util.ArrayList<PanelAction>();
-        String loadReason = empty ? "emplacement vide"
-                : fedHead >= 0 ? "déjà chargée sur T" + (fedHead + 1)
-                : swapInProgress ? "échange en cours"
-                : !aceConnected ? "ACE déconnecté" : "";
+        String loadReason = empty ? I18n.t("emplacement vide")
+                : fedHead >= 0 ? I18n.t("déjà chargée sur T") + (fedHead + 1)
+                : swapInProgress ? I18n.t("échange en cours")
+                : !aceConnected ? I18n.t("ACE déconnecté") : "";
         out.add(new PanelAction(PANEL_LOAD, "↓ Charger",
                 loadReason.isEmpty(), loadReason));
-        String unloadReason = fedHead < 0 ? "pas chargée"
-                : swapInProgress ? "échange en cours"
-                : !aceConnected ? "ACE déconnecté" : "";
+        String unloadReason = fedHead < 0 ? I18n.t("pas chargée")
+                : swapInProgress ? I18n.t("échange en cours")
+                : !aceConnected ? I18n.t("ACE déconnecté") : "";
         out.add(new PanelAction(PANEL_UNLOAD,
-                fedHead >= 0 ? "↑ Décharger T" + (fedHead + 1)
-                        : "↑ Décharger",
+                fedHead >= 0 ? I18n.t("↑ Décharger T") + (fedHead + 1)
+                        : I18n.t("↑ Décharger"),
                 unloadReason.isEmpty(), unloadReason));
-        String editReason = empty ? "emplacement vide" : "";
-        out.add(new PanelAction(PANEL_COLOR, "Modifier la couleur",
+        String editReason = empty ? I18n.t("emplacement vide") : "";
+        out.add(new PanelAction(PANEL_COLOR, I18n.t("Modifier la couleur"),
                 editReason.isEmpty(), editReason));
-        out.add(new PanelAction(PANEL_MATERIAL, "Modifier le matériau",
+        out.add(new PanelAction(PANEL_MATERIAL, I18n.t("Modifier le matériau"),
                 editReason.isEmpty(), editReason));
-        String qtyReason = empty ? "emplacement vide"
-                : !spoolBound ? "aucune bobine liée" : "";
-        out.add(new PanelAction(PANEL_QUANTITY, "Modifier la quantité",
+        String qtyReason = empty ? I18n.t("emplacement vide")
+                : !spoolBound ? I18n.t("aucune bobine liée") : "";
+        out.add(new PanelAction(PANEL_QUANTITY, I18n.t("Modifier la quantité"),
                 qtyReason.isEmpty(), qtyReason));
         return out;
     }
@@ -440,21 +437,21 @@ final class AcePhotoLogic {
      * porte le nom que Bridge lui donne), plus transparent et argent.
      */
     static final String[][] COLOR_CHOICES = {
-            {"Blanc", "#FFFFFF"}, {"Gris clair", "#C9CDD3"},
-            {"Gris", "#8A8D91"}, {"Gris foncé", "#3A3D42"},
-            {"Noir", "#111111"}, {"Rouge", "#E53935"},
-            {"Bordeaux", "#5E1620"}, {"Rose", "#F48FB1"},
-            {"Magenta", "#C2185B"}, {"Orange", "#FB8C00"},
-            {"Pêche", "#FFCBA4"}, {"Beige", "#D7B899"},
-            {"Marron", "#6D4C41"}, {"Doré", "#C9A227"},
-            {"Jaune", "#FDD835"}, {"Crème", "#EDE6D0"},
-            {"Kaki", "#6B6B2A"}, {"Vert clair", "#A5D6A7"},
-            {"Vert", "#43A047"}, {"Vert foncé", "#1B5E20"},
-            {"Turquoise", "#22B3A5"}, {"Cyan clair", "#B2EBF2"},
-            {"Bleu clair", "#90CAF9"}, {"Bleu", "#1E88E5"},
-            {"Bleu foncé", "#0B2E6B"}, {"Lavande", "#C8A2F0"},
-            {"Violet", "#8E24AA"}, {"Transparent", "#CFD8DC"},
-            {"Argent", "#B0BEC5"},
+            {I18n.t("Blanc"), "#FFFFFF"}, {I18n.t("Gris clair"), "#C9CDD3"},
+            {I18n.t("Gris"), "#8A8D91"}, {I18n.t("Gris foncé"), "#3A3D42"},
+            {I18n.t("Noir"), "#111111"}, {I18n.t("Rouge"), "#E53935"},
+            {I18n.t("Bordeaux"), "#5E1620"}, {I18n.t("Rose"), "#F48FB1"},
+            {I18n.t("Magenta"), "#C2185B"}, {I18n.t("Orange"), "#FB8C00"},
+            {I18n.t("Pêche"), "#FFCBA4"}, {I18n.t("Beige"), "#D7B899"},
+            {I18n.t("Marron"), "#6D4C41"}, {I18n.t("Doré"), "#C9A227"},
+            {I18n.t("Jaune"), "#FDD835"}, {I18n.t("Crème"), "#EDE6D0"},
+            {I18n.t("Kaki"), "#6B6B2A"}, {I18n.t("Vert clair"), "#A5D6A7"},
+            {I18n.t("Vert"), "#43A047"}, {I18n.t("Vert foncé"), "#1B5E20"},
+            {I18n.t("Turquoise"), "#22B3A5"}, {I18n.t("Cyan clair"), "#B2EBF2"},
+            {I18n.t("Bleu clair"), "#90CAF9"}, {I18n.t("Bleu"), "#1E88E5"},
+            {I18n.t("Bleu foncé"), "#0B2E6B"}, {I18n.t("Lavande"), "#C8A2F0"},
+            {I18n.t("Violet"), "#8E24AA"}, {I18n.t("Transparent"), "#CFD8DC"},
+            {I18n.t("Argent"), "#B0BEC5"},
     };
 
     static final String[] MATERIAL_CHOICES = {

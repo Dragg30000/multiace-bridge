@@ -270,10 +270,9 @@ public class WidgetRealtimeService extends Service {
             return;
         }
         NotificationChannel channel = new NotificationChannel(CHANNEL,
-                "Widget caméra temps réel",
+                I18n.t("Widget caméra temps réel"),
                 NotificationManager.IMPORTANCE_LOW);
-        channel.setDescription("Image du widget caméra renouvelée toutes "
-                + "les quelques secondes quand l'écran est allumé.");
+        channel.setDescription(I18n.t("Image du widget caméra renouvelée toutes les quelques secondes quand l'écran est allumé."));
         channel.setShowBadge(false);
         manager.createNotificationChannel(channel);
     }
@@ -293,9 +292,9 @@ public class WidgetRealtimeService extends Service {
                 : new Notification.Builder(this);
         return builder
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
-                .setContentTitle("Widget caméra temps réel")
-                .setContentText("Image renouvelée toutes les " + cadence
-                        + " écran allumé · touchez pour ouvrir Bridge Android")
+                .setContentTitle(I18n.t("Widget caméra temps réel"))
+                .setContentText(I18n.t("Image renouvelée toutes les ") + cadence
+                        + I18n.t(" écran allumé · touchez pour ouvrir Bridge Android"))
                 .setContentIntent(pending)
                 .setOngoing(true)
                 .setShowWhen(false)

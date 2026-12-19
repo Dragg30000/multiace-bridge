@@ -53,7 +53,7 @@ final class BridgeSpoolRowView extends View {
         super(context);
         setClickable(true);
         setFocusable(true);
-        setContentDescription("Bobines du MMU, toucher une bobine");
+        setContentDescription(I18n.t("Bobines du MMU, toucher une bobine"));
     }
 
     void setListener(Listener listener) {
@@ -65,7 +65,7 @@ final class BridgeSpoolRowView extends View {
         this.slots = slots;
         this.headFedBySlot = headFedBySlot;
         this.displayBase = displayBase;
-        StringBuilder desc = new StringBuilder("Bobines du MMU :");
+        StringBuilder desc = new StringBuilder(I18n.t("Bobines du MMU :"));
         for (int i = 0; i < 4; i++) {
             AceStateParser.Slot s = slotAt(i);
             desc.append(" slot ").append(i + displayBase).append(' ')

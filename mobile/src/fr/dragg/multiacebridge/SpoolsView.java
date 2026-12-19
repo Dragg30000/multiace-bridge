@@ -79,7 +79,7 @@ final class SpoolsView extends ScrollView {
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = new TextView(context);
-        title.setText("Mes bobines");
+        title.setText(I18n.t("Mes bobines"));
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -92,8 +92,7 @@ final class SpoolsView extends ScrollView {
         content.addView(head);
 
         TextView intro = new TextView(context);
-        intro.setText("Tout ton stock de multiACE, rangé par couleur. Le poids est une estimation de "
-                + "multiACE (longueur extrudée) : corrige-le après une pesée.");
+        intro.setText(I18n.t("Tout ton stock de multiACE, rangé par couleur. Le poids est une estimation de multiACE (longueur extrudée) : corrige-le après une pesée."));
         intro.setTextColor(COLOR_MUTED);
         intro.setTextSize(13);
         intro.setPadding(0, dp(4), 0, dp(8));
@@ -174,8 +173,7 @@ final class SpoolsView extends ScrollView {
                         if (result != null && result.parseOk) {
                             state = result;
                         } else if (state == null) {
-                            status.setText("Imprimante injoignable. Vérifie qu'elle est allumée et sur le même Wi-Fi "
-                                    + "(ou Tailscale connecté).");
+                            status.setText(I18n.t("Imprimante injoignable. Vérifie qu'elle est allumée et sur le même Wi-Fi (ou Tailscale connecté)."));
                             return;
                         }
                         render();
@@ -187,27 +185,27 @@ final class SpoolsView extends ScrollView {
 
     private void render() {
         sortRow.removeAllViews();
-        addChoice(sortRow, "Par couleur", SpoolsLogic.SORT_COLOR, true);
-        addChoice(sortRow, "Par emplacement", SpoolsLogic.SORT_PLACE, true);
-        addChoice(sortRow, "Par poids restant", SpoolsLogic.SORT_WEIGHT, true);
+        addChoice(sortRow, I18n.t("Par couleur"), SpoolsLogic.SORT_COLOR, true);
+        addChoice(sortRow, I18n.t("Par emplacement"), SpoolsLogic.SORT_PLACE, true);
+        addChoice(sortRow, I18n.t("Par poids restant"), SpoolsLogic.SORT_WEIGHT, true);
         filterRow.removeAllViews();
-        addChoice(filterRow, "Toutes les bobines", SpoolsLogic.FILTER_ALL, false);
+        addChoice(filterRow, I18n.t("Toutes les bobines"), SpoolsLogic.FILTER_ALL, false);
         List<AceStateParser.Spool> spools = state == null ? null : state.spools;
         if (spools != null) {
             for (String m : SpoolsLogic.materials(spools)) {
                 addChoice(filterRow, m, SpoolsLogic.FILTER_MATERIAL + m, false);
             }
         }
-        addChoice(filterRow, "Dans les ACE", SpoolsLogic.FILTER_IN, false);
-        addChoice(filterRow, "Presque vides", SpoolsLogic.FILTER_LOW, false);
+        addChoice(filterRow, I18n.t("Dans les ACE"), SpoolsLogic.FILTER_IN, false);
+        addChoice(filterRow, I18n.t("Presque vides"), SpoolsLogic.FILTER_LOW, false);
 
         list.removeAllViews();
         if (state == null) {
-            status.setText(serverUrl == null ? "Adresse de l'imprimante non configurée." : "En attente de la U1…");
+            status.setText(serverUrl == null ? I18n.t("Adresse de l'imprimante non configurée.") : I18n.t("En attente de la U1…"));
             return;
         }
         if (spools == null) {
-            status.setText("Cette version de multiACE ne tient pas de table des bobines.");
+            status.setText(I18n.t("Cette version de multiACE ne tient pas de table des bobines."));
             return;
         }
         List<AceStateParser.Spool> shown = SpoolsLogic.filter(spools, filter);
@@ -215,11 +213,11 @@ final class SpoolsView extends ScrollView {
                 Math.max(state.aces.size(), 1), state.displayIndexBase);
         if (blocks.isEmpty()) {
             status.setText(spools.isEmpty()
-                    ? "Aucune bobine dans la table de multiACE. Ajoute la première avec « + Ajouter »."
-                    : "Aucune bobine pour ce filtre.");
+                    ? I18n.t("Aucune bobine dans la table de multiACE. Ajoute la première avec « + Ajouter ».")
+                    : I18n.t("Aucune bobine pour ce filtre."));
             return;
         }
-        status.setText(spools.size() + (spools.size() > 1 ? " bobines" : " bobine") + " dans la table de multiACE.");
+        status.setText(spools.size() + (spools.size() > 1 ? " bobines" : " bobine") + I18n.t(" dans la table de multiACE."));
         for (Map.Entry<String, List<AceStateParser.Spool>> e : blocks.entrySet()) {
             TextView h = new TextView(getContext());
             h.setText(e.getKey() + " (" + e.getValue().size() + ")");
@@ -285,7 +283,7 @@ final class SpoolsView extends ScrollView {
         mid.addView(t);
         TextView dt = new TextView(getContext());
         dt.setText(SpoolsLogic.detail(sp, state.displayIndexBase)
-                + (sp.name.isEmpty() ? " · sans nom" : ""));
+                + (sp.name.isEmpty() ? I18n.t(" · sans nom") : ""));
         dt.setTextColor(COLOR_MUTED);
         dt.setTextSize(12);
         mid.addView(dt);
@@ -304,7 +302,7 @@ final class SpoolsView extends ScrollView {
 
         TextView g = new TextView(getContext());
         g.setText(Double.isNaN(sp.weightGrams) ? "?" : Math.round(sp.weightGrams) + " g"
-                + (SpoolsLogic.isLow(sp) ? "\npresque vide" : ""));
+                + (SpoolsLogic.isLow(sp) ? I18n.t("\npresque vide") : ""));
         g.setTextColor(SpoolsLogic.isLow(sp) ? RED : COLOR_TEXT);
         g.setTextSize(14);
         g.setGravity(Gravity.END);
@@ -319,12 +317,12 @@ final class SpoolsView extends ScrollView {
 
     private void onEdit(final AceStateParser.Spool sp) {
         LinearLayout box = form();
-        final EditText name = field(box, "Nom de la bobine", sp.name, false);
-        final EditText weight = field(box, "Poids restant (g)",
+        final EditText name = field(box, I18n.t("Nom de la bobine"), sp.name, false);
+        final EditText weight = field(box, I18n.t("Poids restant (g)"),
                 Double.isNaN(sp.weightGrams) ? "" : String.valueOf(Math.round(sp.weightGrams)), true);
         TextView note = new TextView(getContext());
         note.setText("Bobine #" + sp.id + " · " + SpoolsLogic.paSummary(sp)
-                + "\nPour la poser sur une voie, utilise l'onglet MultiACE.");
+                + I18n.t("\nPour la poser sur une voie, utilise l'onglet MultiACE."));
         note.setTextColor(COLOR_MUTED);
         note.setTextSize(12);
         note.setPadding(0, dp(10), 0, 0);
@@ -332,13 +330,13 @@ final class SpoolsView extends ScrollView {
         new AlertDialog.Builder(getContext())
                 .setTitle(SpoolsLogic.title(sp))
                 .setView(box)
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Enregistrer", new android.content.DialogInterface.OnClickListener() {
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Enregistrer"), new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface dialog, int which) {
                         String n = name.getText().toString();
                         Integer w = parseGrams(weight.getText().toString());
                         if (w != null && w < 0) {
-                            toast("Poids invalide.");
+                            toast(I18n.t("Poids invalide."));
                             return;
                         }
                         String json;
@@ -349,10 +347,10 @@ final class SpoolsView extends ScrollView {
                             return;
                         }
                         if (json == null) {
-                            toast("Rien à changer.");
+                            toast(I18n.t("Rien à changer."));
                             return;
                         }
-                        send(json, "Bobine #" + sp.id + " mise à jour");
+                        send(json, "Bobine #" + sp.id + I18n.t(" mise à jour"));
                     }
                 })
                 .show();
@@ -360,7 +358,7 @@ final class SpoolsView extends ScrollView {
 
     private void onAdd() {
         if (serverUrl == null) {
-            toast("Adresse de l'imprimante non configurée.");
+            toast(I18n.t("Adresse de l'imprimante non configurée."));
             return;
         }
         final String[] picked = {"#FFFFFF", "PLA"};
@@ -373,7 +371,7 @@ final class SpoolsView extends ScrollView {
                 for (int i = 0; i < choices.length; i++) {
                     labels[i] = "● " + choices[i][0];
                 }
-                new AlertDialog.Builder(getContext()).setTitle("Couleur")
+                new AlertDialog.Builder(getContext()).setTitle(I18n.t("Couleur"))
                         .setItems(labels, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int i) {
                                 picked[0] = choices[i][1];
@@ -383,15 +381,15 @@ final class SpoolsView extends ScrollView {
             }
         });
         box.addView(colorBtn);
-        final TextView matBtn = chip("Matière : PLA", false);
+        final TextView matBtn = chip(I18n.t("Matière : PLA"), false);
         matBtn.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 final String[] mats = AcePhotoLogic.MATERIAL_CHOICES;
-                new AlertDialog.Builder(getContext()).setTitle("Matière")
+                new AlertDialog.Builder(getContext()).setTitle(I18n.t("Matière"))
                         .setItems(mats, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int i) {
                                 picked[1] = mats[i];
-                                matBtn.setText("Matière : " + mats[i]);
+                                matBtn.setText(I18n.t("Matière : ") + mats[i]);
                             }
                         }).show();
             }
@@ -400,14 +398,14 @@ final class SpoolsView extends ScrollView {
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
         mlp.topMargin = dp(8);
         box.addView(matBtn, mlp);
-        final EditText brand = field(box, "Marque", "", false);
-        final EditText name = field(box, "Nom de la bobine", "", false);
+        final EditText brand = field(box, I18n.t("Marque"), "", false);
+        final EditText name = field(box, I18n.t("Nom de la bobine"), "", false);
         final EditText weight = field(box, "Poids (g)", "1000", true);
         new AlertDialog.Builder(getContext())
-                .setTitle("Nouvelle bobine (en stock)")
+                .setTitle(I18n.t("Nouvelle bobine (en stock)"))
                 .setView(box)
-                .setNegativeButton("Annuler", null)
-                .setPositiveButton("Ajouter la bobine", new android.content.DialogInterface.OnClickListener() {
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Ajouter la bobine"), new android.content.DialogInterface.OnClickListener() {
                     @Override public void onClick(android.content.DialogInterface dialog, int which) {
                         Integer w = parseGrams(weight.getText().toString());
                         String json;
@@ -418,7 +416,7 @@ final class SpoolsView extends ScrollView {
                             toast(e.getMessage());
                             return;
                         }
-                        send(json, "Bobine ajoutée au stock");
+                        send(json, I18n.t("Bobine ajoutée au stock"));
                     }
                 })
                 .show();
@@ -443,7 +441,7 @@ final class SpoolsView extends ScrollView {
             return;
         }
         busy = true;
-        toast("Envoi à la U1…");
+        toast(I18n.t("Envoi à la U1…"));
         new Thread(new Runnable() {
             @Override public void run() {
                 String msg;
@@ -451,7 +449,7 @@ final class SpoolsView extends ScrollView {
                     postJson(ServerConfig.originOf(url) + "/multiace/api/macro", json);
                     msg = okText + ".";
                 } catch (Exception e) {
-                    msg = "Refusé par la U1 : " + (e.getMessage() == null ? "injoignable" : e.getMessage());
+                    msg = I18n.t("Refusé par la U1 : ") + (e.getMessage() == null ? "injoignable" : e.getMessage());
                 }
                 final String m = msg;
                 handler.post(new Runnable() {

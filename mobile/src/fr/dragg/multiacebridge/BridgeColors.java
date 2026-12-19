@@ -37,42 +37,42 @@ final class BridgeColors {
             hu = (hu * 60 + 360) % 360;
         }
         if (l > 0.9) {
-            return "Blanc";
+            return I18n.t("Blanc");
         }
         if (l < 0.1) {
-            return "Noir";
+            return I18n.t("Noir");
         }
         if (s < 0.15) {
-            return l > 0.7 ? "Gris clair" : (l < 0.32 ? "Gris foncé" : "Gris");
+            return l > 0.7 ? I18n.t("Gris clair") : (l < 0.32 ? I18n.t("Gris foncé") : I18n.t("Gris"));
         }
         if (hu < 12 || hu >= 345) {
-            return l < 0.3 ? "Bordeaux" : (l > 0.75 ? "Rose" : "Rouge");
+            return l < 0.3 ? I18n.t("Bordeaux") : (l > 0.75 ? I18n.t("Rose") : I18n.t("Rouge"));
         }
         if (hu >= 38 && hu < 56 && l >= 0.3 && l < 0.7 && s >= 0.35 && s < 0.9) {
-            return "Doré";
+            return I18n.t("Doré");
         }
         if (hu < 42) {
             if (l < 0.45 || s < 0.45) {
-                return l > 0.6 ? "Beige" : "Marron";
+                return l > 0.6 ? I18n.t("Beige") : I18n.t("Marron");
             }
-            return l > 0.75 ? "Pêche" : "Orange";
+            return l > 0.75 ? I18n.t("Pêche") : I18n.t("Orange");
         }
         if (hu < 66) {
-            return l < 0.35 ? "Kaki" : (s < 0.5 && l > 0.7 ? "Crème" : "Jaune");
+            return l < 0.35 ? I18n.t("Kaki") : (s < 0.5 && l > 0.7 ? I18n.t("Crème") : I18n.t("Jaune"));
         }
         if (hu < 160) {
-            return l < 0.28 ? "Vert foncé" : (l > 0.7 ? "Vert clair" : "Vert");
+            return l < 0.28 ? I18n.t("Vert foncé") : (l > 0.7 ? I18n.t("Vert clair") : I18n.t("Vert"));
         }
         if (hu < 195) {
-            return l > 0.7 ? "Cyan clair" : "Turquoise";
+            return l > 0.7 ? I18n.t("Cyan clair") : I18n.t("Turquoise");
         }
         if (hu < 250) {
-            return l < 0.3 ? "Bleu foncé" : (l > 0.7 ? "Bleu clair" : "Bleu");
+            return l < 0.3 ? I18n.t("Bleu foncé") : (l > 0.7 ? I18n.t("Bleu clair") : I18n.t("Bleu"));
         }
         if (hu < 290) {
-            return l > 0.7 ? "Lavande" : "Violet";
+            return l > 0.7 ? I18n.t("Lavande") : I18n.t("Violet");
         }
-        return s > 0.6 && l < 0.55 ? "Magenta" : "Rose";
+        return s > 0.6 && l < 0.55 ? I18n.t("Magenta") : I18n.t("Rose");
     }
 
     /** « #RRGGBB » → 0xRRGGBB, -1 si illisible. */
