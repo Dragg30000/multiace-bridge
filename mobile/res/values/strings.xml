@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">multiACE Bridge Mobile</string>
+    <string name="app_name">Bridge Android</string>
     <string name="widget_camera_description">Caméra interne de la Snapmaker U1 en plein cadre, suivi d\'impression, Pause et Capture. Actualisé automatiquement chaque minute. Agrandissez le widget en hauteur (4×3 conseillé) pour une image plus grande.</string>
-    <string name="widget_camera_label">Bridge Mobile — Caméra</string>
-    <string name="widget_print_description">État, pourcentage, temps restant et heure de fin de l\'impression en cours sur l\'imprimante active, actualisés toutes les 5 minutes. Touchez le widget pour ouvrir Bridge Mobile. Tailscale requis.</string>
-    <string name="widget_print_label">Bridge Mobile — Impression</string>
+    <string name="widget_camera_label">Bridge Android — Caméra</string>
+    <string name="widget_print_description">État, pourcentage, temps restant et heure de fin de l\'impression en cours sur l\'imprimante active, actualisés toutes les 5 minutes. Touchez le widget pour ouvrir Bridge Android. Tailscale requis.</string>
+    <string name="widget_print_label">Bridge Android — Impression</string>
     <string name="widget_print_refresh_description">Actualiser l\'état de l\'impression</string>
 </resources>

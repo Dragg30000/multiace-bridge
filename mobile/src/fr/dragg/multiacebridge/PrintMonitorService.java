@@ -598,13 +598,13 @@ public class PrintMonitorService extends Service {
             return;
         }
         NotificationChannel monitor = new NotificationChannel(
-                CHANNEL_MONITOR, "Bridge Mobile — surveillance",
+                CHANNEL_MONITOR, "Bridge Android — surveillance",
                 NotificationManager.IMPORTANCE_LOW);
         monitor.setDescription(
                 "État discret de l'impression surveillée, sans son.");
         monitor.setShowBadge(false);
         NotificationChannel events = new NotificationChannel(
-                CHANNEL_EVENTS, "Bridge Mobile — événements",
+                CHANNEL_EVENTS, "Bridge Android — événements",
                 NotificationManager.IMPORTANCE_DEFAULT);
         events.setDescription(
                 "Impression terminée, pause, erreur, filament, coupure…");

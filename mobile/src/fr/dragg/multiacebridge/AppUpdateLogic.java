@@ -20,8 +20,24 @@ final class AppUpdateLogic {
     static final String LATEST_RELEASE_URL =
             "https://api.github.com/repos/Dragg30000/multiace-bridge"
                     + "/releases?per_page=30";
-    /** Préfixe des tags de l'appli dans le dépôt de Bridge. */
-    static final String TAG_PREFIX = "mobile-v";
+    /** Préfixe des tags de l'appli dans le dépôt de Bridge (depuis 1.1). */
+    static final String TAG_PREFIX = "android-v";
+    /** Ancien préfixe (versions 1.0.x), toujours reconnu. */
+    static final String OLD_TAG_PREFIX = "mobile-v";
+
+    /** Version sans préfixe d'appli (« android-v1.1.0 » → « 1.1.0 »), ou null. */
+    static String stripAppPrefix(String tag) {
+        if (tag == null) {
+            return null;
+        }
+        if (tag.startsWith(TAG_PREFIX)) {
+            return tag.substring(TAG_PREFIX.length());
+        }
+        if (tag.startsWith(OLD_TAG_PREFIX)) {
+            return tag.substring(OLD_TAG_PREFIX.length());
+        }
+        return null;
+    }
     static final long CHECK_INTERVAL_MS = 60L * 60 * 1000;
 
     static final class Release {
@@ -35,8 +51,8 @@ final class AppUpdateLogic {
 
         String versionLabel() {
             String v = tag.trim();
-            if (v.startsWith(TAG_PREFIX)) {
-                return v.substring(TAG_PREFIX.length());
+            if (stripAppPrefix(v) != null) {
+                return stripAppPrefix(v);
             }
             if (v.startsWith("v") || v.startsWith("V")) {
                 v = v.substring(1);
@@ -84,8 +100,8 @@ final class AppUpdateLogic {
             return null;
         }
         String v = text.trim();
-        if (v.startsWith(TAG_PREFIX)) {
-            v = v.substring(TAG_PREFIX.length());
+        if (stripAppPrefix(v) != null) {
+            v = stripAppPrefix(v);
         } else if (v.startsWith("v") || v.startsWith("V")) {
             v = v.substring(1);
         }
@@ -204,7 +220,7 @@ final class AppUpdateLogic {
             }
             Object tag = ((Map<?, ?>) item).get("tag_name");
             if (!(tag instanceof String)
-                    || !((String) tag).startsWith(TAG_PREFIX)) {
+                    || stripAppPrefix((String) tag) == null) {
                 continue;
             }
             Release release = releaseFrom((Map<?, ?>) item, includePrerelease);

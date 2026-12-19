@@ -401,7 +401,7 @@ final class MoonrakerUpload {
     static String diagnostic(String filename, long fileBytes, int code,
             String serverMessage, String exception) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Diagnostic envoi G-code Bridge Mobile 9.2\n");
+        sb.append("Diagnostic envoi G-code Bridge Android 9.2\n");
         sb.append("Fichier : ").append(safeFilename(filename))
                 .append(" (").append(fileBytes).append(" octets)\n");
         sb.append("HTTP : ").append(code).append('\n');

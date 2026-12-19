@@ -98,7 +98,7 @@ final class SlicerEngine {
             SlicerLogic.Overrides overrides, Progress progress) {
         Outcome outcome = new Outcome();
         StringBuilder diagnostic = new StringBuilder();
-        diagnostic.append("Bridge Mobile 10.1 — diagnostic slicer\n");
+        diagnostic.append("Bridge Android 10.1 — diagnostic slicer\n");
         diagnostic.append("Appareil : ").append(Build.MANUFACTURER)
                 .append(' ').append(Build.MODEL)
                 .append(" · Android ").append(Build.VERSION.RELEASE)

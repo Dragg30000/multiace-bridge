@@ -334,6 +334,14 @@ public final class BridgeMobileTest {
         check(e != null && e.tag.equals("mobile-v1.0.2.6") && AppUpdateLogic.isNewer(e.tag, "1.0.2.5")
                 && !AppUpdateLogic.isNewer(e.tag, "1.0.2.6"), "appli d'essai : dernière pré-version proposée");
         check(AppUpdateLogic.parseLatestMobile(essais, false) == null, "vraie version : les pré-versions d'essai sont ignorées");
+        // 1.1 : nouveaux tags « android-v… », les anciens « mobile-v… » restent lus
+        String mixte = "[" + rel("mobile-v1.0.2.6", "multiACE-Bridge-Mobile-1.0.2.6.apk", false, true) + ","
+                + rel("android-v1.1.0.7", "multiACE-Bridge-Android-1.1.0.7.apk", false, true) + ","
+                + rel("v0.71.0", "multiace_bridge_any.py", false, false) + "]";
+        AppUpdateLogic.Release m = AppUpdateLogic.parseLatestMobile(mixte, true);
+        check(m != null && m.tag.equals("android-v1.1.0.7") && m.versionLabel().equals("1.1.0.7")
+                && AppUpdateLogic.isNewer(m.tag, "1.0.2.6"), "« android-v1.1.0.7 » remplace l'essai 1.0.2.6");
+        check(AppUpdateLogic.stripAppPrefix("v0.71.0") == null, "un tag du plugin n'est jamais une version de l'appli");
         check(!AppUpdateLogic.isNewer("mobile-v1.0.2", "1.0.2.6") && AppUpdateLogic.isNewer("mobile-v1.1.0", "1.0.2.6"),
                 "une vraie 1.0.2 ne remplace pas l'essai 1.0.2.6 ; une 1.1.0, si");
         check(AppUpdateLogic.LATEST_RELEASE_URL.equals(

@@ -295,7 +295,7 @@ public class WidgetRealtimeService extends Service {
                 .setSmallIcon(android.R.drawable.ic_menu_camera)
                 .setContentTitle("Widget caméra temps réel")
                 .setContentText("Image renouvelée toutes les " + cadence
-                        + " écran allumé · touchez pour ouvrir Bridge Mobile")
+                        + " écran allumé · touchez pour ouvrir Bridge Android")
                 .setContentIntent(pending)
                 .setOngoing(true)
                 .setShowWhen(false)

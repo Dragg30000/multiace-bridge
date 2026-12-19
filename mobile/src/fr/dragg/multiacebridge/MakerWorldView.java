@@ -193,7 +193,7 @@ final class MakerWorldView extends ScrollView {
         });
         step1.addView(importButton, topMargin(matchWrap(), 8));
         step1.addView(paddedMuted("Tu peux aussi partager un .3mf depuis "
-                + "Bambu Handy ou ton navigateur vers Bridge Mobile."));
+                + "Bambu Handy ou ton navigateur vers Bridge Android."));
         addCard(step1);
 
         // ---- Bibliothèque
@@ -557,7 +557,7 @@ final class MakerWorldView extends ScrollView {
         final boolean isStl = selected.getName().toLowerCase(Locale.ROOT)
                 .endsWith(".stl");
         step3.addView(muted(alreadyConverted || isStl
-                ? "Tranche directement ici, dans Bridge Mobile, avec le "
+                ? "Tranche directement ici, dans Bridge Android, avec le "
                         + "moteur Snapmaker Orca embarqué. Les réglages "
                         + "ci-dessous partent du profil de l’auteur : "
                         + "touche pour changer."

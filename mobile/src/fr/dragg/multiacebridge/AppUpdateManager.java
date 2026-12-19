@@ -182,7 +182,7 @@ final class AppUpdateManager {
                     connection.setRequestProperty("Accept",
                             "application/vnd.github+json");
                     connection.setRequestProperty("User-Agent",
-                            "multiACE-Bridge-Mobile");
+                            "multiACE-Bridge-Android");
                     code = connection.getResponseCode();
                     if (code == 200) {
                         body = readAll(connection.getInputStream());
@@ -259,7 +259,7 @@ final class AppUpdateManager {
         }
         message.append("\n\nTes réglages et profils seront conservés.");
         AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                .setTitle("Nouvelle version de Bridge Mobile")
+                .setTitle("Nouvelle version de Bridge Android")
                 .setMessage(message.toString())
                 .setNegativeButton("Plus tard", null)
                 .setCancelable(true);
@@ -338,7 +338,7 @@ final class AppUpdateManager {
                     connection.setConnectTimeout(15000);
                     connection.setReadTimeout(60000);
                     connection.setRequestProperty("User-Agent",
-                            "multiACE-Bridge-Mobile");
+                            "multiACE-Bridge-Android");
                     connection.setInstanceFollowRedirects(true);
                     int code = connection.getResponseCode();
                     if (code != 200) {
@@ -436,7 +436,7 @@ final class AppUpdateManager {
             new AlertDialog.Builder(activity)
                     .setTitle("Une autorisation à donner")
                     .setMessage("Android demande ton accord pour que "
-                            + "Bridge Mobile installe sa mise à jour.\n\n"
+                            + "Bridge Android installe sa mise à jour.\n\n"
                             + "Touche « Ouvrir les réglages », active "
                             + "« Autoriser depuis cette source », puis "
                             + "reviens ici : l'installation partira "

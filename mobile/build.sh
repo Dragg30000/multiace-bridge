@@ -22,7 +22,7 @@ if [ -n "${BUILD_NUMBER:-}" ]; then
 else
     VERSION_CODE=$(( VERSION_BASE * 1000 + 999 ))
 fi
-OUTPUT_APK="${OUTPUT_APK:-$PROJECT_DIR/build/multiACE-Bridge-Mobile-$VERSION_NAME.apk}"
+OUTPUT_APK="${OUTPUT_APK:-$PROJECT_DIR/build/multiACE-Bridge-Android-$VERSION_NAME.apk}"
 KEYSTORE="${KEYSTORE:-$PROJECT_DIR/bridge-mobile.keystore}"
 KEYSTORE_PASS="${KEYSTORE_PASS:?Definir KEYSTORE_PASS dans l environnement}"
 KEY_ALIAS="${KEY_ALIAS:-bridgemobile}"

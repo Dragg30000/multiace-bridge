@@ -1371,7 +1371,7 @@ public class MainActivity extends Activity {
         Toast.makeText(this,
                 "Connecte-toi si le site le demande, choisis le profil de "
                         + "l’auteur puis touche Télécharger : le fichier "
-                        + "arrivera dans Bridge Mobile.",
+                        + "arrivera dans Bridge Android.",
                 Toast.LENGTH_LONG).show();
     }
 
@@ -2769,17 +2769,17 @@ public class MainActivity extends Activity {
         scroll.addView(layout);
 
         TextView title = new TextView(this);
-        title.setText("Bridge Mobile");
+        title.setText("Bridge Android");
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(28);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         layout.addView(title);
 
         TextView intro = new TextView(this);
-        intro.setText("multiACE Bridge Mobile, par Dragg avec son ami Claude, "
+        intro.setText("multiACE Bridge Android, par Dragg avec son ami Claude, "
                 + "d’après U1 Home de Fabrice (licence AGPL-3.0). "
                 + "Application non officielle, non affiliée à Snapmaker.\n\nBienvenue ! Indique l'adresse de ta Snapmaker U1 pour "
-                + "la contrôler depuis Bridge Mobile.\n\n"
+                + "la contrôler depuis Bridge Android.\n\n"
                 + "Tu la trouves sur l'écran de l'imprimante (réglages réseau) "
                 + "ou dans l'application Tailscale si tu l'utilises à distance.");
         intro.setTextColor(COLOR_MUTED);
@@ -3236,7 +3236,7 @@ public class MainActivity extends Activity {
                     } catch (Exception e) {
                         Toast.makeText(MainActivity.this,
                                 "Ouvre Paramètres Android → Applications → "
-                                        + "Bridge Mobile → Alarmes et rappels, "
+                                        + "Bridge Android → Alarmes et rappels, "
                                         + "puis autorise.",
                                 Toast.LENGTH_LONG).show();
                     }
@@ -3249,7 +3249,7 @@ public class MainActivity extends Activity {
         if (powerManager != null
                 && !powerManager.isIgnoringBatteryOptimizations(getPackageName())) {
             Button batteryButton = new Button(this);
-            batteryButton.setText("Batterie : sans restriction pour Bridge Mobile");
+            batteryButton.setText("Batterie : sans restriction pour Bridge Android");
             batteryButton.setAllCaps(false);
             batteryButton.setTextColor(COLOR_TEXT);
             batteryButton.setBackgroundColor(Color.TRANSPARENT);
@@ -3263,7 +3263,7 @@ public class MainActivity extends Activity {
                     } catch (Exception e) {
                         Toast.makeText(MainActivity.this,
                                 "Ouvre Paramètres Android → Applications → "
-                                        + "Bridge Mobile → Batterie → "
+                                        + "Bridge Android → Batterie → "
                                         + "Sans restriction.",
                                 Toast.LENGTH_LONG).show();
                     }
@@ -3626,7 +3626,7 @@ public class MainActivity extends Activity {
                         new AlertDialog.Builder(MainActivity.this)
                                 .setTitle("Photo enregistrée")
                                 .setMessage("Dans ta galerie, album "
-                                        + "Bridge Mobile.")
+                                        + "Bridge Android.")
                                 .setNegativeButton("Fermer", null)
                                 .setPositiveButton("Partager",
                                         new android.content.DialogInterface
@@ -4169,7 +4169,7 @@ public class MainActivity extends Activity {
                                             + "anti-robot bloque, télécharge le "
                                             + ".3mf dans ton navigateur puis "
                                             + "importe-le ou partage-le vers "
-                                            + "Bridge Mobile.")
+                                            + "Bridge Android.")
                                     .setPositiveButton("Compris", null)
                                     .show();
                         }

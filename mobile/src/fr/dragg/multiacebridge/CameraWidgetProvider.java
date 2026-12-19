@@ -387,7 +387,7 @@ public class CameraWidgetProvider extends AppWidgetProvider {
         if (serverUrl == null) {
             Content content = new Content();
             content.tracking = "Aucune imprimante configurée";
-            content.status = "Ouvrez Bridge Mobile pour configurer l'adresse";
+            content.status = "Ouvrez Bridge Android pour configurer l'adresse";
             content.useFeedback = false;
             pushContent(context, appWidgetIds, content);
             return false;

@@ -292,7 +292,7 @@ public class PrintWidgetProvider extends AppWidgetProvider {
         if (profile == null) {
             Content content = new Content();
             content.state = "Aucune imprimante configurée";
-            content.detail = "Ouvrez Bridge Mobile pour configurer l'adresse";
+            content.detail = "Ouvrez Bridge Android pour configurer l'adresse";
             return content;
         }
         try {
