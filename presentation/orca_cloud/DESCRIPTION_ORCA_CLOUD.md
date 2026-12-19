@@ -41,9 +41,11 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
 
-### 📱 New: an Android app (test)
+### 📱 New in 0.70.4: an Android app (test)
 
-Your U1 and multiACE **on your phone, in Bridge's look** (heads, MMUs, drying, compressed upload, multiACE Preflight). **Based on Fabrice's U1 Home** (AGPL-3.0). Test APK on [GitHub](https://github.com/Dragg30000/multiace-bridge/releases).
+Your U1 and multiACE **on your phone, in Bridge's look** (heads, MMUs, drying, upload, Preflight). **Based on Fabrice's U1 Home** (AGPL-3.0). **[Download the test APK](https://github.com/Dragg30000/multiace-bridge/releases?q=android)**
+
+![New in 0.70.4](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.70/multiACE_Bridge_0.70.4_EN.jpg){align=center}
 
 ### 🧭 The live panel
 
