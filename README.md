@@ -25,6 +25,7 @@
 - **Print window**: **“Now | Proposed by the U1”** on the same map, the plan the U1 picked, **“Compare the plans”**; drag a filament onto a spool to force it.
 - **U1 without multiACE**: load / unload a head, and Bridge's print window (head of each filament, calibrations, time-lapse, unload at the end).
 - **0.69.2**: drag a filament onto a spool **with the mouse** (works in OrcaSlicer's window), a lighter spool card (colour first, “More options” for the rest), and when no plan is possible the filaments to place and the missing material are shown above the map.
+- **0.70.4**: **no G-code left on your PC** after a successful upload (Bridge's work files are always deleted; new option **“Delete the G-code from the PC after sending”** for its kept copy too; nothing is deleted if the upload fails or is cancelled). **“Print plate” right after “Export G-code” no longer goes straight to the U1**: OrcaSlicer's own upload is always stopped and Bridge's window opens. OrcaSlicer's **“Orca Slicer error” box** for that normal stop now **closes by itself** (Windows).
 - **0.70.3**: "Before slicing" and "Recent prints" unfold again when the panel is in the reduced view (setting kept from before 0.69.0).
 - **0.70.2**: **compressed upload, 3 to 4 times faster** over the U1's 2.4 GHz Wi-Fi: the file goes zipped (.ufp) and the U1's Moonraker unpacks it before printing; if it can't, Bridge sends the normal file (Options › Print preparation › "Compressed upload"); upload speed and time left in the bar, upload time at the end ("Upload time and speed").
 - **0.70.1**: **funny sounds by default** (an 8-bit fanfare when a print ends, a sad trombone on a pause or an error, plus “Ta-da!” and “Boing boing”), made by Bridge's own code; for each line you can still pick Windows' sound, your own WAV / MP3, or **no sound** (Options › Alerts).
@@ -42,6 +43,12 @@
 **User guide (PDF) / Guide d'utilisation** — the **Guide** button in the panel opens it in your language: [English](docs/multiACE_Bridge_Guide_EN.pdf) · [Français](docs/multiACE_Bridge_Guide_FR.pdf) · [Deutsch](docs/multiACE_Bridge_Guide_DE.pdf) · [中文](docs/multiACE_Bridge_Guide_ZH.pdf) · [Español](docs/multiACE_Bridge_Guide_ES.pdf) · [Italiano](docs/multiACE_Bridge_Guide_IT.pdf) · [日本語](docs/multiACE_Bridge_Guide_JA.pdf)
 
 **En français :** un seul panneau et une seule fenêtre : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre **« Maintenant | Proposée par la U1 »** et « Comparer les plans » ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; onglet « U1 », notification Windows, ventilateurs du capot, MMU / slot, espagnol, italien, japonais, multiACE 1.99. Images : [interface](presentation/0.69/01_unified_fr.jpg), [fiche bobine](presentation/0.69/02_spool_editor_fr.jpg), [la U1 croque le G-code](presentation/0.69/multiACE_Bridge_0.69_crunch_FR.gif).
+
+## 📱 Android app (test) / Appli Android (essai)
+
+**Your U1 and multiACE on your phone, in Bridge's look**: the 4 heads and the MMUs with their spools, drying, compressed upload (.ufp) and multiACE's Preflight, several printers. It is **based on Fabrice's [U1 Home](https://github.com/fustvmax-png/u1-home)** (AGPL-3.0), reworked in Bridge's style; full credit to him for the base. Test APKs are on the [Releases page](https://github.com/Dragg30000/multiace-bridge/releases) (pre-releases named “📱 Appli Android … (essai)”, they are **not** the plugin and never go to Orca Cloud). Bridge's improvements will come to the app too.
+
+**En français :** ta U1 et multiACE sur ton téléphone, au style de Bridge (têtes, MMU, bobines, séchage, envoi compressé, Preflight de multiACE, plusieurs imprimantes). **Basée sur [U1 Home](https://github.com/fustvmax-png/u1-home) de Fabrice** (AGPL-3.0), mise au goût de Bridge. APK d'essai dans les [Releases](https://github.com/Dragg30000/multiace-bridge/releases) (pré-versions « 📱 Appli Android … (essai) », ce n'est pas le plugin). Les améliorations de Bridge y arriveront aussi.
 
 ## Features / Fonctions
 
@@ -259,6 +266,7 @@ Bêta fournie **telle quelle, sans garantie**. **À vos risques et périls.**
 
 - **decay71** and the multiACE contributors: [decay71/multiACE](https://github.com/decay71/multiACE) (GPL-3.0). The export runs the Preflight code served by multiACE, as its author asked (issue #243), and falls back to “Send to multiACE”.
 - The **OrcaSlicer** team for the plugin system, and **paxx** for the firmware.
+- **Fabrice** ([fustvmax-png/u1-home](https://github.com/fustvmax-png/u1-home), AGPL-3.0) for U1 Home, the base of the Android app.
 - Fonts: modified versions of **Hubot Sans** and **Mona Sans** by GitHub (SIL Open Font License 1.1), subset and renamed “MB Display” and “MB Text”, embedded in the plugin. See [OFL.txt](OFL.txt).
 
 License: GPL-3.0 (fonts: SIL OFL 1.1, see OFL.txt). — Dragg with his friend Claude

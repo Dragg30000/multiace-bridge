@@ -37,9 +37,13 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ![The U1 eats the G-code](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/multiACE_Bridge_0.69_crunch_EN.gif){align=center}
 
-**Since 0.67.10**: **drag a filament onto a spool** in the print window; the **"U1" tab** (big camera with the 4 heads, end-of-print summary with a photo; optional); **Windows notification** at the end or on an error (PC on with OrcaSlicer open); **top cover fans** (multiACE 1.99); **MMU / slot** everywhere; **Spanish, Italian, Japanese**; **Suggest an idea**.
+**Since 0.67.10**: drag a filament onto a spool, the **"U1" tab**, Windows notification, top cover fans, MMU / slot, more languages.
 
 ![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
+
+### 📱 New: an Android app (test)
+
+Your U1 and multiACE **on your phone, in Bridge's look** (heads, MMUs, drying, compressed upload, multiACE Preflight). **Based on Fabrice's U1 Home** (AGPL-3.0). Test APK on [GitHub](https://github.com/Dragg30000/multiace-bridge/releases).
 
 ### 🧭 The live panel
 

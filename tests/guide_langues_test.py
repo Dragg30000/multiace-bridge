@@ -67,7 +67,7 @@ SAME = {"en": {"Pause", "Purge", "Standard", "Type", "MMU 1, slot 2", "PLA · 50
         "it": {"Timelapse", "Standard", "MMU 1, slot 2"}, "zh": set(), "ja": set()}
 LATIN_OK = re.compile(r"^(PLA|PETG|ABS|ASA|TPU|MMU|U1|gcode|Basic|Matte|Silk|Generic|SUNLU|multiACE|Bridge|Orca|Cloud|Preflight|envoyer|Black|"
                       r"RFID|FLOW_CALIBRATE|AUTO_BED_MESH_CALIBRATE|MESH_MIN|MESH_MAX|test|Rouge|head|filament|filaments|slot|Timelapse|"
-                      r"Snapmaker|Klipper|Fluidd|Moonraker|GitHub|SnapSpeed|OrcaSlicer|Windows)$", re.I)      # 0.70.0 : Windows (sons de Windows)
+                      r"Snapmaker|Klipper|Fluidd|Moonraker|GitHub|SnapSpeed|OrcaSlicer|Windows|code)$", re.I)      # 0.70.0 : Windows (sons de Windows) ; 0.70.4 : « G-code » (écrit ainsi dans les 42 textes chinois et japonais)
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
     ALL = {}
