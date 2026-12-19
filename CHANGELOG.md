@@ -4,6 +4,18 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.4 (19/12/2026)
+- **Le G-code ne reste plus sur le PC après l'envoi** (demande d'un utilisateur sur Orca Cloud) :
+  - toujours : les fichiers de travail de Bridge (le G-code préparé pour la U1) sont effacés dès que l'envoi a réussi ; la copie faite pour la fenêtre « U1 sans multiACE » est effacée quand la fenêtre se ferme ;
+  - nouvelle option **« Effacer le G-code du PC après l'envoi »** (Options, décochée par défaut) : après un envoi réussi, Bridge efface aussi sa copie du G-code (« Renvoyer le dernier G-code » ne marche plus : il faut trancher à nouveau). Le message de fin le dit : « G-code effacé du PC. » ;
+  - si l'envoi échoue ou est annulé, rien n'est effacé ;
+  - les G-code que tu exportes toi-même ne sont jamais touchés.
+- **« Imprimer la plaque » juste après « Exporter le fichier G-code » ne part plus directement sur la U1** : si tu cliquais sur « Imprimer la plaque » moins de 90 s après avoir exporté la même plaque, Bridge prenait ça pour un doublon et laissait OrcaSlicer envoyer le fichier tout seul à la U1, sans la fenêtre de Bridge. Maintenant, l'envoi d'OrcaSlicer est toujours bloqué quand le fichier part vers l'imprimante, et la fenêtre de Bridge se rouvre.
+- **Plus de message « Erreur Orca Slicer » quand Bridge prend la main** : après « Imprimer » → « Envoyer » ou « Envoyer & Imprimer », OrcaSlicer affichait « Échec du plugin… envoi direct d'OrcaSlicer annulé, c'est normal ». C'est la seule façon d'arrêter l'envoi d'OrcaSlicer, mais Bridge ferme maintenant cette fenêtre tout de suite (Windows). Une vraie erreur reste affichée.
+- **Appli Android (essai)** : ta U1 et multiACE sur ton téléphone, au style de Bridge, basée sur U1 Home de Fabrice (AGPL-3.0). APK dans les pré-versions « 📱 Appli Android … (essai) » du dépôt (ce n'est pas le plugin, rien ne part sur Orca Cloud) ; présentée dans le README et la description Orca Cloud.
+- Écran « Bienvenue » : la nouvelle option annoncée.
+- Tests : 89 suites OK (nouvelle : nettoyage_test), plus les deux nouvelles doublon_test et erreur_muette_test (OK ; Windows simulé pour la fermeture de la fenêtre, vérifiée ensuite chez Tommy).
+
 ## 0.70.3 (18/12/2026)
 - **« Avant de trancher » et « Dernières impressions » se déplient de nouveau en vue réduite** : un panneau resté en vue réduite (réglage d'avant la 0.69.0, quand il y avait le bouton « Réduire / Agrandir ») cachait toujours le contenu de ces deux cartes : le clic tournait la flèche, mais rien ne s'affichait. En vue réduite, elles sont maintenant repliées au départ et un clic les déplie. Vue normale : inchangée.
 - Tests : 88 suites OK (nouvelle : depli_test).

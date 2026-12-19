@@ -448,7 +448,7 @@ with sync_playwright() as pw:
     br.close()
 code = open("/home/claude/prive/multiace_bridge_any.py", encoding="utf-8").read()
 acc = code.split('<div id="acc" class="acc"', 1)[1][:3000]
-check(mb.VERSION in ("0.70.2", "0.70.3") and "Nouveau : envoi plus rapide, sons rigolos, alertes et plusieurs U1" in acc
+check(mb.VERSION in ("0.70.2", "0.70.3", "0.70.4") and "Nouveau : envoi plus rapide, sons rigolos, alertes et plusieurs U1" in acc
       and "<li>Envoi compressé : le fichier part 3 à 4 fois plus vite sur le Wi-Fi de la U1.</li>" in acc, "Bienvenue 0.70.2 : envoi plus rapide annoncé")
 for b_ in ("b64decode", "zlib", "marshal"):
     check(b_ not in code.split("# ---- 0.70.2 : envoi compressé", 1)[1][:6000], "pas de %s dans l'envoi compressé (rien de caché)" % b_)

@@ -49,6 +49,8 @@ import shutil
 CAP = []
 _pw = mb.pa_watch
 mb.pa_watch = lambda h_, p_, t_, pr_: (CAP.append((p_, t_, dict(pr_ or {}))) or "")
+if hasattr(mb, "clean_work_files"):       # 0.70.4 : le test relit le fichier préparé après l'envoi
+    mb.clean_work_files = lambda: None
 for ref in ("v1.94", "v1.97"):
     SRC.clear(); SRC.update(_git_src(ref)); LIVE.clear(); LIVE.update(LIVE_NOW); mb._u1code.update(sha=None)
     W.window = None; sent.clear()

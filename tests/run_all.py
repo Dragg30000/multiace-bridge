@@ -118,6 +118,12 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
             tests.append("depli_test")
         if "def make_ufp(" in _src:        # 0.70.2 : envoi compressé (.ufp)
             tests.append("envoi_zip_test")
+        if "def clean_after_send(" in _src:   # 0.70.4 : G-code effacé du PC après l'envoi
+            tests.append("nettoyage_test")
+    if "_recent_to_printer = {}" in _src:   # 0.70.4 : export puis « Imprimer la plaque » : envoi d'OrcaSlicer bloqué
+        tests.append("doublon_test")
+    if "def win_close_own_dialog(" in _src:   # 0.70.4 : fenêtre « Erreur Orca Slicer » de l'annulation fermée toute seule
+        tests.append("erreur_muette_test")
         if "def fun_sound_wav(" in _src:   # 0.70.1 : sons rigolos par défaut, liste par ligne dans Options › Alertes
             tests.append("sons_test")
 except OSError:
@@ -131,7 +137,7 @@ NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test"
 ZIP_TESTS = ("envoi_zip_test",)    # 0.70.2 : les autres fausses U1 lisent le G-code envoyé tel quel
 MA191 = ("u1code_test", "u1full_test", "v037_test", "couleurs_test", "conseil_test", "depart_test", "envoi_test", "vue_test",
          "portee_test", "matiere_test", "progres_test", "chargement_test", "fleches_test", "gestes_test", "multiace197_test",
-         "bobine_proche_test", "pa_depart_test", "pa_vu_test", "annuler_test", "envoi_zip_test")
+         "bobine_proche_test", "pa_depart_test", "pa_vu_test", "annuler_test", "envoi_zip_test", "nettoyage_test")
 env_of = lambda t: dict(env if t in NEW_TERMS else dict(env, MB_NO_TERMS="1"), **({"MA_REF": "v1.91"} if t in MA191 else {}),
                         **({"MX_QUICK": "1"} if t == "matrice_test" else {}),   # 0.69.0 : la matrice sans les gros fichiers
                         **({} if t in ZIP_TESTS else {"MB_NO_ZIP": "1"}))       # 0.70.2 : envoi compressé seulement dans ses suites
