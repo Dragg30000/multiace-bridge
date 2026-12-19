@@ -54,6 +54,8 @@ final class AceStateParser {
         String spoolId = "";           // bobine liée (spool_binding), "" si aucune
         double remainingPercent = Double.NaN; // 0..100, NaN inconnu
         double remainingGrams = Double.NaN;   // grammes, NaN inconnu
+        /** PA mémorisé sur la bobine liée, par clé de buse (« 0.4_standard »). */
+        final Map<String, Double> paMatrix = new java.util.LinkedHashMap<>();
 
         boolean isEmpty() {
             String s = state.toLowerCase(Locale.ROOT);
@@ -71,6 +73,23 @@ final class AceStateParser {
             return !material.isEmpty() || "ready".equals(s)
                     || "loaded".equals(s) || "present".equals(s)
                     || "available".equals(s) || "ok".equals(s);
+        }
+    }
+
+    /** Une bobine de la table de multiACE (« Mes bobines »). */
+    static final class Spool {
+        String id = "";
+        String name = "";
+        String color = "";             // "#RRGGBB" ou ""
+        String material = "";
+        String vendor = "";
+        double weightGrams = Double.NaN;
+        int aceIndex = -1;             // voie où elle est posée, -1 en stock
+        int slotIndex = -1;
+        final Map<String, Double> paMatrix = new java.util.LinkedHashMap<>();
+
+        boolean inAce() {
+            return aceIndex >= 0 && slotIndex >= 0;
         }
     }
 
@@ -126,6 +145,10 @@ final class AceStateParser {
         final String[] manualColor = {"", "", "", ""};
         /** live_slots (livedata) : identités physiques par emplacement. */
         final List<Slot> liveSlots = new ArrayList<>();
+        /** Table des bobines de multiACE (« Mes bobines »), null si absente. */
+        List<Spool> spools;
+        /** nozzle_keys de l'état multiACE (clés de buse connues). */
+        final List<String> nozzleKeys = new ArrayList<>();
 
         boolean hasData() {
             return parseOk && (!aces.isEmpty() || !toolheads.isEmpty()
@@ -307,6 +330,7 @@ final class AceStateParser {
             });
         }
         resolveSpoolBindings(state, root);
+        parseSpoolTable(state, root);
         mergeHeadSource(state, root);
         // Complète matériau/couleur des têtes depuis l'emplacement source.
         for (Toolhead head : state.toolheads) {
@@ -357,6 +381,7 @@ final class AceStateParser {
                     continue;
                 }
                 slot.spoolId = sid;
+                readPaMatrix(spool, slot.paMatrix);
                 double grams = firstDouble(spool, Double.NaN,
                         "weight_g", "remaining_weight", "remaining_g");
                 if (!Double.isNaN(grams) && grams >= 0
@@ -382,6 +407,85 @@ final class AceStateParser {
                             firstString(spool, "color"));
                 }
             }
+        }
+    }
+
+    /** pa_matrix d'une bobine : {"0.4_standard": 0.035, …}, valeurs 0 < PA ≤ 5. */
+    static void readPaMatrix(Map<String, Object> spool, Map<String, Double> out) {
+        Map<String, Object> pam = asMap(spool.get("pa_matrix"));
+        if (pam == null) {
+            return;
+        }
+        for (Map.Entry<String, Object> e : pam.entrySet()) {
+            Object v = e.getValue();
+            if (v instanceof Number && !(v instanceof Boolean)) {
+                double d = ((Number) v).doubleValue();
+                if (d > 0 && d <= 5) {
+                    out.put(String.valueOf(e.getKey()), d);
+                }
+            }
+        }
+    }
+
+    /** Table complète des bobines (« spools ») et leur voie (« spool_binding »). */
+    private static void parseSpoolTable(State state, Map<String, Object> root) {
+        Object nk = root.get("nozzle_keys");
+        if (nk instanceof List) {
+            for (Object k : (List<?>) nk) {
+                if (k instanceof String && !((String) k).isEmpty()) {
+                    state.nozzleKeys.add((String) k);
+                }
+            }
+        }
+        Map<String, Object> spools = asMap(root.get("spools"));
+        if (spools == null) {
+            return;
+        }
+        Map<String, Object> binding = asMap(root.get("spool_binding"));
+        Map<String, String> where = new java.util.HashMap<>();
+        if (binding != null) {
+            for (Map.Entry<String, Object> e : binding.entrySet()) {
+                if (e.getValue() == null) {
+                    continue;
+                }
+                String sid = String.valueOf(e.getValue()).trim();
+                if (sid.endsWith(".0")) {
+                    sid = sid.substring(0, sid.length() - 2);
+                }
+                where.put(sid, e.getKey());
+            }
+        }
+        state.spools = new ArrayList<>();
+        for (Map.Entry<String, Object> e : spools.entrySet()) {
+            Map<String, Object> m = asMap(e.getValue());
+            if (m == null) {
+                continue;
+            }
+            Spool sp = new Spool();
+            sp.id = String.valueOf(e.getKey());
+            sp.name = firstString(m, "name", "label");
+            sp.color = normalizeColor(firstString(m, "color"));
+            sp.material = firstString(m, "material", "type");
+            sp.vendor = firstString(m, "vendor", "brand");
+            double g = firstDouble(m, Double.NaN, "weight_g", "remaining_weight", "remaining_g");
+            if (!Double.isNaN(g) && g >= 0) {
+                sp.weightGrams = g;
+            }
+            readPaMatrix(m, sp.paMatrix);
+            String key = where.get(sp.id);
+            if (key != null) {
+                String[] parts = key.split("_");
+                if (parts.length == 2) {
+                    try {
+                        sp.aceIndex = Integer.parseInt(parts[0]);
+                        sp.slotIndex = Integer.parseInt(parts[1]);
+                    } catch (NumberFormatException ignored) {
+                        sp.aceIndex = -1;
+                        sp.slotIndex = -1;
+                    }
+                }
+            }
+            state.spools.add(sp);
         }
     }
 

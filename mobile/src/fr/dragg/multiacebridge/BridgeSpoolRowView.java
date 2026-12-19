@@ -43,6 +43,10 @@ final class BridgeSpoolRowView extends View {
     private int[] headFedBySlot = {-1, -1, -1, -1};
     private int displayBase = 1;
     private int pressed = -1;
+    /** Appli Android 1.1 : pastille PA par slot (true calibrée, false pas calibrée, null rien). */
+    private Boolean[] calibration = new Boolean[4];
+    private static final int OK_GREEN = Color.rgb(46, 204, 113);
+    private static final int NO_RED = Color.rgb(231, 76, 60);
     private Listener listener;
 
     BridgeSpoolRowView(Context context) {
@@ -73,6 +77,11 @@ final class BridgeSpoolRowView extends View {
         invalidate();
     }
 
+    void setCalibration(Boolean[] calibration) {
+        this.calibration = calibration == null ? new Boolean[4] : calibration;
+        invalidate();
+    }
+
     private float dp(float v) {
         return v * getResources().getDisplayMetrics().density;
     }
@@ -80,7 +89,7 @@ final class BridgeSpoolRowView extends View {
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
         int width = MeasureSpec.getSize(widthSpec);
-        setMeasuredDimension(width, Math.round(dp(104)));
+        setMeasuredDimension(width, Math.round(dp(124)));
     }
 
     private AceStateParser.Slot slotAt(int index) {
@@ -221,6 +230,20 @@ final class BridgeSpoolRowView extends View {
                     text.setTextSize(dp(10.5f));
                     text.setColor(FOG);
                     canvas.drawText(ellipsize(d, maxW), cx, ny + dp(14), text);
+                }
+                Boolean cal = calibration != null && i < calibration.length ? calibration[i] : null;
+                if (cal != null) {
+                    String t = cal ? "✓ PA" : "✗ PA";
+                    text.setTypeface(Typeface.DEFAULT_BOLD);
+                    text.setTextSize(dp(10f));
+                    float tw = text.measureText(t) + dp(10);
+                    float top = ny + dp(21);
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(((cal ? OK_GREEN : NO_RED) & 0x00FFFFFF) | 0x33000000);
+                    canvas.drawRoundRect(new android.graphics.RectF(cx - tw / 2f, top, cx + tw / 2f, top + dp(15)),
+                            dp(7.5f), dp(7.5f), paint);
+                    text.setColor(cal ? OK_GREEN : NO_RED);
+                    canvas.drawText(t, cx, top + dp(11), text);
                 }
             }
         }

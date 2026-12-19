@@ -293,6 +293,7 @@ final class MultiAceNativeView extends LinearLayout {
                 try {
                     String json = httpGetText(freshStateUrl(url));
                     parsed = AceStateParser.parse(json);
+                    refreshHeadKeys(url);
                     if (parsed.hasData() && listener != null) {
                         listener.onStateJson(json);
                     }
@@ -339,6 +340,39 @@ final class MultiAceNativeView extends LinearLayout {
                 });
             }
         }, "multiace-native-state").start();
+    }
+
+    /** Appli Android 1.1 : clés de buse des têtes (pastilles PA), relues au plus toutes les 2 min. */
+    private volatile String[] headKeys = new String[4];
+    private volatile long headKeysAtMs;
+
+    private void refreshHeadKeys(String url) {
+        long now = System.currentTimeMillis();
+        if (now - headKeysAtMs < 120000L) {
+            return;
+        }
+        headKeysAtMs = now;
+        try {
+            String[] keys = PaLogic.parseHeadKeys(httpGetText(
+                    ServerConfig.originOf(url) + PaLogic.nozzleQuery()));
+            boolean any = false;
+            for (String k : keys) {
+                any |= k != null;
+            }
+            if (any) {
+                headKeys = keys;
+            }
+        } catch (Exception ignored) {
+            // buses inconnues : la clé unique de multiACE sert, sinon pas de pastille
+        }
+    }
+
+    /** PA mémorisé de la bobine de ce slot pour la buse de sa tête, ou null. */
+    Double paOfSlot(AceStateParser.Slot slot) {
+        if (slot == null || lastState == null) {
+            return null;
+        }
+        return PaLogic.paFor(slot.paMatrix, PaLogic.keyForHead(slot.slotIndex, headKeys, lastState.nozzleKeys));
     }
 
     private static final class HttpStatusException extends Exception {
@@ -734,6 +768,15 @@ final class MultiAceNativeView extends LinearLayout {
         identityView.setTextColor(0xFFB9C4D6);
         identityView.setTextSize(14);
         box.addView(identityView);
+        if (!slot.isEmpty()) {
+            Double pa = paOfSlot(slot);
+            TextView paView = new TextView(getContext());
+            paView.setText(PaLogic.badge(pa) + " — " + PaLogic.detail(pa, !slot.spoolId.isEmpty()));
+            paView.setTextColor(pa != null ? COLOR_GREEN : 0xFFE74C3C);
+            paView.setTextSize(13);
+            paView.setPadding(0, dp(6), 0, 0);
+            box.addView(paView);
+        }
         final AlertDialog[] holder = new AlertDialog[1];
         for (final AcePhotoLogic.PanelAction action : actions) {
             Button button = new Button(getContext());
@@ -1596,6 +1639,13 @@ final class MultiAceNativeView extends LinearLayout {
             }
         }
         spools.setData(ace.slots, headFed, lastState.displayIndexBase);
+        Boolean[] pa = new Boolean[4];
+        for (AceStateParser.Slot slot : ace.slots) {
+            if (slot.slotIndex >= 0 && slot.slotIndex < 4 && !slot.isEmpty()) {
+                pa[slot.slotIndex] = paOfSlot(slot) != null;
+            }
+        }
+        spools.setCalibration(pa);
         spools.setListener(new BridgeSpoolRowView.Listener() {
             @Override public void onSpoolTap(int slotIndex) {
                 AceStateParser.Slot slot = AceStateParser.findSlot(
