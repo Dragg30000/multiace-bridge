@@ -354,6 +354,21 @@ public class MainActivity extends Activity {
         tailscaleBanner.addView(tailscaleBannerButton, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
+        Button tailscaleBannerClose = new Button(this);
+        tailscaleBannerClose.setAllCaps(false);
+        tailscaleBannerClose.setText("✕");
+        tailscaleBannerClose.setTextSize(16);
+        tailscaleBannerClose.setTextColor(COLOR_TEXT);
+        tailscaleBannerClose.setBackgroundColor(Color.TRANSPARENT);
+        tailscaleBannerClose.setMinWidth(dp(40));
+        tailscaleBannerClose.setMinimumWidth(dp(40));
+        tailscaleBannerClose.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dismissTailscaleBanner();
+            }
+        });
+        tailscaleBanner.addView(tailscaleBannerClose, new LinearLayout.LayoutParams(
+                dp(44), ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(tailscaleBanner, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -1832,10 +1847,20 @@ public class MainActivity extends Activity {
                 tailscaleGate.hasAttempted());
         switch (decision) {
             case OTHER_VPN:
+                if (isTailscaleWarningDismissed("vpn")) {
+                    hideTailscaleBanner();
+                    break;
+                }
+                tailscaleBannerKind = "vpn";
                 showTailscaleBanner(I18n.t("Un autre VPN est actif : Tailscale ne peut pas se connecter automatiquement. Coupe l'autre VPN ou ouvre Tailscale."),
                         "Ouvrir Tailscale");
                 break;
             case NOT_INSTALLED:
+                if (isTailscaleWarningDismissed("missing")) {
+                    hideTailscaleBanner();
+                    break;
+                }
+                tailscaleBannerKind = "missing";
                 showTailscaleBanner(I18n.t("Tailscale n'est pas installé sur ce téléphone : l'adresse de l'imprimante est une adresse Tailscale, installe l'application puis connecte-toi à ton compte."),
                         "Installer Tailscale");
                 break;
@@ -1913,6 +1938,9 @@ public class MainActivity extends Activity {
         if (tailscaleBanner == null) {
             return;
         }
+        if (!"Installer Tailscale".equals(buttonText) && !"Ouvrir Tailscale".equals(buttonText)) {
+            tailscaleBannerKind = null;
+        }
         tailscaleBannerText.setText(message);
         if (buttonText == null) {
             tailscaleBannerButton.setVisibility(View.GONE);
@@ -1923,7 +1951,30 @@ public class MainActivity extends Activity {
         tailscaleBanner.setVisibility(View.VISIBLE);
     }
 
+    /** Avertissement affiché (« missing », « vpn ») ou null. */
+    private String tailscaleBannerKind;
+
+    private String tailscaleDismissKey(String kind) {
+        return "ts_banner_dismissed_" + kind + "_" + (serverUrl == null ? "" : serverUrl);
+    }
+
+    private boolean isTailscaleWarningDismissed(String kind) {
+        return getSharedPreferences("bridge_tailscale", MODE_PRIVATE)
+                .getBoolean(tailscaleDismissKey(kind), false);
+    }
+
+    /** ✕ : masque le bandeau et ne remontre plus cet avertissement pour cette imprimante. */
+    private void dismissTailscaleBanner() {
+        if (tailscaleBannerKind != null) {
+            getSharedPreferences("bridge_tailscale", MODE_PRIVATE).edit()
+                    .putBoolean(tailscaleDismissKey(tailscaleBannerKind), true).apply();
+        }
+        cancelTailscaleAttempt();
+        hideTailscaleBanner();
+    }
+
     private void hideTailscaleBanner() {
+        tailscaleBannerKind = null;
         if (tailscaleBanner != null) {
             tailscaleBanner.setVisibility(View.GONE);
         }

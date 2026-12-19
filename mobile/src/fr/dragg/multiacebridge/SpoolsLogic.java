@@ -378,4 +378,77 @@ final class SpoolsLogic {
         }
         return args.size() > 1 ? macroJson("ACE_SPOOL_SET", args) : null;
     }
+
+    // ------------------------------------------ Bobines enregistrées → slot
+
+    /** Toutes les bobines de la table, rangées par couleur (ordre « Mes bobines »). */
+    static List<AceStateParser.Spool> pickOrder(List<AceStateParser.Spool> spools) {
+        List<AceStateParser.Spool> out = new ArrayList<>();
+        if (spools == null) {
+            return out;
+        }
+        for (List<AceStateParser.Spool> l : blocks(spools, SORT_COLOR, 0, 1).values()) {
+            out.addAll(l);
+        }
+        return out;
+    }
+
+    /** Où est la bobine : « ACE 2, slot 1 », « chargeur T3 » ou « en stock ». */
+    static String placeText(AceStateParser.Spool sp) {
+        if (sp.inAce()) {
+            return "ACE " + (sp.aceIndex + 1) + ", slot " + (sp.slotIndex + 1);
+        }
+        if (sp.feederHead >= 0) {
+            return I18n.t("chargeur") + " T" + (sp.feederHead + 1);
+        }
+        return I18n.t("en stock");
+    }
+
+    static String assignJson(int ace, int slot, String id) {
+        Map<String, Object> args = new LinkedHashMap<>();
+        args.put("ACE", ace);
+        args.put("SLOT", slot);
+        if (id != null) {
+            args.put("ID", id);
+        }
+        return macroJson("ACE_SPOOL_ASSIGN", args);
+    }
+
+    /**
+     * Macros pour poser la bobine sid dans (ace, slot), comme Bridge :
+     * détacher la bobine de son ancien slot (refus si ce slot n'est pas vide),
+     * puis ACE_SPOOL_ASSIGN. Liste vide si elle y est déjà.
+     * Lève IllegalArgumentException avec un message clair si c'est impossible.
+     */
+    static List<String> assignSteps(AceStateParser.State state, String sid, int ace, int slot) {
+        if (sid == null || !sid.matches("[0-9]+")) {
+            throw new IllegalArgumentException(I18n.t("Bobine inconnue."));
+        }
+        AceStateParser.Spool sp = null;
+        if (state != null && state.spools != null) {
+            for (AceStateParser.Spool s : state.spools) {
+                if (sid.equals(s.id)) {
+                    sp = s;
+                }
+            }
+        }
+        if (sp == null) {
+            throw new IllegalArgumentException(I18n.t("Cette bobine n'est plus dans la table de multiACE."));
+        }
+        List<String> out = new ArrayList<>();
+        if (sp.aceIndex == ace && sp.slotIndex == slot) {
+            return out;
+        }
+        if (sp.inAce()) {
+            AceStateParser.Slot other = AceStateParser.findSlot(state, sp.aceIndex, sp.slotIndex);
+            if (other != null && !other.isEmpty()) {
+                throw new IllegalArgumentException(I18n.t("Cette bobine est dans") + " ACE " + (sp.aceIndex + 1)
+                        + ", slot " + (sp.slotIndex + 1)
+                        + I18n.t(", et ce slot n'est pas vide. Retire-la d'abord de ce slot."));
+            }
+            out.add(assignJson(sp.aceIndex, sp.slotIndex, null));
+        }
+        out.add(assignJson(ace, slot, sid));
+        return out;
+    }
 }

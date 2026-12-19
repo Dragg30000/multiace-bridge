@@ -767,7 +767,8 @@ final class MultiAceNativeView extends LinearLayout {
         final java.util.List<AcePhotoLogic.PanelAction> actions =
                 AcePhotoLogic.panelActions(slot.isEmpty(), fedHead,
                         lastState.swapInProgress, connected,
-                        !slot.spoolId.isEmpty());
+                        !slot.spoolId.isEmpty(),
+                        lastState.spools != null && !lastState.spools.isEmpty());
         LinearLayout box = new LinearLayout(getContext());
         box.setOrientation(VERTICAL);
         int pad = dp(16);
@@ -846,6 +847,12 @@ final class MultiAceNativeView extends LinearLayout {
                         case AcePhotoLogic.PANEL_MATERIAL:
                             onMaterialTap(current);
                             break;
+                        case AcePhotoLogic.PANEL_PICK:
+                            onSpoolPickTap(current);
+                            break;
+                        case AcePhotoLogic.PANEL_DETACH:
+                            onSpoolDetachTap(current);
+                            break;
                         default:
                             onQuantityTap(current);
                             break;
@@ -863,6 +870,137 @@ final class MultiAceNativeView extends LinearLayout {
                 .create();
         holder[0] = dialog;
         showDialog(dialog);
+    }
+
+    /** Liste des bobines enregistrées dans multiACE, rangée par couleur : en choisir une pour ce slot. */
+    private void onSpoolPickTap(final AceStateParser.Slot slot) {
+        if (lastState == null || lastState.spools == null || lastState.spools.isEmpty()) {
+            toast(I18n.t("Aucune bobine enregistrée dans multiACE. Ajoute-en dans « Mes bobines »."));
+            return;
+        }
+        final java.util.List<AceStateParser.Spool> list = SpoolsLogic.pickOrder(lastState.spools);
+        final CharSequence[] labels = new CharSequence[list.size()];
+        for (int i = 0; i < list.size(); i++) {
+            AceStateParser.Spool sp = list.get(i);
+            String grams = Double.isNaN(sp.weightGrams) ? ""
+                    : " · " + Math.round(sp.weightGrams) + " g";
+            String mat = (sp.material + " " + sp.vendor).trim();
+            boolean here = sp.aceIndex == slot.aceIndex && sp.slotIndex == slot.slotIndex;
+            labels[i] = swatchLabel(sp.color, SpoolsLogic.title(sp)
+                    + (mat.isEmpty() ? "" : " — " + mat) + grams
+                    + " (" + (here ? I18n.t("déjà ici") + "  ✓" : SpoolsLogic.placeText(sp)) + ")");
+        }
+        showDialog(new AlertDialog.Builder(getContext())
+                .setTitle(I18n.t("Bobines enregistrées") + " — ACE " + display(slot.aceIndex)
+                        + ", slot " + display(slot.slotIndex))
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int which) {
+                        confirmSpoolAssign(slot, list.get(which));
+                    }
+                })
+                .setNegativeButton(I18n.t("Annuler"), null));
+    }
+
+    private void confirmSpoolAssign(final AceStateParser.Slot slot, final AceStateParser.Spool sp) {
+        final java.util.List<String> steps;
+        try {
+            steps = SpoolsLogic.assignSteps(lastState, sp.id, slot.aceIndex, slot.slotIndex);
+        } catch (IllegalArgumentException e) {
+            toast(e.getMessage());
+            return;
+        }
+        if (steps.isEmpty()) {
+            toast(I18n.t("Cette bobine est déjà dans ce slot."));
+            return;
+        }
+        String override = null;
+        if (sp.color.matches("#[0-9a-fA-F]{6}")) {
+            String m = SpoolsLogic.gcodeSafe(sp.material, 16).toUpperCase(java.util.Locale.ROOT);
+            override = AcePhotoLogic.slotOverrideJson(slot.aceIndex, slot.slotIndex,
+                    m.isEmpty() ? "PLA" : m, SpoolsLogic.gcodeSafe(sp.vendor, 40),
+                    SpoolsLogic.gcodeSafe(sp.subtype, 40), sp.color);
+        }
+        final String overrideBody = override;
+        String msg = SpoolsLogic.title(sp) + (sp.inAce()
+                ? I18n.t("\n\nElle quitte ") + SpoolsLogic.placeText(sp) + "." : "")
+                + I18n.t("\n\nLe slot prend sa couleur et sa matière. Rien ne bouge sur l'imprimante : c'est seulement l'étiquette.");
+        showDialog(new AlertDialog.Builder(getContext())
+                .setTitle(I18n.t("Poser cette bobine dans") + " ACE " + display(slot.aceIndex)
+                        + ", slot " + display(slot.slotIndex) + " ?")
+                .setMessage(msg)
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Oui, poser"), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int which) {
+                        executeSpoolMacros(overrideBody, steps, I18n.t("Bobine posée dans le slot."));
+                    }
+                }));
+    }
+
+    private void onSpoolDetachTap(final AceStateParser.Slot slot) {
+        if (slot.spoolId.isEmpty()) {
+            toast(I18n.t("Aucune bobine liée à ce slot."));
+            return;
+        }
+        final java.util.List<String> steps = new java.util.ArrayList<String>();
+        steps.add(SpoolsLogic.assignJson(slot.aceIndex, slot.slotIndex, null));
+        showDialog(new AlertDialog.Builder(getContext())
+                .setTitle(I18n.t("Retirer la bobine de ce slot ?"))
+                .setMessage(I18n.t("La bobine reste enregistrée dans multiACE (en stock) avec son poids et sa calibration."))
+                .setNegativeButton(I18n.t("Annuler"), null)
+                .setPositiveButton(I18n.t("Oui, retirer"), new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int which) {
+                        executeSpoolMacros(null, steps, I18n.t("Bobine retirée du slot (en stock)."));
+                    }
+                }));
+    }
+
+    /** slot-override (facultatif), macros ACE_SPOOL_ASSIGN, puis relecture des étiquettes. */
+    private void executeSpoolMacros(final String overrideBody, final java.util.List<String> macros,
+                                    final String doneText) {
+        final String url = serverUrl;
+        if (url == null || url.isEmpty() || commandInFlight) {
+            toast(I18n.t("Adresse de l'imprimante non configurée."));
+            return;
+        }
+        commandInFlight = true;
+        renderedSignature = null;
+        render();
+        toast(I18n.t("Bobine : envoi…"));
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String outcome;
+                try {
+                    String origin = ServerConfig.originOf(url);
+                    if (overrideBody != null) {
+                        postJson(origin + "/multiace/api/slot-override", overrideBody);
+                    }
+                    for (String m : macros) {
+                        postJson(origin + "/multiace/api/macro", m);
+                    }
+                    try {
+                        postGcode(origin, AcePhotoLogic.REFRESH_OVERRIDES_COMMAND);
+                    } catch (Exception ignored) {
+                    }
+                    outcome = doneText;
+                } catch (HttpStatusException e) {
+                    outcome = I18n.t("Refusé par multiACE (HTTP ") + e.code + ").";
+                } catch (Exception e) {
+                    outcome = I18n.t("Bobine : échec, imprimante injoignable.");
+                }
+                final String message = outcome;
+                handler.post(new Runnable() {
+                    @Override public void run() {
+                        commandInFlight = false;
+                        renderedSignature = null;
+                        render();
+                        toast(message);
+                        if (running) {
+                            fetchNow();
+                        }
+                    }
+                });
+            }
+        }, "multiace-native-spool-assign").start();
     }
 
     /** Quantité d'une bobine liée, en grammes (ACE_SPOOL_SET). */

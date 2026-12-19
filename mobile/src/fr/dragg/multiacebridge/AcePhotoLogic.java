@@ -363,6 +363,8 @@ final class AcePhotoLogic {
     static final int PANEL_COLOR = 2;
     static final int PANEL_MATERIAL = 3;
     static final int PANEL_QUANTITY = 4;
+    static final int PANEL_PICK = 5;
+    static final int PANEL_DETACH = 6;
 
     /** Une action du panneau bobine, dans l'ordre d'affichage. */
     static final class PanelAction {
@@ -389,6 +391,12 @@ final class AcePhotoLogic {
     static java.util.List<PanelAction> panelActions(boolean empty,
             int fedHead, boolean swapInProgress, boolean aceConnected,
             boolean spoolBound) {
+        return panelActions(empty, fedHead, swapInProgress, aceConnected, spoolBound, false);
+    }
+
+    static java.util.List<PanelAction> panelActions(boolean empty,
+            int fedHead, boolean swapInProgress, boolean aceConnected,
+            boolean spoolBound, boolean hasSpoolTable) {
         java.util.List<PanelAction> out =
                 new java.util.ArrayList<PanelAction>();
         String loadReason = empty ? I18n.t("emplacement vide")
@@ -413,6 +421,15 @@ final class AcePhotoLogic {
                 : !spoolBound ? I18n.t("aucune bobine liée") : "";
         out.add(new PanelAction(PANEL_QUANTITY, I18n.t("Modifier la quantité"),
                 qtyReason.isEmpty(), qtyReason));
+        if (hasSpoolTable) {
+            String pickReason = swapInProgress ? I18n.t("échange en cours") : "";
+            out.add(new PanelAction(PANEL_PICK, I18n.t("📦 Choisir une bobine enregistrée"),
+                    pickReason.isEmpty(), pickReason));
+            if (spoolBound) {
+                out.add(new PanelAction(PANEL_DETACH, I18n.t("Retirer la bobine de ce slot (reste en stock)"),
+                        pickReason.isEmpty(), pickReason));
+            }
+        }
         return out;
     }
 

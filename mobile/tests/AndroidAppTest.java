@@ -23,6 +23,7 @@ public final class AndroidAppTest {
         spoolsLogic();
         bigCam();
         alerts();
+        pickSpool();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -154,5 +155,29 @@ public final class AndroidAppTest {
         check(noir != null && !noir.inAce() && noir.paMatrix.isEmpty(), "bobine en stock, PA invalides ignorés");
         check(vert != null && vert.aceIndex == 0 && vert.slotIndex == 1 && vert.weightGrams == 95, "bobine sur ACE 1 voie 2");
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
+    }
+
+    static void pickSpool() {
+        AceStateParser.State st = AceStateParser.parse(STATE);
+        java.util.List<AceStateParser.Spool> order = SpoolsLogic.pickOrder(st.spools);
+        check(order.size() == 3 && order.get(0).id.equals("7"), "liste des bobines enregistrées, par couleur");
+        java.util.List<String> steps = SpoolsLogic.assignSteps(st, "7", 0, 2);
+        check(steps.size() == 1 && steps.get(0).equals("{\"name\":\"ACE_SPOOL_ASSIGN\",\"args\":{\"ACE\":0,\"SLOT\":2,\"ID\":\"7\"}}"),
+                "bobine du stock posée : " + steps);
+        check(SpoolsLogic.assignSteps(st, "3", 0, 0).isEmpty(), "déjà dans ce slot : rien");
+        boolean refused = false;
+        try {
+            SpoolsLogic.assignSteps(st, "3", 0, 2);
+        } catch (IllegalArgumentException e) {
+            refused = e.getMessage().contains("ACE 1, slot 1");
+        }
+        check(refused, "bobine dans un slot plein ailleurs : refus expliqué");
+        check(SpoolsLogic.assignJson(0, 1, null).equals("{\"name\":\"ACE_SPOOL_ASSIGN\",\"args\":{\"ACE\":0,\"SLOT\":1}}"),
+                "retirer du slot");
+        check(SpoolsLogic.placeText(order.get(0)).equals("en stock"), "en stock");
+        java.util.List<AcePhotoLogic.PanelAction> acts = AcePhotoLogic.panelActions(false, -1, false, true, true, true);
+        check(acts.size() == 7 && acts.get(5).kind == AcePhotoLogic.PANEL_PICK
+                && acts.get(6).kind == AcePhotoLogic.PANEL_DETACH, "boutons du panneau slot");
+        check(AcePhotoLogic.panelActions(false, -1, false, true, true).size() == 5, "sans table : inchangé");
     }
 }
