@@ -117,6 +117,12 @@ public class MainActivity extends Activity {
     /** Onglet à retrouver en quittant la caméra plein écran (v5.2). */
     private int tabBeforeCamera = TAB_HOME;
     private boolean activityResumed;
+    /** Appli Android 1.1 : l'appli est au premier plan (l'alerte peut s'ouvrir directement). */
+    private static volatile boolean sForeground;
+
+    static boolean isInForeground() {
+        return sForeground;
+    }
     private volatile boolean dashboardRunning;
     private volatile int dashboardGeneration;
     /** Flux données et flux caméra séparés : aucun ne bloque l'autre. */
@@ -2873,6 +2879,119 @@ public class MainActivity extends Activity {
     }
 
     /** Réglages : changer l'adresse à tout moment, avec test. */
+    /** Appli Android 1.1 : « Alertes et sons », comme Options › Alertes de Bridge. */
+    private void addAlertSettings(LinearLayout layout) {
+        TextView title = new TextView(this);
+        title.setText("Alertes et sons");
+        title.setTextColor(COLOR_TEXT);
+        title.setTextSize(17);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setPadding(0, dp(4), 0, dp(4));
+        layout.addView(title);
+        alertSwitch(layout, AlertSounds.KEY_FRONT, true,
+                "Fenêtre d’alerte au premier plan pour les pauses et les erreurs",
+                "Elle passe devant tout, même écran verrouillé, avec la photo de la U1, jusqu’à ce que tu "
+                        + "touches « J’ai vu ». Il faut les notifications d’impression activées.");
+        alertSwitch(layout, AlertSounds.KEY_FRONT_DONE, false, "Aussi pour les fins d’impression",
+                "La fenêtre s’ouvre aussi quand une impression se termine ou est annulée.");
+        alertSound(layout, AlertSounds.KEY_SOUND_DONE, "Fin d’impression", AlertSounds.DEFAULT_DONE);
+        alertSound(layout, AlertSounds.KEY_SOUND_ERR, "Pause ou erreur", AlertSounds.DEFAULT_ERR);
+        alertSwitch(layout, AlertSounds.KEY_REPEAT, false,
+                "Répéter le son d’erreur toutes les 2 min tant que l’alerte est ouverte", "");
+        LinearLayout row = new LinearLayout(this);
+        Button tryErr = new Button(this);
+        tryErr.setText("Essayer une alerte d’erreur");
+        tryErr.setAllCaps(false);
+        tryErr.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                AlertSounds.play(MainActivity.this, AlertSounds.soundErr(MainActivity.this));
+                startActivity(AlertActivity.intent(MainActivity.this, "Impression en pause",
+                        "Essai : la U1 attend une intervention.", serverUrl, "err", true));
+            }
+        });
+        Button tryDone = new Button(this);
+        tryDone.setText("Essayer une fin d’impression");
+        tryDone.setAllCaps(false);
+        tryDone.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                AlertSounds.play(MainActivity.this, AlertSounds.soundDone(MainActivity.this));
+                startActivity(AlertActivity.intent(MainActivity.this, "Impression terminée",
+                        "Essai : ta pièce est prête.", serverUrl, "done", true));
+            }
+        });
+        row.addView(tryErr, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(tryDone, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        layout.addView(row);
+        TextView hint = new TextView(this);
+        hint.setText("Si l’alerte ne passe pas devant l’écran verrouillé : Réglages Android → Applis → "
+                + "Bridge Android → Notifications → autoriser les notifications plein écran.");
+        hint.setTextColor(COLOR_MUTED);
+        hint.setTextSize(12);
+        hint.setPadding(0, dp(4), 0, dp(16));
+        layout.addView(hint);
+    }
+
+    private void alertSwitch(LinearLayout layout, final String key, boolean def, String label, String help) {
+        android.widget.Switch sw = new android.widget.Switch(this);
+        sw.setText(label);
+        sw.setTextColor(COLOR_TEXT);
+        sw.setTextSize(15);
+        sw.setChecked(AlertSounds.prefs(this).getBoolean(key, def));
+        sw.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                AlertSounds.prefs(MainActivity.this).edit().putBoolean(key, checked).apply();
+            }
+        });
+        sw.setPadding(0, dp(6), 0, 0);
+        layout.addView(sw);
+        if (!help.isEmpty()) {
+            TextView h = new TextView(this);
+            h.setText(help);
+            h.setTextColor(COLOR_MUTED);
+            h.setTextSize(12);
+            h.setPadding(0, dp(2), 0, dp(6));
+            layout.addView(h);
+        }
+    }
+
+    private void alertSound(LinearLayout layout, final String key, final String label, final String def) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        final Button pick = new Button(this);
+        pick.setAllCaps(false);
+        pick.setText(label + " : " + AlertSounds.label(
+                AlertSounds.valid(AlertSounds.prefs(this).getString(key, def), def)));
+        pick.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                final String[][] all = AlertSounds.SOUNDS;
+                CharSequence[] names = new CharSequence[all.length];
+                for (int i = 0; i < all.length; i++) {
+                    names[i] = all[i][1];
+                }
+                new AlertDialog.Builder(MainActivity.this).setTitle(label)
+                        .setItems(names, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int i) {
+                                AlertSounds.prefs(MainActivity.this).edit().putString(key, all[i][0]).apply();
+                                pick.setText(label + " : " + all[i][1]);
+                                AlertSounds.play(MainActivity.this, all[i][0]);
+                            }
+                        }).show();
+            }
+        });
+        row.addView(pick, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button listen = new Button(this);
+        listen.setAllCaps(false);
+        listen.setText("▶ Écouter");
+        listen.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                AlertSounds.play(MainActivity.this,
+                        AlertSounds.valid(AlertSounds.prefs(MainActivity.this).getString(key, def), def));
+            }
+        });
+        row.addView(listen);
+        layout.addView(row);
+    }
+
     private void showSettings() {
         ScrollView settingsScroll = new ScrollView(this);
         LinearLayout layout = new LinearLayout(this);
@@ -2943,6 +3062,7 @@ public class MainActivity extends Activity {
         notifHint.setTextSize(12);
         notifHint.setPadding(0, dp(4), 0, dp(16));
         layout.addView(notifHint);
+        addAlertSettings(layout);
 
         // Lumière de chambre au lancement (v9.7), activée par défaut.
         final android.widget.Switch printLightSwitch =
@@ -4334,6 +4454,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         activityResumed = false;
+        sForeground = false;
         updatePolling();
         if (webView != null) {
             webView.onPause();
@@ -4349,6 +4470,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         activityResumed = true;
+        sForeground = true;
         // Retour des réglages « sources inconnues » (v9.5) :
         // lancer l'installation de la mise à jour téléchargée.
         AppUpdateManager.maybeInstallPending(this);

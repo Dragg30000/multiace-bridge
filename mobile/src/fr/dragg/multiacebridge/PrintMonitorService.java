@@ -62,6 +62,8 @@ public class PrintMonitorService extends Service {
 
     static final String CHANNEL_MONITOR = "print_monitor";
     static final String CHANNEL_EVENTS = "print_events";
+    /** Appli Android 1.1 : alertes au premier plan (pause, erreur ; fin si demandé). */
+    static final String CHANNEL_ALERTS = "print_alerts";
 
     private static final int NOTIFICATION_ID_MONITOR = 1001;
     private static final int NOTIFICATION_ID_EVENT_BASE = 2000;
@@ -503,11 +505,20 @@ public class PrintMonitorService extends Service {
                 default:
                     continue;
             }
-            notifyEvent(event, title, text);
+            notifyEvent(event, title, text, profile.url);
         }
     }
 
-    private void notifyEvent(NotificationTransitions.Event event, String title, String text) {
+    private void notifyEvent(NotificationTransitions.Event event, String title, String text, String url) {
+        // Appli Android 1.1 : son rigolo de Bridge, et fenêtre d'alerte au premier plan.
+        String kind = AlertSounds.kindOf(event.type);
+        if (kind != null) {
+            AlertSounds.play(this, "done".equals(kind) ? AlertSounds.soundDone(this) : AlertSounds.soundErr(this));
+            if (AlertSounds.frontAlert(this) && ("err".equals(kind) || AlertSounds.frontOnDone(this))) {
+                showFrontAlert(this, event.key().hashCode(), title, text, url, kind, false);
+                return;
+            }
+        }
         Notification notification = new Notification.Builder(this, CHANNEL_EVENTS)
                 .setSmallIcon(R.drawable.ic_nav_home)
                 .setContentTitle(title)
@@ -521,6 +532,45 @@ public class PrintMonitorService extends Service {
         // Même événement répété = même id = remplacement, pas d'empilement.
         int id = NOTIFICATION_ID_EVENT_BASE + Math.abs(event.key().hashCode() % 1000);
         notifyQuietly(id, notification);
+    }
+
+    /**
+     * Fenêtre d'alerte : notification urgente dont l'« intent plein écran » ouvre
+     * AlertActivity par-dessus tout (écran éteint ou verrouillé) ; téléphone en main,
+     * Android la montre en bandeau, et la toucher ouvre la fenêtre.
+     */
+    static void showFrontAlert(Context c, int key, String title, String text, String url, String kind,
+                               boolean test) {
+        ensureChannels(c);
+        Intent open = AlertActivity.intent(c, title, text, url, kind, test);
+        int code = 7000 + Math.abs(key % 1000);
+        PendingIntent pi = PendingIntent.getActivity(c, code, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(c, CHANNEL_ALERTS)
+                .setSmallIcon(R.drawable.ic_nav_home)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setStyle(new Notification.BigTextStyle().bigText(text))
+                .setContentIntent(pi)
+                .setFullScreenIntent(pi, true)
+                .setAutoCancel(true)
+                .setCategory("err".equals(kind) ? Notification.CATEGORY_ALARM : Notification.CATEGORY_STATUS)
+                .build();
+        try {
+            NotificationManager m = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
+            if (m != null) {
+                m.notify(code, n);
+            }
+        } catch (Exception ignored) {
+            // POST_NOTIFICATIONS refusée
+        }
+        if (MainActivity.isInForeground()) {
+            try {
+                c.startActivity(open);
+            } catch (Exception ignored) {
+                // Android refuse : le bandeau suffit
+            }
+        }
     }
 
     private void updateMonitorNotification(String title, String text) {
@@ -608,7 +658,14 @@ public class PrintMonitorService extends Service {
                 NotificationManager.IMPORTANCE_DEFAULT);
         events.setDescription(
                 "Impression terminée, pause, erreur, filament, coupure…");
-        manager.createNotificationChannels(Arrays.asList(monitor, events));
+        NotificationChannel alerts = new NotificationChannel(
+                CHANNEL_ALERTS, "Bridge Android — alertes",
+                NotificationManager.IMPORTANCE_HIGH);
+        alerts.setDescription("Fenêtre d'alerte au premier plan : pause, erreur (et fin si tu le demandes). "
+                + "Le son est celui choisi dans Réglages → Alertes et sons.");
+        alerts.setSound(null, null);   // l'appli joue elle-même le son choisi
+        alerts.enableVibration(true);
+        manager.createNotificationChannels(Arrays.asList(monitor, events, alerts));
     }
 
     // --------------------------------------------------------------- Divers

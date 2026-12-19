@@ -22,6 +22,7 @@ public final class AndroidAppTest {
         spoolTable();
         spoolsLogic();
         bigCam();
+        alerts();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
         if (failures > 0) {
             System.exit(1);
@@ -98,6 +99,16 @@ public final class AndroidAppTest {
         }
         check(rouge != null && SpoolsLogic.paSummary(rouge).contains("0.4 mm standard = 0.0350"), "PA lisible");
         check(rouge != null && rouge.name.equals("Rouge Elegoo"), "nom de la bobine");
+    }
+
+    static void alerts() {
+        check("done".equals(AlertSounds.kindOf(NotificationTransitions.Type.COMPLETED))
+                && "err".equals(AlertSounds.kindOf(NotificationTransitions.Type.PAUSED))
+                && "err".equals(AlertSounds.kindOf(NotificationTransitions.Type.FILAMENT_MESSAGE))
+                && AlertSounds.kindOf(NotificationTransitions.Type.UNREACHABLE) == null, "classes d'événements");
+        check(AlertSounds.valid("windows", "fanfare").equals("fanfare") && AlertSounds.valid("boing", "x").equals("boing"),
+                "son inconnu : son par défaut");
+        check(AlertSounds.label("trombone").equals("Trombone triste"), "nom des sons");
     }
 
     static void bigCam() {

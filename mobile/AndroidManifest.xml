@@ -17,6 +17,8 @@
     <!-- Reprogrammer l'actualisation du widget caméra après un redémarrage. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Appli Android 1.1 : fenêtre d'alerte par-dessus l'écran verrouillé (pause, erreur). -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Widgets (v7.2) : échéance d'actualisation exacte si
@@ -99,6 +101,15 @@
                 <data android:mimeType="application/x-gcode" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".AlertActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:taskAffinity="fr.dragg.multiacebridge.alert"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
 
         <receiver
             android:name=".CameraWidgetProvider"
