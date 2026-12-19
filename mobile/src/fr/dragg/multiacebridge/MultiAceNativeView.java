@@ -910,8 +910,12 @@ final class MultiAceNativeView extends LinearLayout {
         final CharSequence[] labels =
                 new CharSequence[AcePhotoLogic.COLOR_CHOICES.length + 1];
         for (int i = 0; i < AcePhotoLogic.COLOR_CHOICES.length; i++) {
-            labels[i] = "● " + AcePhotoLogic.COLOR_CHOICES[i][0]
-                    + "  " + AcePhotoLogic.COLOR_CHOICES[i][1];
+            // multiACE Bridge Mobile : vraie pastille de couleur (cerclée,
+            // visible même pour le noir sur fond sombre), pas un « ● » gris.
+            labels[i] = swatchLabel(AcePhotoLogic.COLOR_CHOICES[i][1],
+                    AcePhotoLogic.COLOR_CHOICES[i][0]
+                            + (AcePhotoLogic.COLOR_CHOICES[i][1].equalsIgnoreCase(slot.color)
+                                    ? "  ✓" : ""));
         }
         labels[labels.length - 1] = "Couleur personnalisée (#RRGGBB)…";
         showDialog(new AlertDialog.Builder(getContext())
@@ -929,6 +933,21 @@ final class MultiAceNativeView extends LinearLayout {
                     }
                 })
                 .setNegativeButton("Annuler", null));
+    }
+
+    private CharSequence swatchLabel(String hex, String name) {
+        GradientDrawable swatch = new GradientDrawable();
+        swatch.setShape(GradientDrawable.OVAL);
+        int parsed = parseColor(hex);
+        swatch.setColor(parsed == 0 ? COLOR_BORDER : parsed);
+        swatch.setStroke(dp(1), Color.rgb(120, 126, 138));
+        swatch.setBounds(0, 0, dp(22), dp(22));
+        android.text.SpannableStringBuilder sb =
+                new android.text.SpannableStringBuilder("  " + "   " + name);
+        sb.setSpan(new android.text.style.ImageSpan(swatch,
+                        android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM),
+                0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
     }
 
     private void onCustomColorTap(final AceStateParser.Slot slot) {
@@ -1305,11 +1324,21 @@ final class MultiAceNativeView extends LinearLayout {
                             + "ACE n'est signalée. Vérifie le branchement "
                             + "USB et l'activation de multiACE."));
         }
+        // multiACE Bridge Mobile : disposition du panneau de Bridge,
+        // têtes T1-T4 en haut, puis une rangée de bobines par MMU.
+        content.addView(bridgeHeadsRow());
         for (AceStateParser.AceUnit ace : lastState.aces) {
             content.addView(aceCard(ace));
         }
-        content.addView(sectionTitle("Têtes d'outil"));
-        content.addView(headsGrid());
+        if (!lastState.aces.isEmpty()) {
+            TextView hint = new TextView(getContext());
+            hint.setText("Touche une bobine : charger, décharger, couleur, "
+                    + "matériau, quantité. Touche une tête pour la décharger.");
+            hint.setTextColor(COLOR_MUTED);
+            hint.setTextSize(12);
+            hint.setPadding(dp(2), dp(10), dp(2), 0);
+            content.addView(hint);
+        }
         restoreScroll(scroll, scrollY);
     }
 
@@ -1470,67 +1499,95 @@ final class MultiAceNativeView extends LinearLayout {
         return card;
     }
 
-    private LinearLayout aceCard(AceStateParser.AceUnit ace) {
+    private LinearLayout aceCard(final AceStateParser.AceUnit ace) {
         LinearLayout card = card();
+        card.setPadding(dp(12), dp(12), dp(10), dp(10));
         LayoutParams cardParams = new LayoutParams(
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        cardParams.topMargin = dp(14);
+        cardParams.topMargin = dp(10);
         card.setLayoutParams(cardParams);
 
-        LinearLayout header = new LinearLayout(getContext());
-        header.setOrientation(HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = new TextView(getContext());
-        StringBuilder titleText = new StringBuilder("ACE ")
-                .append(display(ace.index));
-        if (!ace.name.isEmpty()) {
-            titleText.append(" · ").append(ace.name);
-        }
-        title.setText(titleText.toString());
-        title.setTextColor(COLOR_TEXT);
-        title.setTextSize(16);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(title, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
-        TextView status = new TextView(getContext());
-        if (ace.index == lastState.activeAceIndex) {
-            status.setText("● Actif");
-            status.setTextColor(COLOR_BLUE);
-        } else if (ace.connectedKnown && !ace.connected) {
-            status.setText("Non connecté");
-            status.setTextColor(COLOR_RED);
-        } else {
-            status.setText("● Connecté");
-            status.setTextColor(COLOR_GREEN);
-        }
-        status.setTextSize(12);
-        status.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(status);
-        card.addView(header);
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
 
-        String env = environmentLine(ace);
-        if (!env.isEmpty()) {
-            TextView envView = new TextView(getContext());
-            envView.setText(env);
-            envView.setTextColor(COLOR_MUTED);
-            envView.setTextSize(13);
-            envView.setPadding(0, dp(5), 0, 0);
-            card.addView(envView);
+        LinearLayout left = new LinearLayout(getContext());
+        left.setOrientation(VERTICAL);
+        TextView title = new TextView(getContext());
+        title.setText("MMU " + display(ace.index));
+        title.setTextColor(COLOR_TEXT);
+        title.setTextSize(15);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        left.addView(title);
+        if (!ace.name.isEmpty()) {
+            left.addView(small(ace.name, COLOR_MUTED));
         }
+        if (ace.connectedKnown && !ace.connected) {
+            left.addView(small("Non connecté", COLOR_RED));
+        } else if (ace.index == lastState.activeAceIndex) {
+            left.addView(small("● Actif", BridgeSpoolRowView.TEAL));
+        }
+        StringBuilder env = new StringBuilder();
+        if (!Double.isNaN(ace.humidity)) {
+            env.append("💧 ").append(Math.round(ace.humidity)).append(" %");
+        }
+        if (!Double.isNaN(ace.temperature)) {
+            env.append(env.length() > 0 ? "\n" : "").append("🌡 ")
+                    .append(Math.round(ace.temperature)).append(" °C");
+        }
+        if (env.length() > 0) {
+            left.addView(small(env.toString(), COLOR_MUTED));
+        }
+        AceStateParser.Dryer dryer = ace.dryer;
+        final boolean drying = dryer.activeKnown && dryer.active;
+        if (drying) {
+            StringBuilder d = new StringBuilder();
+            if (!Double.isNaN(dryer.temperature)) {
+                d.append(Math.round(dryer.temperature)).append(" °C");
+            }
+            if (dryer.remainingSeconds > 0) {
+                d.append(d.length() > 0 ? "\n" : "")
+                        .append(formatRemaining(dryer.remainingSeconds));
+            }
+            if (d.length() > 0) {
+                TextView dt = small(d.toString(), BridgeSpoolRowView.TEAL);
+                dt.setTypeface(Typeface.DEFAULT_BOLD);
+                left.addView(dt);
+            }
+        }
+        TextView dry = chip(drying ? "Stop" : "Sécher");
+        boolean dryEnabled = !commandInFlight && !lastState.swapInProgress
+                && (!ace.connectedKnown || ace.connected);
+        dry.setEnabled(dryEnabled);
+        dry.setAlpha(dryEnabled ? 1f : 0.45f);
+        dry.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (ace.dryer.activeKnown && ace.dryer.active) {
+                    confirmDryStop(ace);
+                } else {
+                    onDryStartTap(ace);
+                }
+            }
+        });
+        LayoutParams dryParams = new LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        dryParams.topMargin = dp(6);
+        left.addView(dry, dryParams);
+        row.addView(left, new LayoutParams(dp(78), LayoutParams.WRAP_CONTENT));
 
         if (ace.slots.isEmpty()) {
             TextView empty = new TextView(getContext());
             empty.setText(ace.connectedKnown && !ace.connected
-                    ? "Unité non connectée : aucun emplacement à afficher."
-                    : "Aucun emplacement signalé par cette unité.");
+                    ? "MMU non connecté : aucun slot à afficher."
+                    : "Aucun slot signalé par ce MMU.");
             empty.setTextColor(COLOR_MUTED);
             empty.setTextSize(13);
-            empty.setPadding(0, dp(10), 0, 0);
-            card.addView(empty);
-            card.addView(dryerRow(ace));
+            row.addView(empty, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+            card.addView(row);
             return card;
         }
         final AceStateParser.AceUnit aceUnit = ace;
-        AcePhotoView photo = new AcePhotoView(getContext());
+        BridgeSpoolRowView spools = new BridgeSpoolRowView(getContext());
         int[] headFed = {-1, -1, -1, -1};
         for (AceStateParser.Slot slot : ace.slots) {
             if (slot.slotIndex >= 0 && slot.slotIndex < 4) {
@@ -1538,34 +1595,117 @@ final class MultiAceNativeView extends LinearLayout {
                         slot.aceIndex, slot.slotIndex);
             }
         }
-        photo.setData(ace.slots, headFed, lastState.displayIndexBase);
-        photo.setListener(new AcePhotoView.Listener() {
+        spools.setData(ace.slots, headFed, lastState.displayIndexBase);
+        spools.setListener(new BridgeSpoolRowView.Listener() {
             @Override public void onSpoolTap(int slotIndex) {
                 AceStateParser.Slot slot = AceStateParser.findSlot(
                         lastState, aceUnit.index, slotIndex);
                 if (slot != null) {
                     MultiAceNativeView.this.onSpoolTap(slot, aceUnit);
                 } else {
-                    toast("Emplacement " + (slotIndex + 1)
-                            + " pas encore signalé par cet ACE.");
+                    toast("Slot " + (slotIndex + 1)
+                            + " pas encore signalé par ce MMU.");
                 }
             }
         });
-        LayoutParams photoParams = new LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
-        photoParams.topMargin = dp(10);
-        card.addView(photo, photoParams);
-        card.addView(slotButtonsRow(ace, headFed));
-
-        TextView hint = new TextView(getContext());
-        hint.setText("Touches Charger/Décharger sous chaque bobine. "
-                + "Touche une bobine sur la photo : couleur, matériau.");
-        hint.setTextColor(COLOR_MUTED);
-        hint.setTextSize(12);
-        hint.setPadding(0, dp(8), 0, 0);
-        card.addView(hint);
-        card.addView(dryerRow(ace));
+        row.addView(spools, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        card.addView(row);
         return card;
+    }
+
+    /**
+     * multiACE Bridge Mobile : têtes T1-T4 comme en haut du panneau de
+     * Bridge (« T1 », pastille et nom de la couleur). Toucher une tête
+     * chargée : la décharger (avec les mêmes confirmations qu'avant).
+     */
+    private LinearLayout bridgeHeadsRow() {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setOrientation(HORIZONTAL);
+        for (int i = 0; i < 4; i++) {
+            final int headIndex = i;
+            AceStateParser.Toolhead head = lastState.toolheadAt(i);
+            final boolean hasFilament = head != null && head.hasFilament();
+            LinearLayout cell = card();
+            cell.setPadding(dp(9), dp(8), dp(6), dp(9));
+            TextView t = new TextView(getContext());
+            t.setText("T" + (i + 1));
+            t.setTextColor(COLOR_TEXT);
+            t.setTextSize(17);
+            t.setTypeface(Typeface.DEFAULT_BOLD);
+            cell.addView(t);
+            LinearLayout line = new LinearLayout(getContext());
+            line.setOrientation(HORIZONTAL);
+            line.setGravity(Gravity.CENTER_VERTICAL);
+            String color = head == null ? "" : head.color;
+            String name = BridgeColors.name(color);
+            if (!hasFilament) {
+                name = "vide";
+            } else if (name.isEmpty()) {
+                name = head.material.isEmpty() ? "?" : head.material;
+            }
+            View dot = colorDot(hasFilament ? color : "");
+            line.addView(dot, new LayoutParams(dp(9), dp(9)));
+            TextView n = new TextView(getContext());
+            n.setText(name);
+            n.setTextColor(hasFilament ? COLOR_TEXT : COLOR_MUTED);
+            n.setTextSize(12);
+            n.setMaxLines(2);
+            n.setPadding(dp(4), 0, 0, 0);
+            line.addView(n, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+            LayoutParams lineParams = new LayoutParams(
+                    LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+            lineParams.topMargin = dp(3);
+            cell.addView(line, lineParams);
+            if (hasFilament && !head.material.isEmpty()
+                    && !BridgeColors.name(color).isEmpty()) {
+                cell.addView(small(head.material, COLOR_MUTED));
+            }
+            cell.setClickable(true);
+            cell.setContentDescription("Tête T" + (i + 1) + " : " + name);
+            cell.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (hasFilament) {
+                        onUnloadTap(headIndex);
+                    } else {
+                        toast("T" + (headIndex + 1) + " est vide.");
+                    }
+                }
+            });
+            LayoutParams params = new LayoutParams(0,
+                    LayoutParams.MATCH_PARENT, 1f);
+            if (i > 0) {
+                params.leftMargin = dp(6);
+            }
+            row.addView(cell, params);
+        }
+        return row;
+    }
+
+    private TextView small(String text, int color) {
+        TextView view = new TextView(getContext());
+        view.setText(text);
+        view.setTextColor(color);
+        view.setTextSize(11);
+        view.setPadding(0, dp(2), 0, 0);
+        return view;
+    }
+
+    /** Petit bouton sombre comme « Sécher » dans Bridge. */
+    private TextView chip(String text) {
+        TextView chip = new TextView(getContext());
+        chip.setText(text);
+        chip.setTextColor(COLOR_TEXT);
+        chip.setTextSize(12);
+        chip.setTypeface(Typeface.DEFAULT_BOLD);
+        chip.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(38, 40, 44));
+        bg.setCornerRadius(dp(8));
+        bg.setStroke(dp(1), Color.rgb(58, 63, 72));
+        chip.setBackground(bg);
+        chip.setPadding(dp(10), dp(5), dp(10), dp(5));
+        chip.setClickable(true);
+        return chip;
     }
 
     /**

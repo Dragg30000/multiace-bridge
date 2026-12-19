@@ -39,6 +39,9 @@ final class DashboardView extends LinearLayout {
         void onCommand(String action);
         /** Toucher sur une carte tête T1-T4 (v7.8, index 0-based). */
         void onToolheadTap(int head);
+        /** multiACE Bridge Mobile : « Filament › » ouvre l'onglet MultiACE (les MMU). */
+        default void onFilamentMore() {
+        }
     }
 
     private static final int COLOR_BG = Color.rgb(5, 6, 7);
@@ -89,6 +92,14 @@ final class DashboardView extends LinearLayout {
     private final GradientDrawable[] toolBandBg = new GradientDrawable[4];
     private final GradientDrawable[] toolDotBg = new GradientDrawable[4];
     private final GradientDrawable[] toolCardBg = new GradientDrawable[4];
+    // multiACE Bridge Mobile : Accueil comme l'appli officielle
+    // (état + nom, « Commande », « Filament »), au style de Bridge.
+    private final TextView printerName;
+    private final GradientDrawable stateBg = new GradientDrawable();
+    private final TextView commandNozzle;
+    private final TextView commandBed;
+    private final TextView commandChamber;
+    private final HeadSpoolsView headSpools;
     private final TextView nozzleTemp;
     private final TextView bedTemp;
     private final LinearLayout chamberRow;
@@ -122,22 +133,30 @@ final class DashboardView extends LinearLayout {
         setBackgroundColor(COLOR_BG);
         setPadding(dp(14), dp(12), dp(14), dp(18));
 
-        // En-tête : nom + état.
+        // En-tête comme l'appli officielle : état en pastille, puis le nom
+        // de l'imprimante active (on en change par « Mes appareils ▾ »).
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView name = new TextView(context);
-        name.setText("Snapmaker U1");
-        name.setTextColor(COLOR_TEXT);
-        name.setTextSize(21);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
-        header.addView(name, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         stateText = new TextView(context);
         stateText.setText("…");
-        stateText.setTextColor(COLOR_MUTED);
-        stateText.setTextSize(14);
+        stateText.setTextColor(Color.WHITE);
+        stateText.setTextSize(12);
         stateText.setTypeface(Typeface.DEFAULT_BOLD);
+        stateText.setPadding(dp(8), dp(3), dp(8), dp(3));
+        stateBg.setCornerRadius(dp(6));
+        stateBg.setColor(Color.rgb(52, 57, 68));
+        stateText.setBackground(stateBg);
         header.addView(stateText);
+        printerName = new TextView(context);
+        printerName.setText("Snapmaker U1");
+        printerName.setTextColor(COLOR_TEXT);
+        printerName.setTextSize(21);
+        printerName.setTypeface(Typeface.DEFAULT_BOLD);
+        printerName.setSingleLine(true);
+        printerName.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        printerName.setPadding(dp(10), 0, 0, 0);
+        header.addView(printerName, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         addView(header);
 
         // Aperçu caméra.
@@ -240,6 +259,52 @@ final class DashboardView extends LinearLayout {
         cameraCard.addView(photoButton, photoParams);
         addCard(cameraCard);
 
+        // « Commande › » : buse, plateau, cavité (toucher : contrôles rapides).
+        TextView commandTitle = sectionTitlePadded("Commande  ›");
+        commandTitle.setClickable(true);
+        commandTitle.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (getParent() instanceof android.widget.ScrollView) {
+                    ((android.widget.ScrollView) getParent()).smoothScrollTo(
+                            0, quickControlsSlot.getTop());
+                }
+            }
+        });
+        addView(commandTitle);
+        LinearLayout commandCard = card();
+        LinearLayout commandRow = new LinearLayout(context);
+        commandRow.setOrientation(HORIZONTAL);
+        commandNozzle = commandCell(commandRow, "Buse");
+        commandBed = commandCell(commandRow, "Plateau");
+        commandChamber = commandCell(commandRow, "Cavité");
+        commandCard.addView(commandRow);
+        addCard(commandCard);
+
+        // « Filament › » : têtes 1-4 en anneaux de Bridge (toucher une tête :
+        // panneau filament ; le titre ouvre l'onglet MultiACE, avec les MMU).
+        TextView filamentTitle = sectionTitlePadded("Filament  ›");
+        filamentTitle.setClickable(true);
+        filamentTitle.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (listener != null) {
+                    listener.onFilamentMore();
+                }
+            }
+        });
+        addView(filamentTitle);
+        LinearLayout filamentCard = card();
+        headSpools = new HeadSpoolsView(context);
+        headSpools.setListener(new HeadSpoolsView.Listener() {
+            @Override public void onHeadTap(int head) {
+                if (listener != null) {
+                    listener.onToolheadTap(head);
+                }
+            }
+        });
+        filamentCard.addView(headSpools, new LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        addCard(filamentCard);
+
         // Impression en cours / état du job.
         LinearLayout printCard = card();
         printTitle = sectionTitle("Impression");
@@ -321,7 +386,9 @@ final class DashboardView extends LinearLayout {
         // par Fabrice) : vraie tête U1 dessinée, tube recoloré à la
         // couleur de la bobine, bandeau couleur, tête active
         // entourée orange. Toucher = panneau filament existant.
-        addView(sectionTitlePadded("Têtes d'outil"));
+        View toolsTitle = sectionTitlePadded("Têtes d'outil");
+        toolsTitle.setVisibility(GONE);     // remplacé par « Filament ›»
+        addView(toolsTitle);
         LinearLayout toolsRow = new LinearLayout(context);
         toolsRow.setOrientation(HORIZONTAL);
         for (int i = 0; i < 4; i++) {
@@ -415,6 +482,7 @@ final class DashboardView extends LinearLayout {
             toolsRow.addView(tool, toolParams);
         }
         addView(toolsRow);
+        toolsRow.setVisibility(GONE);       // remplacé par « Filament ›»
 
         // Températures.
         LinearLayout tempCard = card();
@@ -439,6 +507,7 @@ final class DashboardView extends LinearLayout {
         chamberRow.setVisibility(GONE);
         tempCard.addView(chamberRow);
         addCard(tempCard);
+        tempCard.setVisibility(GONE);       // remplacé par « Commande ›»
 
         // Écran miroir intégré (tactile fonctionnel, comme l'onglet Écran).
         addView(sectionTitlePadded("Écran de l'imprimante"));
@@ -477,6 +546,33 @@ final class DashboardView extends LinearLayout {
                 LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
         emergencyParams.topMargin = dp(16);
         addView(emergencyButton, emergencyParams);
+    }
+
+    /** multiACE Bridge Mobile : nom de l'imprimante active (profil). */
+    void setPrinterName(String name) {
+        printerName.setText(name == null || name.isEmpty() ? "Snapmaker U1" : name);
+    }
+
+    private TextView commandCell(LinearLayout row, String label) {
+        LinearLayout cell = new LinearLayout(getContext());
+        cell.setOrientation(VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        TextView l = new TextView(getContext());
+        l.setText(label);
+        l.setTextColor(COLOR_MUTED);
+        l.setTextSize(12);
+        l.setGravity(Gravity.CENTER);
+        cell.addView(l);
+        TextView v = new TextView(getContext());
+        v.setText("—");
+        v.setTextColor(COLOR_TEXT);
+        v.setTextSize(18);
+        v.setTypeface(Typeface.DEFAULT_BOLD);
+        v.setGravity(Gravity.CENTER);
+        v.setPadding(0, dp(4), 0, 0);
+        cell.addView(v);
+        row.addView(cell, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        return v;
     }
 
     void setQuickControlsView(View view) {
@@ -535,7 +631,7 @@ final class DashboardView extends LinearLayout {
         }
         if (!isOnline || lastStatus == null) {
             stateText.setText("Hors ligne");
-            stateText.setTextColor(COLOR_RED);
+            stateBg.setColor(COLOR_RED);
             printTitle.setText("Imprimante injoignable");
             printFile.setText(offlineDetail == null
                     ? "Vérifie qu'elle est allumée et que le téléphone est sur "
@@ -554,9 +650,9 @@ final class DashboardView extends LinearLayout {
 
         PrinterStatus s = lastStatus;
         stateText.setText(s.stateLabel());
-        stateText.setTextColor(s.isPrinting() ? COLOR_BLUE
-                : s.isPaused() ? COLOR_ORANGE
-                : "error".equals(s.state) ? COLOR_RED : COLOR_GREEN);
+        stateBg.setColor(s.isPrinting() ? COLOR_ORANGE
+                : s.isPaused() ? Color.rgb(240, 167, 60)
+                : "error".equals(s.state) ? COLOR_RED : Color.rgb(52, 57, 68));
         cameraBadge.setVisibility(s.isPrinting() ? VISIBLE : GONE);
 
         if (s.isActiveJob()) {
@@ -634,6 +730,26 @@ final class DashboardView extends LinearLayout {
                     ToolheadDrawingLogic.cardStrokeColor(active));
             toolLabel[i].setTextColor(active ? COLOR_ORANGE : COLOR_MUTED);
         }
+
+        for (int i = 0; i < 4; i++) {
+            if (i < s.toolheads.size()) {
+                PrinterStatus.Toolhead tool = s.toolheads.get(i);
+                headSpools.setHead(i, tool.color, tool.material,
+                        tool.loadedKnown && !tool.loaded && !tool.aceFed);
+            } else {
+                headSpools.setHead(i, "", "", false);
+            }
+        }
+        headSpools.setActive(s.activeToolhead);
+        headSpools.commit();
+        setTextIfChanged(commandNozzle,
+                s.activeToolhead >= 0 && s.activeToolhead < s.toolheads.size()
+                        ? PrinterStatus.formatTemperature(
+                                s.toolheads.get(s.activeToolhead).temperature)
+                        : "—");
+        setTextIfChanged(commandBed, PrinterStatus.formatTemperature(s.bedTemperature));
+        setTextIfChanged(commandChamber, s.hasChamber
+                ? PrinterStatus.formatTemperature(s.chamberTemperature) : "—");
 
         if (s.activeToolhead >= 0 && s.activeToolhead < s.toolheads.size()) {
             PrinterStatus.Toolhead activeTool = s.toolheads.get(s.activeToolhead);

@@ -263,8 +263,15 @@ public class MainActivity extends Activity {
         header.setBackgroundColor(COLOR_BAR);
         header.setPadding(dp(16), dp(10), dp(16), dp(10));
 
+        // multiACE Bridge Mobile : comme l'appli officielle, « Mes appareils ▾ »
+        // en haut pour changer d'imprimante ou en ajouter une.
         TextView title = new TextView(this);
-        title.setText("Bridge Mobile");
+        title.setText("Mes appareils ▾");
+        title.setClickable(true);
+        title.setContentDescription("Mes appareils : changer d'imprimante ou en ajouter une");
+        title.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showProfileSwitcher(); }
+        });
         title.setTextColor(COLOR_TEXT);
         title.setTextSize(19);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -349,11 +356,14 @@ public class MainActivity extends Activity {
             @Override public void onPhotoTap() { takePhoto(); }
             @Override public void onCommand(String action) { handleCommand(action); }
             @Override public void onToolheadTap(int head) { showToolheadPanel(head); }
+            @Override public void onFilamentMore() { goMultiAce(); }
         });
         dashboardView.mirrorView().setListener(new RemoteScreenView.Listener() {
             @Override public void onOpenFirmwareConfig() { openFirmwareConfig(); }
         });
         dashboardView.mirrorView().setServerUrl(serverUrl);
+        PrinterProfiles.Profile activeProfile = PrinterProfiles.active(this);
+        dashboardView.setPrinterName(activeProfile == null ? "" : activeProfile.name);
         // Miroir intégré au tableau de bord : cadence réduite pour ne
         // pas affamer données + caméra sur un lien lent.
         dashboardView.mirrorView().setFramePeriodMs(700);
@@ -3353,6 +3363,13 @@ public class MainActivity extends Activity {
                                 goHome();
                             }
                         })
+                .setNeutralButton("+ Ajouter une imprimante",
+                        new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(
+                                    android.content.DialogInterface dialog, int which) {
+                                showAddProfile();
+                            }
+                        })
                 .setNegativeButton("Annuler", null)
                 .show();
     }
@@ -3362,7 +3379,13 @@ public class MainActivity extends Activity {
             return;
         }
         PrinterProfiles.Profile active = PrinterProfiles.active(this);
-        profileButton.setText(active == null ? "" : active.name + " ▾");
+        // multiACE Bridge Mobile : le nom de l'imprimante est dans l'Accueil
+        // (à côté de son état) ; on change d'imprimante par « Mes appareils ▾ ».
+        profileButton.setText("");
+        profileButton.setVisibility(View.GONE);
+        if (dashboardView != null) {
+            dashboardView.setPrinterName(active == null ? "" : active.name);
+        }
     }
 
     /** Applique le profil actif partout (vues, widgets, surveillance). */

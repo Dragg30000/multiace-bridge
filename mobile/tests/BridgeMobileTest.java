@@ -194,6 +194,7 @@ public final class BridgeMobileTest {
             ufp(dir, origin, u1);
             inbox(dir, origin, u1);
             releases();
+            colors();
         } finally {
             server.stop(0);
         }
@@ -324,6 +325,31 @@ public final class BridgeMobileTest {
         check(AppUpdateLogic.parseLatestMobile("{\"message\":\"Not Found\"}") == null, "réponse inattendue : rien");
         check(AppUpdateLogic.LATEST_RELEASE_URL.equals(
                 "https://api.github.com/repos/Dragg30000/multiace-bridge/releases?per_page=30"), "adresse des releases");
+    }
+
+    /** Noms de couleur : même calcul que multiACE Bridge ; la palette du choix de couleur porte ces noms. */
+    static void colors() {
+        String[][] bridge = {{"#FB8C00", "Orange"}, {"#C8A2F0", "Lavande"}, {"#3A3D42", "Gris foncé"},
+                {"#E53935", "Rouge"}, {"#6D4C41", "Marron"}, {"#1E88E5", "Bleu"}, {"#FFFFFF", "Blanc"},
+                {"#000000", "Noir"}, {"#22B3A5", "Turquoise"}, {"#FDD835", "Jaune"}};
+        for (String[] c : bridge) {
+            check(BridgeColors.name(c[0]).equals(c[1]), c[0] + " → " + BridgeColors.name(c[0]) + " (attendu " + c[1] + ")");
+        }
+        check(BridgeColors.name("").isEmpty() && BridgeColors.name("rouge").isEmpty() && BridgeColors.name(null).isEmpty(),
+                "couleur illisible : pas de nom");
+        int named = 0;
+        for (String[] choice : AcePhotoLogic.COLOR_CHOICES) {
+            if (choice[0].equals("Transparent") || choice[0].equals("Argent")) {
+                continue;
+            }
+            check(BridgeColors.name(choice[1]).equals(choice[0]),
+                    "palette : " + choice[0] + " " + choice[1] + " porte le nom de Bridge (" + BridgeColors.name(choice[1]) + ")");
+            named++;
+        }
+        check(named >= 27 && AcePhotoLogic.COLOR_CHOICES.length >= 29, "palette de " + AcePhotoLogic.COLOR_CHOICES.length + " couleurs");
+        check(BridgeColors.remainingFraction(Double.NaN) == 1f && BridgeColors.remainingFraction(50) == 0.5f
+                && BridgeColors.remainingFraction(0) > 0f && BridgeColors.remainingFraction(150) == 1f,
+                "part colorée de l'anneau selon le reste");
     }
 
     static String rel(String tag, String asset, boolean draft, boolean pre) {

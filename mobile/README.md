@@ -20,6 +20,9 @@ Ce que multiACE Bridge Mobile ajoute :
 
 - **Envoi compressé** (comme Bridge 0.70.2) : la U1 n'a que le Wi-Fi 2,4 GHz ; un G-code de plus de 2 Mo part zippé (« .ufp », 3 à 4 fois plus petit) et la U1 le dézippe elle-même avant d'imprimer. Si elle refuse, le fichier normal part tout de suite. Réglage « Envoi compressé (plus rapide) », activé par défaut.
 - **« Préparer avec le Preflight de multiACE »** : après le tranchage, le G-code d'origine part dans la boîte d'arrivée de multiACE et la page multiACE s'ouvre pour finir la préparation (couleurs, échanges de bobines), comme Bridge sur le PC. Conseillé en multicolore.
+- **Accueil comme l'appli officielle**, au style de Bridge : « Mes appareils ▾ » en haut (changer d'imprimante ou en ajouter une), l'état et le nom de l'imprimante, la caméra, une carte « Commande › » (buse, plateau, cavité) et une carte « Filament › » (têtes 1 à 4 en anneaux à la couleur de la bobine ; le titre ouvre les MMU).
+- **Onglet MultiACE comme le panneau de Bridge** : têtes T1-T4 en cartes, puis une rangée de bobines par MMU (anneau à la couleur, part colorée selon le reste, numéro du slot, pastille « T1 » de la tête alimentée, nom de la couleur), bouton « Sécher » ; toucher une bobine ouvre ses actions (charger, décharger, couleur, matériau, quantité).
+- **Choix de couleur des bobines** : 29 couleurs avec leur vraie pastille, aux noms de Bridge, plus la couleur personnalisée.
 - Le nom, l'icône et les visuels de multiACE Bridge (aucune photo de produit de marque).
 - Mises à jour lues sur les releases `mobile-v…` de ce dépôt (les releases `v0.x` sont celles du plugin).
 

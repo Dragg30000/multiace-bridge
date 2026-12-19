@@ -434,15 +434,26 @@ final class AcePhotoLogic {
         return sb.toString();
     }
 
-    /** Couleurs courantes proposées : nom FR + hex. */
+    /**
+     * Couleurs proposées : nom FR + hex. multiACE Bridge Mobile : la
+     * palette suit les noms de couleur de multiACE Bridge (chaque teinte
+     * porte le nom que Bridge lui donne), plus transparent et argent.
+     */
     static final String[][] COLOR_CHOICES = {
-            {"Blanc", "#FFFFFF"}, {"Noir", "#1A1A1A"},
-            {"Gris", "#8A8D91"}, {"Rouge", "#E53935"},
-            {"Orange", "#FB8C00"}, {"Jaune", "#FDD835"},
-            {"Vert", "#43A047"}, {"Bleu", "#1E88E5"},
-            {"Violet", "#8E24AA"}, {"Rose", "#EC407A"},
-            {"Marron", "#6D4C41"}, {"Beige", "#D7B899"},
-            {"Transparent", "#CFD8DC"}, {"Or", "#C9A227"},
+            {"Blanc", "#FFFFFF"}, {"Gris clair", "#C9CDD3"},
+            {"Gris", "#8A8D91"}, {"Gris foncé", "#3A3D42"},
+            {"Noir", "#111111"}, {"Rouge", "#E53935"},
+            {"Bordeaux", "#5E1620"}, {"Rose", "#F48FB1"},
+            {"Magenta", "#C2185B"}, {"Orange", "#FB8C00"},
+            {"Pêche", "#FFCBA4"}, {"Beige", "#D7B899"},
+            {"Marron", "#6D4C41"}, {"Doré", "#C9A227"},
+            {"Jaune", "#FDD835"}, {"Crème", "#EDE6D0"},
+            {"Kaki", "#6B6B2A"}, {"Vert clair", "#A5D6A7"},
+            {"Vert", "#43A047"}, {"Vert foncé", "#1B5E20"},
+            {"Turquoise", "#22B3A5"}, {"Cyan clair", "#B2EBF2"},
+            {"Bleu clair", "#90CAF9"}, {"Bleu", "#1E88E5"},
+            {"Bleu foncé", "#0B2E6B"}, {"Lavande", "#C8A2F0"},
+            {"Violet", "#8E24AA"}, {"Transparent", "#CFD8DC"},
             {"Argent", "#B0BEC5"},
     };
 
