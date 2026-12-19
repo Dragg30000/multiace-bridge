@@ -1,0 +1,48 @@
+# multiACE Bridge Mobile : construit, teste et signe l'APK d'essai à chaque modification de mobile/.
+# Aucune release, rien vers Orca Cloud : l'APK est un artefact du run (onglet Actions, 30 jours).
+# Signé avec la clé d'essai publique de mobile/cle-essai/ (mot de passe « android », voir son LISEZMOI).
+name: Bridge Mobile (APK d'essai)
+
+on:
+  push:
+    branches: [mobile]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android platform 35 and build-tools 35.0.0
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdk" --licenses > /dev/null || true
+          "$sdk" --install "platforms;android-35" "build-tools;35.0.0" > /dev/null
+          ls "$ANDROID_HOME/build-tools/35.0.0/aapt2" "$ANDROID_HOME/platforms/android-35/android.jar"
+
+      - name: Build, test and sign
+        env:
+          KEYSTORE: ${{ github.workspace }}/mobile/cle-essai/essai.keystore
+          KEYSTORE_PASS: android
+          OUTPUT_APK: ${{ runner.temp }}/apk/multiACE-Bridge-Mobile-essai.apk
+        run: bash mobile/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: multiACE-Bridge-Mobile-essai
+          path: ${{ runner.temp }}/apk/multiACE-Bridge-Mobile-essai.apk
+          retention-days: 30
+          if-no-files-found: error

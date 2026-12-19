@@ -20,7 +20,9 @@ env:
 jobs:
   publish:
     # Une pré-version (case « pre-release » de GitHub) reste sur GitHub.
-    if: ${{ !github.event.release.prerelease }}
+    # Seuls les tags du plugin (vX.Y.Z) partent sur Orca Cloud : les releases de l'appli multiACE Bridge
+    # Mobile (tags mobile-vX.Y.Z) restent sur GitHub.
+    if: ${{ !github.event.release.prerelease && startsWith(github.event.release.tag_name, 'v') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
