@@ -24,7 +24,8 @@ import android.widget.TextView;
  * restants, température) ; la caméra avec l'avancement par-dessus ; à
  * droite les commandes de la caméra en grand (capot, réglages en direct,
  * babystep, pause/arrêt). Toucher l'image masque ou réaffiche têtes,
- * commandes et avancement.
+ * commandes et avancement ; pincer pour zoomer, glisser pour se déplacer,
+ * double-toucher pour zoomer ou revenir à l'image entière.
  *
  * Posée au-dessus de toute l'activité (android.R.id.content) : en-tête et
  * barre du bas sont couverts. L'orientation d'avant est rendue à la
@@ -50,7 +51,7 @@ final class BigCamFullscreen {
     private final Activity activity;
     private final Listener listener;
     private FrameLayout root;
-    private ImageView image;
+    private ZoomImageView image;
     private LinearLayout topBar;
     private LinearLayout bottomBar;
     private LinearLayout headsRow;
@@ -117,6 +118,7 @@ final class BigCamFullscreen {
         if (current != null) {
             image.setImageBitmap(current);
         }
+        image.resetZoom();
         overlayShown = true;
         applyOverlay();
         previousOrientation = activity.getRequestedOrientation();
@@ -328,8 +330,7 @@ final class BigCamFullscreen {
         cam.setBackgroundColor(Color.BLACK);
         body.addView(cam, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
-        image = new ImageView(activity);
-        image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image = new ZoomImageView(activity);
         image.setContentDescription(I18n.t("Caméra de la U1"));
         cam.addView(image, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

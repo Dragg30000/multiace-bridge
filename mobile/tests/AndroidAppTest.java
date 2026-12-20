@@ -151,6 +151,10 @@ public final class AndroidAppTest {
         check(t1.name.endsWith("PLA") && t1.source.equals("Anycubic · MMU 1 · slot 1"), "carte T1 : " + t1.name + " / " + t1.source);
         check(t1.spool.equals("341 g restants") && Math.abs(t1.fraction - 0.34) < 1e-9 && t1.active, "carte T1 bobine : " + t1.spool);
         check(BigCamLogic.headCards(null, null).size() == 4, "cartes sans données");
+        // Compteur de l'icône : événements et alertes, pas la surveillance discrète.
+        check(AppBadge.countsInBadge(PrintMonitorService.CHANNEL_EVENTS)
+                && AppBadge.countsInBadge(PrintMonitorService.CHANNEL_ALERTS)
+                && !AppBadge.countsInBadge(PrintMonitorService.CHANNEL_MONITOR), "canaux du badge");
         BigCamLogic.Limits l = BigCamLogic.parseLimits("{\"ranges\":{\"speed\":{\"min\":20,\"max\":250}},\"babystep\":{\"used\":-0.1}}");
         check(l.speed[0] == 20 && l.speed[1] == 250 && l.flow[0] == 50 && l.babystepUsed == -0.1, "limites");
         check(BigCamLogic.body("babystep", 0.5).equals("{\"verb\":\"babystep\",\"value\":0.0500}"), "babystep borné à 0,05");

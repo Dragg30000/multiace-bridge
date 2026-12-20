@@ -234,7 +234,7 @@ public class MainActivity extends Activity {
         configureWebView();
         if (openCameraWhenReady) {
             openCameraWhenReady = false;
-            goCamera();
+            goBigCamFullscreen();
         } else {
             goHome();
         }
@@ -251,7 +251,7 @@ public class MainActivity extends Activity {
                 && intent.getBooleanExtra(ServerConfig.EXTRA_OPEN_CAMERA, false)) {
             // Tap sur le widget alors que l'application est déjà ouverte.
             if (serverUrl != null && webView != null) {
-                goCamera();
+                goBigCamFullscreen();
             } else {
                 openCameraWhenReady = true;
             }
@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
 
         dashboardView = new DashboardView(this);
         dashboardView.setListener(new DashboardView.Listener() {
-            @Override public void onCameraTap() { goCamera(); }
+            @Override public void onCameraTap() { goBigCamFullscreen(); }
             @Override public void onPhotoTap() { takePhoto(); }
             @Override public void onCommand(String action) { handleCommand(action); }
             @Override public void onToolheadTap(int head) { showToolheadPanel(head); }
@@ -1373,8 +1373,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Caméra plein écran paysage avec les infos (cartes T1-T4, commandes,
+     * avancement) et le zoom, comme l'onglet U1 de Bridge : ouverte par la
+     * carte caméra de l'Accueil et le widget. La ✕ ou le retour ramène à
+     * l'écran d'avant.
+     */
+    private void goBigCamFullscreen() {
+        if (serverUrl == null) {
+            return;
+        }
+        final int back = currentTab == TAB_BIGCAM || currentTab == TAB_CAMERA ? TAB_HOME : currentTab;
+        bigCamView.setServerUrl(serverUrl);
+        showTab(TAB_BIGCAM);
+        bigCamView.onFullscreenClosed = new Runnable() {
+            @Override public void run() {
+                bigCamView.onFullscreenClosed = null;
+                if (currentTab == TAB_BIGCAM) {
+                    showTab(back);
+                }
+            }
+        };
+        bigCamView.openFullscreen();
+    }
+
     private void goBigCam() {
         if (serverUrl != null) {
+            bigCamView.onFullscreenClosed = null;
             bigCamView.setServerUrl(serverUrl);
             showTab(TAB_BIGCAM);
         }
@@ -4766,6 +4791,8 @@ public class MainActivity extends Activity {
         super.onResume();
         activityResumed = true;
         sForeground = true;
+        // Appli ouverte : notifications vues, compteur de l'icône à zéro.
+        AppBadge.clear(this);
         // Retour des réglages « sources inconnues » (v9.5) :
         // lancer l'installation de la mise à jour téléchargée.
         AppUpdateManager.maybeInstallPending(this);

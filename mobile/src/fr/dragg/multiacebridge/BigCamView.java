@@ -80,6 +80,8 @@ final class BigCamView extends ScrollView {
     private double metadataEstimate = -1;
     private boolean progressInFlight;
     private LinearLayout controlsParent;
+    /** Appelé à la fermeture du plein écran (retour à l'écran d'où il a été ouvert). */
+    Runnable onFullscreenClosed;
     private int controlsIndex;
     private String lastAceJson;
     private long aceAt;
@@ -477,6 +479,9 @@ final class BigCamView extends ScrollView {
                             // Commandes rendues à la caméra en grand, à leur place.
                             if (panel != null && panel.getParent() == null && controlsParent != null) {
                                 controlsParent.addView(panel, Math.min(controlsIndex, controlsParent.getChildCount()));
+                            }
+                            if (onFullscreenClosed != null) {
+                                onFullscreenClosed.run();
                             }
                         }
                     });
