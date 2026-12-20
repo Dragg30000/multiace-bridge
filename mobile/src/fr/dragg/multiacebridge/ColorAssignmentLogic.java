@@ -1,5 +1,7 @@
 package fr.dragg.multiacebridge;
 
+import java.util.List;
+
 import java.util.Locale;
 
 /**
@@ -215,6 +217,54 @@ final class ColorAssignmentLogic {
             }
         }
         return false;
+    }
+
+    /**
+     * Proposition au lancement (idée de la carte Home Assistant
+     * Ironoxx/ha-snapmaker-u1-card, MIT) : chaque filament du G-code
+     * sur la tête chargée la plus proche (matière puis couleur), une
+     * tête par filament tant que possible ; sinon la tête tranchée.
+     */
+    static int[] proposeHeads(List<String> colors, List<String> materials, HeadSpool[] heads) {
+        int count = colors == null ? 0 : Math.min(HEAD_COUNT, colors.size());
+        int[] out = identityMapping(count);
+        if (heads == null) {
+            return out;
+        }
+        boolean[] taken = new boolean[HEAD_COUNT];
+        for (int f = 0; f < count; f++) {
+            List<String> c = new java.util.ArrayList<>();
+            List<String> m = new java.util.ArrayList<>();
+            List<Integer> idx = new java.util.ArrayList<>();
+            for (HeadSpool h : heads) {
+                if (h != null && h.present && !taken[h.head] && !h.color.isEmpty()) {
+                    c.add(h.color);
+                    m.add(h.material);
+                    idx.add(h.head);
+                }
+            }
+            String mat = materials != null && f < materials.size() ? materials.get(f) : "";
+            int best = MakerWorldLogic.nearestSpoolIndex(colors.get(f), mat, c, m);
+            if (best >= 0) {
+                out[f] = idx.get(best);
+                taken[out[f]] = true;
+            } else if (!taken[f]) {
+                taken[f] = true;
+            }
+        }
+        return out;
+    }
+
+    /** Commande firmware du lancement : filament (tête tranchée) → tête réelle, options. */
+    static String taskParametersCommand(int[] wanted, boolean bed, boolean flow, boolean cam) {
+        StringBuilder b = new StringBuilder("SET_PRINT_TASK_PARAMETERS MAP_TABLE=[");
+        for (int i = 0; wanted != null && i < wanted.length; i++) {
+            b.append(i > 0 ? "," : "").append('[').append(i).append(',').append(wanted[i]).append(']');
+        }
+        b.append("] BED_LEVEL=").append(bed ? 1 : 0)
+                .append(" FLOW_CALIBRATE=").append(flow ? 1 : 0)
+                .append(" TIME_LAPSE_CAMERA=").append(cam ? 1 : 0);
+        return b.toString();
     }
 
     private static String safe(String value) {

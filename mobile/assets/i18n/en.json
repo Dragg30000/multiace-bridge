@@ -1291,5 +1291,6 @@
  "\nChangements d'outil : ": "\nTool changes: ",
  "  •  Changements d'outil : ": "  •  Tool changes: ",
  "\nChangements d'outil prévus : ": "\nPlanned tool changes: ",
- "Coller un lien MakerWorld, Printables, Thingiverse…": "Paste a MakerWorld, Printables, Thingiverse… link"
+ "Coller un lien MakerWorld, Printables, Thingiverse…": "Paste a MakerWorld, Printables, Thingiverse… link",
+ "La U1 appliquera ces têtes au lancement (comme Snapmaker Orca) : pas besoin de re-trancher.": "The U1 will apply these heads at print start (like Snapmaker Orca): no need to slice again."
 }

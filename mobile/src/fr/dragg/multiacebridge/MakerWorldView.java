@@ -1522,6 +1522,13 @@ final class MakerWorldView extends ScrollView {
         }
         count = Math.min(ColorAssignmentLogic.HEAD_COUNT, count);
         gcodeWantedHeads = ColorAssignmentLogic.identityMapping(count);
+        if (mapTableAllowed() && preview != null && !preview.filamentColors.isEmpty()) {
+            int[] proposal = ColorAssignmentLogic.proposeHeads(
+                    preview.filamentColors, preview.filamentTypes, headSpools());
+            for (int i = 0; i < count && i < proposal.length; i++) {
+                gcodeWantedHeads[i] = proposal[i];
+            }
+        }
         gcodeUsedSlots = new boolean[count];
         for (int i = 0; i < count; i++) {
             gcodeUsedSlots[i] = preview == null
@@ -1538,6 +1545,22 @@ final class MakerWorldView extends ScrollView {
             }
         }
         return false;
+    }
+
+    /**
+     * Sans multiACE, la U1 sait appliquer une autre tête au lancement
+     * (MAP_TABLE, comme Snapmaker Orca) : pas besoin de re-trancher.
+     * Avec multiACE, c'est son Preflight qui décide.
+     */
+    private boolean mapTableAllowed() {
+        if (aceStateJson == null) {
+            return true;
+        }
+        try {
+            return AceStateParser.parse(aceStateJson).aces.isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Vrai si l'affectation voulue diffère du G-code tranché. */
@@ -1594,7 +1617,17 @@ final class MakerWorldView extends ScrollView {
                         }
                     }));
         }
-        if (gcodeAssignmentChanged()) {
+        if (gcodeAssignmentChanged() && mapTableAllowed()) {
+            box.addView(banner("✓", I18n.t("La U1 appliquera ces têtes au lancement (comme Snapmaker Orca) : pas besoin de re-trancher."), COLOR_GREEN), topMargin(matchWrap(), 8));
+            Button reset = secondaryButton(I18n.t("Revenir aux têtes du G-code"));
+            reset.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) {
+                    gcodeWantedHeads = ColorAssignmentLogic.identityMapping(gcodeWantedHeads.length);
+                    renderDetailKeepingScroll();
+                }
+            });
+            box.addView(reset, topMargin(matchWrap(), 8));
+        } else if (gcodeAssignmentChanged()) {
             TextView banner = paddedMuted(I18n.t("⚠ Affectation modifiée après tranchage : le G-code contient les températures et macros de chaque tête, on ne peut pas le réécrire sans risque. Re-tranche le modèle avec ces têtes (étape 2/3 du modèle), ou reviens aux têtes du G-code ci-dessous. Envoi bloqué en attendant."));
             banner.setTextColor(COLOR_RED);
             box.addView(banner);
@@ -2125,10 +2158,11 @@ final class MakerWorldView extends ScrollView {
         step3.addView(uploadProgressBar, topMargin(matchWrap(), 10));
         uploadProgressText = muted("");
         step3.addView(uploadProgressText);
-        Button print = bigPrimaryButton(gcodeAssignmentChanged()
+        final boolean printBlocked = gcodeAssignmentChanged() && !mapTableAllowed();
+        Button print = bigPrimaryButton(printBlocked
                 ? I18n.t("Re-trancher pour appliquer les têtes")
                 : I18n.t("Envoyer et imprimer"));
-        print.setEnabled(!gcodeAssignmentChanged());
+        print.setEnabled(!printBlocked);
         print.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) { confirmPrint(); }
         });
@@ -2225,7 +2259,7 @@ final class MakerWorldView extends ScrollView {
         if (selected == null || busy) {
             return;
         }
-        if (gcodeAssignmentChanged()) {
+        if (gcodeAssignmentChanged() && !mapTableAllowed()) {
             Toast.makeText(getContext(),
                     I18n.t("Affectation modifiée après tranchage : re-tranche le modèle avec ces têtes."),
                     Toast.LENGTH_LONG).show();
@@ -2259,7 +2293,7 @@ final class MakerWorldView extends ScrollView {
         if (busy || selected == null) {
             return;
         }
-        if (gcodeAssignmentChanged()) {
+        if (gcodeAssignmentChanged() && !(startAfter && mapTableAllowed())) {
             // Jamais d'envoi d'un G-code dont l'affectation voulue
             // diffère de celle tranchée : re-tranchage obligatoire.
             setStatus(I18n.t("Affectation modifiée après tranchage : re-tranche le modèle avec ces têtes, ou reviens aux têtes du G-code."));
@@ -2277,6 +2311,12 @@ final class MakerWorldView extends ScrollView {
                 ? I18n.t("Vérification de l’imprimante, envoi du G-code…")
                 : I18n.t("Envoi du G-code en attente…"));
         final File file = selected;
+        final String mapCommand = startAfter && gcodeAssignmentChanged() && mapTableAllowed()
+                ? ColorAssignmentLogic.taskParametersCommand(gcodeWantedHeads,
+                        PrintPrefs.get(getContext(), PrintPrefs.KEY_BED),
+                        PrintPrefs.get(getContext(), PrintPrefs.KEY_FLOW),
+                        PrintPrefs.get(getContext(), PrintPrefs.KEY_CAM))
+                : null;
         network.execute(new Runnable() {
             @Override public void run() {
                 String error = null;
@@ -2341,6 +2381,10 @@ final class MakerWorldView extends ScrollView {
                             // par défaut) : découverte + allumage juste
                             // avant le lancement, échec sans conséquence.
                             PrintLight.turnOnBeforePrint(getContext(), origin);
+                            if (mapCommand != null) {
+                                httpPostEmpty(origin + "/printer/gcode/script?script="
+                                        + Uri.encode(mapCommand));
+                            }
                             int code = httpPostEmpty(origin
                                     + "/printer/print/start?filename="
                                     + Uri.encode(remoteName, "/"));

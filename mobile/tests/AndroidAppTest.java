@@ -26,6 +26,7 @@ public final class AndroidAppTest {
         pickSpool();
         printPrefs();
         toolChanges();
+        launchMapping();
         smartSearch();
         slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
@@ -159,6 +160,22 @@ public final class AndroidAppTest {
         check(noir != null && !noir.inAce() && noir.paMatrix.isEmpty(), "bobine en stock, PA invalides ignorés");
         check(vert != null && vert.aceIndex == 0 && vert.slotIndex == 1 && vert.weightGrams == 95, "bobine sur ACE 1 voie 2");
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
+    }
+
+    static void launchMapping() {
+        ColorAssignmentLogic.HeadSpool[] heads = new ColorAssignmentLogic.HeadSpool[4];
+        String[][] loaded = {{"#FFFFFF", "PLA"}, {"#FF0000", "PLA"}, {"#0000FF", "PETG"}, {"", ""}};
+        for (int i = 0; i < 4; i++) {
+            heads[i] = new ColorAssignmentLogic.HeadSpool();
+            heads[i].head = i;
+            heads[i].present = !loaded[i][0].isEmpty();
+            heads[i].color = loaded[i][0];
+            heads[i].material = loaded[i][1];
+        }
+        int[] m = ColorAssignmentLogic.proposeHeads(java.util.Arrays.asList("#EE1111", "#FAFAFA"), java.util.Arrays.asList("PLA", "PLA"), heads);
+        check(m.length == 2 && m[0] == 1 && m[1] == 0, "rouge sur T2, blanc sur T1 : " + java.util.Arrays.toString(m));
+        check(ColorAssignmentLogic.taskParametersCommand(new int[]{1, 0}, true, false, false)
+                .equals("SET_PRINT_TASK_PARAMETERS MAP_TABLE=[[0,1],[1,0]] BED_LEVEL=1 FLOW_CALIBRATE=0 TIME_LAPSE_CAMERA=0"), "commande MAP_TABLE");
     }
 
     static void toolChanges() {
