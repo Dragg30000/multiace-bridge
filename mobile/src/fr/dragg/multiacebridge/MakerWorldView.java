@@ -193,15 +193,31 @@ final class MakerWorldView extends ScrollView {
                 LayoutParams.MATCH_PARENT, dp(48));
         linkParams.topMargin = dp(10);
         step1.addView(linkInput, linkParams);
-        LinearLayout sources = new LinearLayout(context);
-        sources.setOrientation(LinearLayout.HORIZONTAL);
-        Button openButton = primaryButton(I18n.t("MakerWorld"));
-        openButton.setMinHeight(dp(48));
-        openButton.setOnClickListener(new OnClickListener() {
-            @Override public void onClick(View v) { openMakerWorld(); }
-        });
-        sources.addView(openButton, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
-        Button importButton = secondaryButton(I18n.t("Fichier du téléphone"));
+        String[][] sites = {
+                {"MakerWorld", "https://makerworld.com/"},
+                {"Printables", "https://www.printables.com/"},
+                {"Thingiverse", "https://www.thingiverse.com/"},
+                {"Cults3D", "https://cults3d.com/"}};
+        LinearLayout grid = null;
+        for (int i = 0; i < sites.length; i++) {
+            if (i % 2 == 0) {
+                grid = new LinearLayout(context);
+                grid.setOrientation(LinearLayout.HORIZONTAL);
+                step1.addView(grid, topMargin(matchWrap(), i == 0 ? 10 : 8));
+            }
+            final String home = sites[i][1];
+            Button site = i == 0 ? primaryButton(sites[i][0]) : secondaryButton(sites[i][0]);
+            site.setMinHeight(dp(48));
+            site.setOnClickListener(new OnClickListener() {
+                @Override public void onClick(View v) { openSite(home); }
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
+            if (i % 2 == 1) {
+                lp.leftMargin = dp(8);
+            }
+            grid.addView(site, lp);
+        }
+        Button importButton = secondaryButton("📱  " + I18n.t("Fichier du téléphone"));
         importButton.setMinHeight(dp(48));
         importButton.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
@@ -210,11 +226,8 @@ final class MakerWorldView extends ScrollView {
                 }
             }
         });
-        LinearLayout.LayoutParams importParams = new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
-        importParams.leftMargin = dp(8);
-        sources.addView(importButton, importParams);
-        step1.addView(sources, topMargin(matchWrap(), 10));
-        TextView hint = muted(I18n.t("Connexion sur le site officiel de MakerWorld. Le .3mf arrive tout seul dans « Mes modèles »."));
+        step1.addView(importButton, topMargin(matchWrap(), 8));
+        TextView hint = muted(I18n.t("Colle un lien puis touche son site, ou ouvre un site pour chercher. Le fichier téléchargé arrive tout seul dans « Mes modèles »."));
         hint.setTextSize(12);
         hint.setPadding(0, dp(8), 0, 0);
         step1.addView(hint);
@@ -273,6 +286,18 @@ final class MakerWorldView extends ScrollView {
 
     // ---------------------------------------------------------- Étape 1
 
+    /** Champ rempli : ouvre le lien collé ; vide : la page d'accueil du site touché. */
+    private void openSite(String home) {
+        String raw = linkInput.getText() == null ? "" : linkInput.getText().toString();
+        if (raw.trim().isEmpty()) {
+            if (listener != null) {
+                listener.onOpenMakerWorld(home);
+            }
+            return;
+        }
+        openMakerWorld();
+    }
+
     private void openMakerWorld() {
         String raw = linkInput.getText() == null
                 ? "" : linkInput.getText().toString();
@@ -282,7 +307,7 @@ final class MakerWorldView extends ScrollView {
                 url = "https://makerworld.com/";
             } else {
                 Toast.makeText(getContext(),
-                        I18n.t("Ce lien n’est pas un lien MakerWorld. Colle un lien makerworld.com, ou laisse le champ vide pour ouvrir la page d’accueil."),
+                        I18n.t("Ce lien n’est pas un lien MakerWorld, Printables, Thingiverse ou Cults3D. Laisse le champ vide pour ouvrir la page d’accueil du site."),
                         Toast.LENGTH_LONG).show();
                 return;
             }
