@@ -79,6 +79,10 @@ final class BigCamView extends ScrollView {
     private String metadataFile;
     private double metadataEstimate = -1;
     private boolean progressInFlight;
+    private LinearLayout controlsParent;
+    private int controlsIndex;
+    private String lastAceJson;
+    private long aceAt;
 
     private final Runnable shotTick = new Runnable() {
         @Override public void run() {
@@ -469,10 +473,24 @@ final class BigCamView extends ScrollView {
                                 send("light", control.light > 0 ? 0 : 100);
                             }
                         }
-                        @Override public void onClosed() { }
+                        @Override public void onClosed(View panel) {
+                            // Commandes rendues à la caméra en grand, à leur place.
+                            if (panel != null && panel.getParent() == null && controlsParent != null) {
+                                controlsParent.addView(panel, Math.min(controlsIndex, controlsParent.getChildCount()));
+                            }
+                        }
                     });
         }
-        fullscreen.open(lastBitmap);
+        // Commandes de la caméra en grand prêtées au panneau de droite.
+        controlsParent = (LinearLayout) controls.getParent();
+        View panel = null;
+        if (controlsParent != null) {
+            controlsIndex = controlsParent.indexOfChild(controls);
+            controlsParent.removeView(controls);
+            controls.setVisibility(VISIBLE);
+            panel = controls;
+        }
+        fullscreen.open(lastBitmap, panel);
         renderFullscreen();
         fetchProgress();
     }
@@ -497,17 +515,42 @@ final class BigCamView extends ScrollView {
         final PrinterStatus previous = lastProgress;
         final String knownFile = metadataFile;
         final double knownEstimate = metadataEstimate;
+        final String knownAce = lastAceJson;
+        final long knownAceAt = aceAt;
         new Thread(new Runnable() {
             @Override public void run() {
                 PrinterStatus st = null;
+                String aceJson = knownAce;
+                long aceFetchedAt = knownAceAt;
                 String file = knownFile;
                 double estimate = knownEstimate;
                 try {
                     st = PrinterStatus.fromMoonrakerJson(SpoolsView.httpGet(
                             ServerConfig.originOf(url) + "/printer/objects/query?"
                                     + "print_stats=state,filename,print_duration,total_duration,info"
-                                    + "&display_status=progress&virtual_sdcard=progress"));
+                                    + "&display_status=progress&virtual_sdcard=progress"
+                                    + "&toolhead=extruder"
+                                    + "&extruder=temperature,target&extruder1=temperature,target"
+                                    + "&extruder2=temperature,target&extruder3=temperature,target"
+                                    + "&print_task_config=filament_exist,filament_type,filament_sub_type,"
+                                    + "filament_vendor,filament_color_rgba,filament_official"));
                     long now = System.currentTimeMillis();
+                    // État multiACE (têtes, MMU, grammes) relu toutes les 5 s.
+                    if (aceJson == null || now - aceFetchedAt >= 5000) {
+                        try {
+                            String fresh = SpoolsView.httpGet(AceStateParser.cacheBusted(
+                                    ServerConfig.multiaceStateUrl(url), now));
+                            if (AceStateParser.parse(fresh).hasData()) {
+                                aceJson = fresh;
+                            }
+                        } catch (Exception ignored) {
+                            // Pas de multiACE : cartes depuis l'écran de la U1 seul.
+                        }
+                        aceFetchedAt = now;
+                    }
+                    if (aceJson != null) {
+                        st.mergeAceStateJson(aceJson);
+                    }
                     st.receivedAtMillis = now;
                     if (st.isActiveJob() && !st.filename.isEmpty()) {
                         if (!st.filename.equals(file)) {
@@ -528,6 +571,10 @@ final class BigCamView extends ScrollView {
                 final PrinterStatus result = st;
                 final String rf = file;
                 final double re = estimate;
+                final String ra = aceJson;
+                final long raAt = aceFetchedAt;
+                final AceStateParser.State aceState = aceJson == null ? null : AceStateParser.parse(aceJson);
+                final java.util.List<BigCamLogic.HeadCard> cards = BigCamLogic.headCards(st, aceState);
                 handler.post(new Runnable() {
                     @Override public void run() {
                         progressInFlight = false;
@@ -538,6 +585,11 @@ final class BigCamView extends ScrollView {
                             lastProgress = result;
                             metadataFile = rf;
                             metadataEstimate = re;
+                        }
+                        lastAceJson = ra;
+                        aceAt = raAt;
+                        if (fullscreen != null) {
+                            fullscreen.setHeads(cards);
                         }
                         renderFullscreen();
                     }

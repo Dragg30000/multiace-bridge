@@ -136,6 +136,21 @@ public final class AndroidAppTest {
         check(BigCamLogic.progressLine(PrinterStatus.fromMoonrakerJson("{\"result\":{\"status\":{\"print_stats\":{\"state\":\"standby\"}}}}"), 0) == null,
                 "pas d'impression : pas de ligne");
         check(BigCamLogic.progressLine(null, 0) == null, "sans état : pas de ligne");
+        // Cartes T1-T4 du plein écran (comme l'onglet U1 de Bridge).
+        PrinterStatus hs = PrinterStatus.fromMoonrakerJson("{\"result\":{\"status\":{"
+                + "\"toolhead\":{\"extruder\":\"extruder\"},"
+                + "\"extruder\":{\"temperature\":21.2},\"extruder1\":{\"temperature\":21}}}}");
+        String aceJson = "{\"aces\":[{\"index\":0,\"slots\":["
+                + "{\"index\":0,\"state\":\"ready\",\"material\":\"PLA\",\"brand\":\"Anycubic\","
+                + "\"color\":\"#FFA500\",\"remaining_g\":341,\"remaining_percent\":34}]}],"
+                + "\"toolheads\":[{\"index\":0,\"ace\":0,\"slot\":0}]}";
+        hs.mergeAceStateJson(aceJson);
+        java.util.List<BigCamLogic.HeadCard> cards = BigCamLogic.headCards(hs, AceStateParser.parse(aceJson));
+        BigCamLogic.HeadCard t1 = cards.get(0);
+        check(cards.size() == 4 && "T1".equals(t1.title) && "21 °C".equals(t1.temp), "carte T1 : " + t1.title + " " + t1.temp);
+        check(t1.name.endsWith("PLA") && t1.source.equals("Anycubic · MMU 1 · slot 1"), "carte T1 : " + t1.name + " / " + t1.source);
+        check(t1.spool.equals("341 g restants") && Math.abs(t1.fraction - 0.34) < 1e-9 && t1.active, "carte T1 bobine : " + t1.spool);
+        check(BigCamLogic.headCards(null, null).size() == 4, "cartes sans données");
         BigCamLogic.Limits l = BigCamLogic.parseLimits("{\"ranges\":{\"speed\":{\"min\":20,\"max\":250}},\"babystep\":{\"used\":-0.1}}");
         check(l.speed[0] == 20 && l.speed[1] == 250 && l.flow[0] == 50 && l.babystepUsed == -0.1, "limites");
         check(BigCamLogic.body("babystep", 0.5).equals("{\"verb\":\"babystep\",\"value\":0.0500}"), "babystep borné à 0,05");
