@@ -136,15 +136,7 @@ final class MaintenanceStore {
                 }
                 save(context, profile.id, state);
             }
-            try {
-                int[] tools = ToolChangeLogic.parseCounts(httpGet(
-                        ServerConfig.originOf(profile.url) + ToolChangeLogic.QUERY));
-                if (tools != null) {
-                    ToolChangeLogic.saveTotals(context, profile.id, tools);
-                }
-            } catch (Exception ignored) {
-                // Firmware sans compteur de changements d'outil.
-            }
+            refreshHeadStats(context, profile);
             checkDueNotifications(context);
             return true;
         } catch (Exception e) {
@@ -211,6 +203,116 @@ final class MaintenanceStore {
                 manager.notify(NOTIFICATION_ID_BASE, notification);
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    // ------------------------------------------ Entretien des têtes (Bridge 0.71)
+
+    private static final String HEAD_PREFS = "bridge_head_maintenance";
+
+    static HeadMaintenanceLogic.Stats loadHeadStats(Context context, String profileId) {
+        return HeadMaintenanceLogic.deserialize(context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE)
+                .getString("stats_" + profileId, ""));
+    }
+
+    static boolean headNotifyEnabled(Context context) {
+        return context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE).getBoolean("notify", true);
+    }
+
+    static void setHeadNotifyEnabled(Context context, boolean on) {
+        context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE).edit().putBoolean("notify", on).apply();
+    }
+
+    /** Relit les compteurs des têtes sur la U1, les garde, et prévient au palier 90 % / 100 %. */
+    static HeadMaintenanceLogic.Stats refreshHeadStats(Context context, PrinterProfiles.Profile profile) {
+        if (profile == null) {
+            return null;
+        }
+        try {
+            String origin = ServerConfig.originOf(profile.url);
+            HeadMaintenanceLogic.Stats st = HeadMaintenanceLogic.parse(httpGet(origin + HeadMaintenanceLogic.QUERY));
+            if (!st.known()) {
+                return null;
+            }
+            try {
+                HeadMaintenanceLogic.applyThresholds(st, httpGet(origin + HeadMaintenanceLogic.CONFIG_QUERY));
+            } catch (Exception ignored) {
+                // Seuils par défaut.
+            }
+            context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE).edit()
+                    .putString("stats_" + profile.id, HeadMaintenanceLogic.serialize(st)).apply();
+            notifyHeadMaintenance(context, profile, st);
+            return st;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Une seule notification par palier ; retour à zéro après « Entretien fait ». */
+    static void notifyHeadMaintenance(Context context, PrinterProfiles.Profile profile,
+                                      HeadMaintenanceLogic.Stats st) {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(HEAD_PREFS, Context.MODE_PRIVATE);
+        String key = "notified_" + profile.id;
+        int level = st.level();
+        int done = prefs.getInt(key, 0);
+        if (level <= done) {
+            if (level < done) {
+                prefs.edit().putInt(key, level).apply();
+            }
+            return;
+        }
+        prefs.edit().putInt(key, level).apply();
+        if (!headNotifyEnabled(context)) {
+            return;
+        }
+        try {
+            PrintMonitorService.ensureChannels(context);
+            Intent intent = new Intent(context, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pending = PendingIntent.getActivity(context, NOTIFICATION_ID_BASE + 1, intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            String text = profile.name + " · " + HeadMaintenanceLogic.statusText(level)
+                    + I18n.t("\nPlus → Entretien, « Entretien fait » quand c'est fait.");
+            Notification notification = new Notification.Builder(context, PrintMonitorService.CHANNEL_EVENTS)
+                    .setSmallIcon(R.drawable.ic_nav_home)
+                    .setContentTitle(level >= HeadMaintenanceLogic.LEVEL_NOW
+                            ? I18n.t("Entretien des têtes conseillé") : I18n.t("Entretien des têtes bientôt"))
+                    .setContentText(text)
+                    .setStyle(new Notification.BigTextStyle().bigText(text))
+                    .setContentIntent(pending)
+                    .setAutoCancel(true)
+                    .build();
+            NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (manager != null) {
+                manager.notify(NOTIFICATION_ID_BASE + 1, notification);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** « Entretien fait » : remet les compteurs d'entretien à zéro sur la U1 (refusé pendant une impression). */
+    static String resetHeadMaintenance(Context context, PrinterProfiles.Profile profile) {
+        try {
+            String origin = ServerConfig.originOf(profile.url);
+            String state = httpGet(origin + "/printer/objects/query?print_stats=state");
+            if (state.contains("\"printing\"") || state.contains("\"paused\"")) {
+                return I18n.t("La U1 imprime : remise à zéro refusée pendant une impression.");
+            }
+            HttpURLConnection c = (HttpURLConnection) new URL(origin + "/printer/gcode/script?script="
+                    + java.net.URLEncoder.encode(HeadMaintenanceLogic.RESET_COMMAND, "UTF-8")).openConnection();
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(4000);
+            c.setReadTimeout(15000);
+            int code = c.getResponseCode();
+            c.disconnect();
+            if (code < 200 || code >= 300) {
+                return I18n.t("La U1 a refusé la remise à zéro (HTTP ") + code + ").";
+            }
+            refreshHeadStats(context, profile);
+            return null;
+        } catch (Exception e) {
+            return I18n.t("Imprimante injoignable.");
         }
     }
 

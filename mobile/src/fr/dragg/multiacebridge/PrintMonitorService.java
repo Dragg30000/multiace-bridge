@@ -368,9 +368,7 @@ public class PrintMonitorService extends Service {
                 }
                 int[] start = ToolChangeLogic.loadStart(this, profile.id, event.filename);
                 int[] end = ToolChangeLogic.parseCounts(httpGetText(origin + ToolChangeLogic.QUERY));
-                if (end != null) {
-                    ToolChangeLogic.saveTotals(this, profile.id, end);
-                }
+                MaintenanceStore.refreshHeadStats(this, profile);
                 int changes = ToolChangeLogic.diff(start, end);
                 if (changes >= 0) {
                     ToolChangeLogic.addRecord(this, profile.id, event.filename,

@@ -2025,7 +2025,7 @@ final class MakerWorldView extends ScrollView {
             step3.addView(paddedMuted(I18n.t("Estimations non lisibles dans l’en-tête de ce G-code : vérifie le fichier dans le slicer avant d’imprimer.")));
         } else {
             TextView summary = muted(selectedGcode.summaryText()
-                    + (selectedToolChanges >= 0 ? I18n.t("\nChangements d'outil prévus : ") + selectedToolChanges : ""));
+                    + (selectedToolChanges >= 0 ? "\n" + I18n.t("Prévu : ") + HeadMaintenanceLogic.changesLabel(selectedToolChanges) : ""));
             summary.setTextSize(13);
             summary.setPadding(0, dp(6), 0, 0);
             step3.addView(summary);

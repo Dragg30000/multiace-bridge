@@ -44,6 +44,8 @@ final class MaintenanceView extends ScrollView {
     private final TextView countersText;
     private final LinearLayout remindersBox;
     private final LinearLayout journalBox;
+    private final LinearLayout headBox;
+    private boolean resetArmed;
     private String serverUrl;
     private boolean refreshing;
 
@@ -89,6 +91,9 @@ final class MaintenanceView extends ScrollView {
         adjustParams.topMargin = dp(10);
         countersCard.addView(adjustButton, adjustParams);
         addCard(countersCard);
+
+        headBox = card();
+        addCard(headBox);
 
         TextView remindersTitle = sectionTitle(I18n.t("Rappels"));
         remindersTitle.setPadding(dp(2), dp(16), dp(2), dp(4));
@@ -152,13 +157,8 @@ final class MaintenanceView extends ScrollView {
         } else {
             counters.append(I18n.t("\nCompteurs pas encore récupérés : l'imprimante doit être joignable."));
         }
-        int[] tools = ToolChangeLogic.loadTotals(getContext(), profile.id);
-        if (tools != null) {
-            counters.append(I18n.t("\nChangements d'outil : "))
-                    .append(String.format(java.util.Locale.FRANCE, "%,d", ToolChangeLogic.total(tools)))
-                    .append(" (").append(ToolChangeLogic.countsLabel(tools)).append(")");
-        }
         countersText.setText(counters.toString());
+        renderHeadMaintenance(profile);
 
         remindersBox.removeAllViews();
         long now = System.currentTimeMillis();
@@ -515,6 +515,141 @@ final class MaintenanceView extends ScrollView {
                             }
                         })
                 .show();
+    }
+
+    /** Entretien des têtes (comme Bridge 0.71) : une barre par tête et une pour toutes. */
+    private void renderHeadMaintenance(final PrinterProfiles.Profile profile) {
+        headBox.removeAllViews();
+        headBox.addView(sectionTitle(I18n.t("Entretien des têtes")));
+        HeadMaintenanceLogic.Stats st = MaintenanceStore.loadHeadStats(getContext(), profile.id);
+        if (st == null) {
+            TextView none = mutedText(I18n.t("Compteurs des têtes pas encore lus : la U1 doit être joignable (firmware récent)."));
+            none.setPadding(0, dp(6), 0, 0);
+            headBox.addView(none);
+            return;
+        }
+        int level = st.level();
+        TextView status = new TextView(getContext());
+        status.setText(HeadMaintenanceLogic.statusText(level));
+        status.setTextSize(15);
+        status.setTypeface(Typeface.DEFAULT_BOLD);
+        status.setTextColor(levelColor(level));
+        status.setPadding(0, dp(6), 0, dp(4));
+        headBox.addView(status);
+        for (int i = 0; i < 4; i++) {
+            if (st.switchCount[i] < 0) {
+                continue;
+            }
+            String extra = "";
+            if (st.retryCount[i] > 0 || st.errorCount[i] > 0) {
+                extra = " · " + I18n.t("reprises ") + Math.max(0, st.retryCount[i])
+                        + " · " + I18n.t("erreurs ") + Math.max(0, st.errorCount[i]);
+            }
+            headBox.addView(maintenanceBar("T" + (i + 1), st.sinceMaintenance(i), st.headThreshold, extra));
+        }
+        headBox.addView(maintenanceBar(I18n.t("Toutes les têtes"), st.totalSinceMaintenance(), st.totalThreshold, ""));
+
+        final Button done = secondaryButton(I18n.t("Entretien fait"));
+        done.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                if (!resetArmed) {
+                    resetArmed = true;
+                    done.setText(I18n.t("Confirmer : compteurs d'entretien à zéro"));
+                    return;
+                }
+                resetArmed = false;
+                done.setEnabled(false);
+                final Context appContext = getContext().getApplicationContext();
+                new Thread(new Runnable() {
+                    @Override public void run() {
+                        final String error = MaintenanceStore.resetHeadMaintenance(appContext, profile);
+                        new Handler(Looper.getMainLooper()).post(new Runnable() {
+                            @Override public void run() {
+                                android.widget.Toast.makeText(getContext(), error == null
+                                        ? I18n.t("Compteurs d'entretien des têtes remis à zéro.") : error,
+                                        android.widget.Toast.LENGTH_LONG).show();
+                                refresh();
+                            }
+                        });
+                    }
+                }, "head-maintenance-reset").start();
+            }
+        });
+        LinearLayout.LayoutParams doneParams = new LinearLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+        doneParams.topMargin = dp(10);
+        headBox.addView(done, doneParams);
+
+        android.widget.Switch notify = new android.widget.Switch(getContext());
+        notify.setText(I18n.t("Me prévenir quand l'entretien approche"));
+        notify.setTextColor(COLOR_TEXT);
+        notify.setChecked(MaintenanceStore.headNotifyEnabled(getContext()));
+        notify.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(android.widget.CompoundButton b, boolean on) {
+                MaintenanceStore.setHeadNotifyEnabled(getContext(), on);
+            }
+        });
+        notify.setPadding(0, dp(10), 0, dp(4));
+        headBox.addView(notify);
+
+        java.util.List<ToolChangeLogic.Record> records = ToolChangeLogic.records(getContext(), profile.id);
+        if (!records.isEmpty()) {
+            TextView recent = mutedText(I18n.t("Changements de tête des dernières impressions"));
+            recent.setTypeface(Typeface.DEFAULT_BOLD);
+            recent.setPadding(0, dp(10), 0, dp(2));
+            headBox.addView(recent);
+            for (int i = 0; i < records.size() && i < 5; i++) {
+                ToolChangeLogic.Record r = records.get(i);
+                String name = r.filename;
+                int slash = name.lastIndexOf('/');
+                if (slash >= 0) {
+                    name = name.substring(slash + 1);
+                }
+                TextView line = mutedText(name + " · " + HeadMaintenanceLogic.changesLabel(r.changes));
+                line.setTextSize(12);
+                line.setPadding(0, dp(2), 0, dp(2));
+                headBox.addView(line);
+            }
+        }
+    }
+
+    private int levelColor(int level) {
+        if (level == HeadMaintenanceLogic.LEVEL_NOW) {
+            return Color.rgb(232, 105, 94);
+        }
+        if (level == HeadMaintenanceLogic.LEVEL_SOON) {
+            return Color.rgb(240, 167, 60);
+        }
+        return Color.rgb(34, 179, 165);
+    }
+
+    private View maintenanceBar(String label, int count, int threshold, String extra) {
+        LinearLayout box = new LinearLayout(getContext());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(0, dp(8), 0, 0);
+        TextView text = new TextView(getContext());
+        text.setText(label + "   " + String.format(java.util.Locale.FRANCE, "%,d / %,d", Math.max(0, count), threshold) + extra);
+        text.setTextColor(COLOR_TEXT);
+        text.setTextSize(13);
+        box.addView(text);
+        int level = HeadMaintenanceLogic.levelOf(count, threshold);
+        float ratio = threshold <= 0 ? 0f : Math.min(1f, Math.max(0, count) / (float) threshold);
+        LinearLayout track = new LinearLayout(getContext());
+        GradientDrawable trackBg = new GradientDrawable();
+        trackBg.setColor(Color.rgb(53, 56, 61));
+        trackBg.setCornerRadius(dp(4));
+        track.setBackground(trackBg);
+        View fill = new View(getContext());
+        GradientDrawable fillBg = new GradientDrawable();
+        fillBg.setColor(levelColor(level));
+        fillBg.setCornerRadius(dp(4));
+        fill.setBackground(fillBg);
+        track.addView(fill, new LinearLayout.LayoutParams(0, dp(8), Math.max(0.001f, ratio)));
+        track.addView(new View(getContext()), new LinearLayout.LayoutParams(0, dp(8), Math.max(0.001f, 1f - ratio)));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(8));
+        tp.topMargin = dp(4);
+        box.addView(track, tp);
+        return box;
     }
 
     private void refreshCounters() {

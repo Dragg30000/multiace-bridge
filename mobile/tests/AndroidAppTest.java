@@ -28,6 +28,7 @@ public final class AndroidAppTest {
         toolChanges();
         launchMapping();
         spoolShortage();
+        headMaintenance();
         smartSearch();
         slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
@@ -161,6 +162,19 @@ public final class AndroidAppTest {
         check(noir != null && !noir.inAce() && noir.paMatrix.isEmpty(), "bobine en stock, PA invalides ignorés");
         check(vert != null && vert.aceIndex == 0 && vert.slotIndex == 1 && vert.weightGrams == 95, "bobine sur ACE 1 voie 2");
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
+    }
+
+    static void headMaintenance() {
+        String json = "{\"result\":{\"status\":{\"extruder\":{\"switch_count\":23000,\"last_maintenance_count\":0,\"retry_count\":2,\"error_count\":0},\"extruder1\":{\"switch_count\":30000,\"last_maintenance_count\":4000},\"extruder2\":{\"switch_count\":10},\"extruder3\":{\"switch_count\":0}}}}";
+        HeadMaintenanceLogic.Stats st = HeadMaintenanceLogic.parse(json);
+        check(st.known() && st.sinceMaintenance(1) == 26000 && st.totalSinceMaintenance() == 49010, "depuis l'entretien");
+        check(HeadMaintenanceLogic.levelOf(st.sinceMaintenance(0), 25100) == HeadMaintenanceLogic.LEVEL_SOON, "orange à 90 %");
+        check(st.level() == HeadMaintenanceLogic.LEVEL_NOW, "rouge à 100 % (T2)");
+        HeadMaintenanceLogic.applyThresholds(st, "{\"result\":{\"status\":{\"configfile\":{\"settings\":{\"extruder\":{\"individual_maintenance_threshold\":50000,\"total_maintenance_threshold\":200000}}}}}}");
+        check(st.headThreshold == 50000 && st.level() == HeadMaintenanceLogic.LEVEL_OK, "seuils de la config");
+        HeadMaintenanceLogic.Stats back = HeadMaintenanceLogic.deserialize(HeadMaintenanceLogic.serialize(st));
+        check(back != null && back.sinceMaintenance(1) == 26000 && back.headThreshold == 50000, "mémoire");
+        check(HeadMaintenanceLogic.changesLabel(0).equals("aucun changement de tête") && HeadMaintenanceLogic.changesLabel(1).equals("1 changement de tête") && HeadMaintenanceLogic.changesLabel(7).equals("7 changements de tête"), "libellés");
     }
 
     static void spoolShortage() {

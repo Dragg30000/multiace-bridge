@@ -363,7 +363,7 @@ final class HistoryView extends LinearLayout {
                     ToolChangeLogic.records(context, profile.id), job.filename,
                     (long) (job.endTimeSeconds * 1000));
             if (tc != null) {
-                details.append(I18n.t("  •  Changements d'outil : ")).append(tc.changes);
+                details.append("  •  ").append(HeadMaintenanceLogic.changesLabel(tc.changes));
             }
         }
         TextView detailsText = new TextView(context);
