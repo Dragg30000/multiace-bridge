@@ -72,6 +72,13 @@ final class BigCamView extends ScrollView {
     private boolean shotInFlight;
     private long cancelArmedUntil;
     private int generation;
+    private Bitmap lastBitmap;
+    // Plein écran paysage (comme la fenêtre caméra de Bridge).
+    private BigCamFullscreen fullscreen;
+    private PrinterStatus lastProgress;
+    private String metadataFile;
+    private double metadataEstimate = -1;
+    private boolean progressInFlight;
 
     private final Runnable shotTick = new Runnable() {
         @Override public void run() {
@@ -86,6 +93,9 @@ final class BigCamView extends ScrollView {
         @Override public void run() {
             if (running) {
                 fetchControl();
+                if (fullscreen != null && fullscreen.isOpen()) {
+                    fetchProgress();
+                }
                 handler.postDelayed(this, 2000);
             }
         }
@@ -124,6 +134,15 @@ final class BigCamView extends ScrollView {
         content.addView(image, ip);
         camError = small("", AMBER);
         content.addView(camError);
+
+        // Plein écran paysage, infos par-dessus, ✕ pour revenir.
+        Button full = button(I18n.t("⛶ Plein écran (paysage)"), true);
+        content.addView(full, fullWidth(8));
+        OnClickListener openFull = new OnClickListener() {
+            @Override public void onClick(View v) { openFullscreen(); }
+        };
+        full.setOnClickListener(openFull);
+        image.setOnClickListener(openFull);
 
         temps = small("", COLOR_MUTED);
         temps.setTextSize(13);
@@ -292,10 +311,17 @@ final class BigCamView extends ScrollView {
                             return;
                         }
                         if (result != null) {
+                            lastBitmap = result;
                             image.setImageBitmap(result);
                             camError.setText("");
+                            if (fullscreen != null) {
+                                fullscreen.setImage(result);
+                            }
                         } else {
                             camError.setText(I18n.t("Caméra indisponible pour le moment. Nouvel essai automatique."));
+                            if (fullscreen != null) {
+                                fullscreen.setCameraError(I18n.t("Caméra indisponible pour le moment. Nouvel essai automatique."));
+                            }
                         }
                     }
                 });
@@ -411,6 +437,113 @@ final class BigCamView extends ScrollView {
             setSlider("fan", c.fan, false);
             zText.setText(I18n.t("décalage total\n") + BigCamLogic.zText(z));
         }
+        renderFullscreen();
+    }
+
+    private void renderFullscreen() {
+        if (fullscreen == null || !fullscreen.isOpen()) {
+            return;
+        }
+        BigCamLogic.Control c = control;
+        boolean printing = c != null && c.printing();
+        boolean paused = c != null && "paused".equals(c.state);
+        boolean hasLight = c != null && !Double.isNaN(c.light);
+        fullscreen.setControl(chip.getText().toString(), paused ? AMBER : TEAL, printing,
+                c == null ? "" : BigCamLogic.temps(c),
+                hasLight, hasLight && c.light > 0,
+                hasLight && !c.lightLocked() && !busy("light"));
+        fullscreen.setProgress(lastProgress);
+    }
+
+    /** Ouvre la caméra en plein écran paysage. */
+    void openFullscreen() {
+        if (!(getContext() instanceof android.app.Activity)) {
+            return;
+        }
+        if (fullscreen == null) {
+            fullscreen = new BigCamFullscreen((android.app.Activity) getContext(),
+                    new BigCamFullscreen.Listener() {
+                        @Override public void onLightToggle() {
+                            if (control != null && !Double.isNaN(control.light)
+                                    && !control.lightLocked() && !busy("light")) {
+                                send("light", control.light > 0 ? 0 : 100);
+                            }
+                        }
+                        @Override public void onClosed() { }
+                    });
+        }
+        fullscreen.open(lastBitmap);
+        renderFullscreen();
+        fetchProgress();
+    }
+
+    /** Retour Android : ferme le plein écran s'il est ouvert. */
+    boolean closeFullscreen() {
+        return fullscreen != null && fullscreen.close();
+    }
+
+    /**
+     * Avancement pour le plein écran (Moonraker, comme l'Accueil) :
+     * progression, couches, restant ancré sur l'estimation du slicer
+     * (métadonnées lues une fois par fichier).
+     */
+    private void fetchProgress() {
+        final String url = serverUrl;
+        if (url == null || progressInFlight) {
+            return;
+        }
+        progressInFlight = true;
+        final int gen = generation;
+        final PrinterStatus previous = lastProgress;
+        final String knownFile = metadataFile;
+        final double knownEstimate = metadataEstimate;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                PrinterStatus st = null;
+                String file = knownFile;
+                double estimate = knownEstimate;
+                try {
+                    st = PrinterStatus.fromMoonrakerJson(SpoolsView.httpGet(
+                            ServerConfig.originOf(url) + "/printer/objects/query?"
+                                    + "print_stats=state,filename,print_duration,total_duration,info"
+                                    + "&display_status=progress&virtual_sdcard=progress"));
+                    long now = System.currentTimeMillis();
+                    st.receivedAtMillis = now;
+                    if (st.isActiveJob() && !st.filename.isEmpty()) {
+                        if (!st.filename.equals(file)) {
+                            file = st.filename;
+                            try {
+                                estimate = PrinterStatus.parseEstimatedTimeJson(SpoolsView.httpGet(
+                                        ServerConfig.fileMetadataUrl(url, st.filename)));
+                            } catch (Exception ignored) {
+                                estimate = -1;
+                            }
+                        }
+                        st.estimatedTimeSeconds = estimate;
+                    }
+                    st.anchorRemainingFrom(previous, now);
+                } catch (Exception ignored) {
+                    st = null;
+                }
+                final PrinterStatus result = st;
+                final String rf = file;
+                final double re = estimate;
+                handler.post(new Runnable() {
+                    @Override public void run() {
+                        progressInFlight = false;
+                        if (gen != generation) {
+                            return;
+                        }
+                        if (result != null) {
+                            lastProgress = result;
+                            metadataFile = rf;
+                            metadataEstimate = re;
+                        }
+                        renderFullscreen();
+                    }
+                });
+            }
+        }, "bigcam-progress").start();
     }
 
     private boolean busy(String verb) {

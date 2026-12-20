@@ -126,6 +126,16 @@ public final class AndroidAppTest {
         BigCamLogic.Control idle = BigCamLogic.parseControl("{\"state\":\"standby\",\"enclosure\":{\"attached\":true,\"mode\":1}}");
         check(idle.enclosureLocked() && Double.isNaN(idle.light), "capot en mode hors impression : verrouillé");
         check(!BigCamLogic.parseControl("pas du json").ok, "réponse illisible");
+        // Plein écran paysage : ligne d'avancement par-dessus l'image.
+        PrinterStatus ps = PrinterStatus.fromMoonrakerJson("{\"result\":{\"status\":{"
+                + "\"print_stats\":{\"state\":\"printing\",\"filename\":\"dossier/benchy.gcode\",\"print_duration\":600,"
+                + "\"info\":{\"current_layer\":12,\"total_layer\":120}},\"display_status\":{\"progress\":0.37}}}}");
+        String line = BigCamLogic.progressLine(ps, 0);
+        check(line != null && line.startsWith("37 % · couche 12 / 120") && line.endsWith("benchy.gcode"),
+                "ligne d'avancement : " + line);
+        check(BigCamLogic.progressLine(PrinterStatus.fromMoonrakerJson("{\"result\":{\"status\":{\"print_stats\":{\"state\":\"standby\"}}}}"), 0) == null,
+                "pas d'impression : pas de ligne");
+        check(BigCamLogic.progressLine(null, 0) == null, "sans état : pas de ligne");
         BigCamLogic.Limits l = BigCamLogic.parseLimits("{\"ranges\":{\"speed\":{\"min\":20,\"max\":250}},\"babystep\":{\"used\":-0.1}}");
         check(l.speed[0] == 20 && l.speed[1] == 250 && l.flow[0] == 50 && l.babystepUsed == -0.1, "limites");
         check(BigCamLogic.body("babystep", 0.5).equals("{\"verb\":\"babystep\",\"value\":0.0500}"), "babystep borné à 0,05");

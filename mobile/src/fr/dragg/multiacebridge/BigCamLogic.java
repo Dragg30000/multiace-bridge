@@ -217,6 +217,45 @@ final class BigCamLogic {
         return t;
     }
 
+    /**
+     * Ligne d'avancement du plein écran : « 37 % · couche 120 / 300 ·
+     * reste 1 h 05 · fin vers 10:42 » (parties absentes omises), ou null
+     * sans impression en cours.
+     */
+    static String progressLine(PrinterStatus s, long nowMillis) {
+        if (s == null || !s.isActiveJob()) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        if (s.isPaused()) {
+            sb.append(I18n.t("En pause"));
+        }
+        double p = s.progressAt(nowMillis);
+        if (p >= 0) {
+            sb.append(sb.length() > 0 ? " · " : "")
+                    .append(Math.round(Math.max(0, Math.min(1, p)) * 100)).append(" %");
+        }
+        if (s.currentLayer >= 0 && s.totalLayer > 0) {
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("couche")).append(' ')
+                    .append(s.currentLayer).append(" / ").append(s.totalLayer);
+        }
+        double rem = s.remainingSecondsAt(nowMillis);
+        if (rem >= 0) {
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("reste "))
+                    .append(PrinterStatus.formatDuration(rem))
+                    .append(" · ").append(I18n.t("fin vers ")).append(s.estimatedFinishClock(nowMillis));
+        }
+        if (!s.filename.isEmpty()) {
+            String name = s.filename;
+            int slash = name.lastIndexOf('/');
+            if (slash >= 0) {
+                name = name.substring(slash + 1);
+            }
+            sb.append(sb.length() > 0 ? " · " : "").append(name);
+        }
+        return sb.toString();
+    }
+
     private static String deg(double v) {
         return Double.isNaN(v) ? "–" : String.valueOf(Math.round(v));
     }

@@ -1611,6 +1611,9 @@ public class MainActivity extends Activity {
     private void showTab(int tab) {
         int previous = currentTab;
         currentTab = tab;
+        if (tab != TAB_BIGCAM && bigCamView != null) {
+            bigCamView.closeFullscreen();
+        }
         // Barre du bas v9.8 : Accueil/Fichiers/MultiACE/Trancher/Plus.
         // Les écrans de Plus allument « Plus », la caméra plein
         // écran garde l'Accueil allumé (NavigationLogic).
@@ -4718,6 +4721,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (bigCamView != null && bigCamView.closeFullscreen()) {
+            // Caméra en grand plein écran paysage : retour = ✕.
+            return;
+        }
         if (currentTab == TAB_CAMERA) {
             // Caméra plein écran : retour à l'onglet précédent.
             showTab(tabBeforeCamera == TAB_CAMERA ? TAB_HOME : tabBeforeCamera);
