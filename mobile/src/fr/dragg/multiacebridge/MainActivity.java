@@ -306,6 +306,18 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         updateProfileButton();
+        // Raccourci vers l'écran de la U1 (au lieu du miroir permanent
+        // de l'Accueil), à côté de ↻.
+        android.widget.ImageView screenButton = new android.widget.ImageView(this);
+        screenButton.setImageResource(R.drawable.ic_nav_screen);
+        screenButton.setColorFilter(COLOR_MUTED);
+        screenButton.setContentDescription(I18n.t("Écran de la U1"));
+        screenButton.setPadding(dp(12), dp(4), dp(4), dp(4));
+        screenButton.setClickable(true);
+        screenButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goScreen(); }
+        });
+        header.addView(screenButton, new LinearLayout.LayoutParams(dp(40), dp(32)));
         TextView refreshButton = new TextView(this);
         refreshButton.setText("\u21BB");
         refreshButton.setTextColor(COLOR_MUTED);
@@ -1706,7 +1718,8 @@ public class MainActivity extends Activity {
         if (homeVisible) {
             startDashboardPolling();
             startHomeCamera();
-            dashboardView.mirrorView().start();
+            // Écran miroir retiré de l'Accueil : bouton écran de l'en-tête.
+            dashboardView.mirrorView().stop();
             dashboardView.startTicker();
         } else {
             stopDashboardPolling();
@@ -1800,7 +1813,6 @@ public class MainActivity extends Activity {
             // ↻ recharge toujours le WebRTC de l'Accueil en premier,
             // y compris depuis le repli snapshot temporaire.
             startHomeCamera(true);
-            dashboardView.mirrorView().retry();
         } else if (currentTab == TAB_SCREEN) {
             screenView.retry();
         } else if (currentTab == TAB_FILES) {
