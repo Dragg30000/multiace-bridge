@@ -54,7 +54,10 @@ final class MakerWorldLogic {
         }
         String lower = host.toLowerCase(Locale.ROOT);
         return lower.equals("makerworld.com")
-                || lower.endsWith(".makerworld.com");
+                || lower.endsWith(".makerworld.com")
+                || lower.equals("printables.com") || lower.endsWith(".printables.com")
+                || lower.equals("thingiverse.com") || lower.endsWith(".thingiverse.com")
+                || lower.equals("cults3d.com") || lower.endsWith(".cults3d.com");
     }
 
     /**
@@ -637,7 +640,8 @@ final class MakerWorldLogic {
 
     /** Schémas des boutons « Ouvrir dans le slicer » de MakerWorld, Printables, Thingiverse… */
     static final String[] SLICER_SCHEMES = {"bambustudio", "bambustudioopen", "orcaslicer",
-            "prusaslicer", "cura", "snapmakerorca", "bambuhandy", "bambulab"};
+            "prusaslicer", "cura", "snapmakerorca", "bambuhandy", "bambulab",
+            "crealityprintlink", "elegooslicer", "qidistudio", "superslicer"};
 
     static boolean isSlicerScheme(String scheme) {
         if (scheme == null) {
@@ -698,7 +702,10 @@ final class MakerWorldLogic {
 
     /** Lien de page de modèle MakerWorld (https://makerworld.com/…/models/…). */
     static boolean isMakerWorldModelPage(String url) {
-        return url != null && url.matches("(?i)https://([a-z0-9-]+\\.)?makerworld\\.com(\\.cn)?/.*models/.*");
+        return url != null && (url.matches("(?i)https://([a-z0-9-]+\\.)?makerworld\\.com(\\.cn)?/.*models/.*")
+                || url.matches("(?i)https://([a-z0-9-]+\\.)?printables\\.com/(.*/)?model/.*")
+                || url.matches("(?i)https://([a-z0-9-]+\\.)?thingiverse\\.com/thing:.*")
+                || url.matches("(?i)https://([a-z0-9-]+\\.)?cults3d\\.com/.*/(3d-model|modele-3d)/.*"));
     }
 
     /**
@@ -709,11 +716,11 @@ final class MakerWorldLogic {
         if (text == null) {
             return null;
         }
-        Matcher m = Pattern.compile("(?i)\\b(?:bambustudio|bambustudioopen|orcaslicer|prusaslicer|cura|bambuhandy|bambulab):[^\\s]+").matcher(text);
+        Matcher m = Pattern.compile("(?i)\\b(?:bambustudio|bambustudioopen|orcaslicer|prusaslicer|cura|bambuhandy|bambulab|snapmakerorca|crealityprintlink|elegooslicer|qidistudio|superslicer):[^\\s]+").matcher(text);
         if (m.find() && slicerLinkFileUrl(m.group()) != null) {
             return m.group();
         }
-        m = Pattern.compile("(?i)https://[a-z0-9.-]*makerworld\\.com(?:\\.cn)?/[^\\s\"'<>]*").matcher(text);
+        m = Pattern.compile("(?i)https://[a-z0-9.-]*(?:makerworld\\.com(?:\\.cn)?|printables\\.com|thingiverse\\.com|cults3d\\.com)/[^\\s\"'<>]*").matcher(text);
         return m.find() ? m.group().replaceAll("[).,;!?]+$", "") : null;
     }
 }

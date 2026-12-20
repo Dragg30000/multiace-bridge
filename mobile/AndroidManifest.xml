@@ -115,6 +115,10 @@
                 <data android:scheme="snapmakerorca" />
                 <data android:scheme="bambuhandy" />
                 <data android:scheme="bambulab" />
+                <data android:scheme="crealityprintlink" />
+                <data android:scheme="elegooslicer" />
+                <data android:scheme="qidistudio" />
+                <data android:scheme="superslicer" />
             </intent-filter>
             <!-- Bouton « Partager » d'un modèle dans Bambu Handy / MakerWorld :
                  le lien du modèle arrive en texte. -->
@@ -134,6 +138,36 @@
                 <data android:host="www.makerworld.com" />
                 <data android:pathPattern="/.*/models/.*" />
                 <data android:pathPattern="/models/.*" />
+            </intent-filter>
+            <!-- Pages de modèles Printables, Thingiverse, Cults3D. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.printables.com" />
+                <data android:host="printables.com" />
+                <data android:pathPattern="/model/.*" />
+                <data android:pathPattern="/.*/model/.*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.thingiverse.com" />
+                <data android:host="thingiverse.com" />
+                <data android:pathPattern="/thing:.*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="cults3d.com" />
+                <data android:host="www.cults3d.com" />
+                <data android:pathPattern="/.*/3d-model/.*" />
+                <data android:pathPattern="/.*/modele-3d/.*" />
             </intent-filter>
         </activity>
 

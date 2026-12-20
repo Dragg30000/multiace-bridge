@@ -179,7 +179,7 @@ final class MakerWorldView extends ScrollView {
         LinearLayout step1 = card();
         step1.addView(sectionTitle(I18n.t("Nouveau modèle")));
         linkInput = new EditText(context);
-        linkInput.setHint(I18n.t("Coller un lien MakerWorld"));
+        linkInput.setHint(I18n.t("Coller un lien MakerWorld, Printables, Thingiverse…"));
         linkInput.setTextColor(COLOR_TEXT);
         linkInput.setHintTextColor(COLOR_MUTED);
         linkInput.setTextSize(15);

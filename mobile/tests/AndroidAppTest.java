@@ -238,6 +238,13 @@ public final class AndroidAppTest {
     }
 
     static void slicerLinks() {
+        check(MakerWorldLogic.isSlicerScheme("crealityprintlink") && MakerWorldLogic.isSlicerScheme("elegooslicer") && MakerWorldLogic.isSlicerScheme("qidistudio"), "autres slicers");
+        check(MakerWorldLogic.isMakerWorldModelPage("https://www.printables.com/model/12345-vase")
+                && MakerWorldLogic.isMakerWorldModelPage("https://www.printables.com/fr/model/12345-vase")
+                && MakerWorldLogic.isMakerWorldModelPage("https://www.thingiverse.com/thing:4242")
+                && MakerWorldLogic.isMakerWorldModelPage("https://cults3d.com/fr/modele-3d/maison/vase"), "pages Printables, Thingiverse, Cults3D");
+        check("https://www.printables.com/model/1-a".equals(MakerWorldLogic.sharedModelLink("Regarde https://www.printables.com/model/1-a !")), "lien Printables partagé");
+        check(!MakerWorldLogic.isMakerWorldModelPage("https://evil.com/printables.com/model/1"), "autre site refusé");
         String f = "https://makerworld.bblmw.com/makerworld/model/x/a%20b.3mf?e=1";
         String enc = "https%3A%2F%2Fmakerworld.bblmw.com%2Fmakerworld%2Fmodel%2Fx%2Fa%2520b.3mf%3Fe%3D1";
         check(f.equals(MakerWorldLogic.slicerLinkFileUrl("bambustudio://open?file=" + enc)), "bambustudio://open?file=");
