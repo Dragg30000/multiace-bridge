@@ -136,6 +136,15 @@ final class MaintenanceStore {
                 }
                 save(context, profile.id, state);
             }
+            try {
+                int[] tools = ToolChangeLogic.parseCounts(httpGet(
+                        ServerConfig.originOf(profile.url) + ToolChangeLogic.QUERY));
+                if (tools != null) {
+                    ToolChangeLogic.saveTotals(context, profile.id, tools);
+                }
+            } catch (Exception ignored) {
+                // Firmware sans compteur de changements d'outil.
+            }
             checkDueNotifications(context);
             return true;
         } catch (Exception e) {

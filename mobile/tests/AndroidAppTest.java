@@ -25,6 +25,7 @@ public final class AndroidAppTest {
         alerts();
         pickSpool();
         printPrefs();
+        toolChanges();
         smartSearch();
         slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
@@ -158,6 +159,22 @@ public final class AndroidAppTest {
         check(noir != null && !noir.inAce() && noir.paMatrix.isEmpty(), "bobine en stock, PA invalides ignorés");
         check(vert != null && vert.aceIndex == 0 && vert.slotIndex == 1 && vert.weightGrams == 95, "bobine sur ACE 1 voie 2");
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
+    }
+
+    static void toolChanges() {
+        String json = "{\"result\":{\"status\":{\"extruder\":{\"switch_count\":10},\"extruder1\":{\"switch_count\":5},\"extruder2\":{\"switch_count\":0},\"extruder3\":{}}}}";
+        int[] c = ToolChangeLogic.parseCounts(json);
+        check(c != null && c[0] == 10 && c[1] == 5 && c[3] == -1 && ToolChangeLogic.total(c) == 15, "compteurs switch_count");
+        check(ToolChangeLogic.parseCounts("{\"result\":{\"status\":{\"extruder\":{}}}}") == null, "ancien firmware : rien");
+        check(ToolChangeLogic.diff(new int[]{10, 5, 0, 0}, new int[]{14, 7, 0, 0}) == 6, "écart par impression");
+        String g = "G28\nT0\nG1 X1\nT1 ; change\nT1\nT0\nTIMELAPSE_TAKE_FRAME\nT3\n";
+        try {
+            check(ToolChangeLogic.countInGcode(new java.io.ByteArrayInputStream(g.getBytes("UTF-8"))) == 3, "changements prévus dans le G-code");
+        } catch (Exception e) {
+            check(false, "lecture G-code");
+        }
+        java.util.List<ToolChangeLogic.Record> rs = ToolChangeLogic.parseRecords("1000000|7|a.gcode\n5000000|3|b.gcode\n");
+        check(ToolChangeLogic.match(rs, "dossier/a.gcode", 1000000 + 60000) != null && ToolChangeLogic.match(rs, "a.gcode", 1000000 + 3600000) == null, "rapprochement avec l'historique");
     }
 
     static void printPrefs() {

@@ -357,6 +357,15 @@ final class HistoryView extends LinearLayout {
             details.append(I18n.t("  •  Filament : "))
                     .append(FilesParser.formatFilament(job.filamentUsedMm));
         }
+        if (job.endTimeSeconds > 0) {
+            PrinterProfiles.Profile profile = PrinterProfiles.active(context);
+            ToolChangeLogic.Record tc = profile == null ? null : ToolChangeLogic.match(
+                    ToolChangeLogic.records(context, profile.id), job.filename,
+                    (long) (job.endTimeSeconds * 1000));
+            if (tc != null) {
+                details.append(I18n.t("  •  Changements d'outil : ")).append(tc.changes);
+            }
+        }
         TextView detailsText = new TextView(context);
         detailsText.setText(details.toString());
         detailsText.setTextColor(COLOR_MUTED);

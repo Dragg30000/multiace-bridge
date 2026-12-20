@@ -338,9 +338,49 @@ public class PrintMonitorService extends Service {
         // Vérifications économes en piggyback (throttlées en interne).
         FirmwareUpdateManager.maybeCheck(this, false, null);
         MaintenanceStore.checkDueNotifications(this);
-        emit(profile, transitions.onSnapshot(snapshot, status.receivedAtMillis), status);
+        List<NotificationTransitions.Event> events =
+                transitions.onSnapshot(snapshot, status.receivedAtMillis);
+        trackToolChanges(profile, status, events);
+        emit(profile, events, status);
         updateMonitorNotification(profile.name, monitorText(status));
         return status.isActiveJob() ? POLL_ACTIVE_MS : POLL_IDLE_MS;
+    }
+
+    /**
+     * Changements d'outil par impression (compteurs switch_count du
+     * firmware) : relevé au début, écart enregistré à la fin.
+     */
+    private void trackToolChanges(PrinterProfiles.Profile profile, PrinterStatus status,
+                                  List<NotificationTransitions.Event> events) {
+        try {
+            String origin = ServerConfig.originOf(profile.url);
+            if (status.isActiveJob() && !status.filename.isEmpty()
+                    && ToolChangeLogic.loadStart(this, profile.id, status.filename) == null) {
+                int[] start = ToolChangeLogic.parseCounts(httpGetText(origin + ToolChangeLogic.QUERY));
+                if (start != null) {
+                    ToolChangeLogic.saveStart(this, profile.id, status.filename, start);
+                }
+            }
+            for (NotificationTransitions.Event event : events) {
+                if (event.type != NotificationTransitions.Type.COMPLETED
+                        && event.type != NotificationTransitions.Type.CANCELLED) {
+                    continue;
+                }
+                int[] start = ToolChangeLogic.loadStart(this, profile.id, event.filename);
+                int[] end = ToolChangeLogic.parseCounts(httpGetText(origin + ToolChangeLogic.QUERY));
+                if (end != null) {
+                    ToolChangeLogic.saveTotals(this, profile.id, end);
+                }
+                int changes = ToolChangeLogic.diff(start, end);
+                if (changes >= 0) {
+                    ToolChangeLogic.addRecord(this, profile.id, event.filename,
+                            System.currentTimeMillis(), changes);
+                }
+                ToolChangeLogic.clearStart(this, profile.id);
+            }
+        } catch (Exception ignored) {
+            // Compteurs absents (ancien firmware) ou imprimante muette : rien.
+        }
     }
 
     /**

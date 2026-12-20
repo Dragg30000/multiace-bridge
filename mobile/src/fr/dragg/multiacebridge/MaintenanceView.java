@@ -152,6 +152,12 @@ final class MaintenanceView extends ScrollView {
         } else {
             counters.append(I18n.t("\nCompteurs pas encore récupérés : l'imprimante doit être joignable."));
         }
+        int[] tools = ToolChangeLogic.loadTotals(getContext(), profile.id);
+        if (tools != null) {
+            counters.append(I18n.t("\nChangements d'outil : "))
+                    .append(String.format(java.util.Locale.FRANCE, "%,d", ToolChangeLogic.total(tools)))
+                    .append(" (").append(ToolChangeLogic.countsLabel(tools)).append(")");
+        }
         countersText.setText(counters.toString());
 
         remindersBox.removeAllViews();

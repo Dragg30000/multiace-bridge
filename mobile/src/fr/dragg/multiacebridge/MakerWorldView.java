@@ -100,6 +100,8 @@ final class MakerWorldView extends ScrollView {
     private File selected;
     /** Parcours Imprimer : 1 Bobines, 2 Conversion, 3 Envoi. */
     private int wizardStep = 1;
+    /** Changements de tête prévus dans le G-code choisi (-1 inconnu). */
+    private int selectedToolChanges = -1;
     private boolean keepWizardStep;
     private boolean autoSliceAfterConvert;
     private ThreeMfConverter.Summary selectedSummary;
@@ -440,6 +442,7 @@ final class MakerWorldView extends ScrollView {
         selectedGcode = null;
         selectedPreview = null;
         selectedThumbnail = null;
+        selectedToolChanges = -1;
         previewPlaying = false;
         filamentToHead = null;
         gcodeWantedHeads = null;
@@ -462,6 +465,7 @@ final class MakerWorldView extends ScrollView {
                 MakerWorldLogic.GcodeSummary gcode = null;
                 GcodePreviewLogic.Preview preview = null;
                 Bitmap thumbnail = null;
+                int toolChanges = -1;
                 String error = null;
                 try {
                     if (name.endsWith(".gcode")) {
@@ -487,6 +491,12 @@ final class MakerWorldView extends ScrollView {
                             thumbnail = GcodeThumbnailRenderer
                                     .ensureThumbnail(file, null,
                                             preview);
+                            try {
+                                toolChanges = ToolChangeLogic.countInGcode(
+                                        new FileInputStream(file));
+                            } catch (Exception ignored) {
+                                toolChanges = -1;
+                            }
                         }
                     } else if (name.endsWith(".stl")) {
                         summary = stlSummary();
@@ -505,6 +515,7 @@ final class MakerWorldView extends ScrollView {
                 final GcodePreviewLogic.Preview resultPreview = preview;
                 final Bitmap resultThumbnail = thumbnail;
                 final String resultError = error;
+                final int resultToolChanges = toolChanges;
                 mainHandler.post(new Runnable() {
                     @Override public void run() {
                         busy = false;
@@ -516,6 +527,7 @@ final class MakerWorldView extends ScrollView {
                         selectedGcode = resultGcode;
                         selectedPreview = resultPreview;
                         selectedThumbnail = resultThumbnail;
+                        selectedToolChanges = resultToolChanges;
                         if (resultSummary != null && resultSummary.ok) {
                             filamentToHead = defaultMapping(resultSummary);
                         }
@@ -1979,7 +1991,8 @@ final class MakerWorldView extends ScrollView {
             // envoyer, simplement sans durée/filament annoncés.
             step3.addView(paddedMuted(I18n.t("Estimations non lisibles dans l’en-tête de ce G-code : vérifie le fichier dans le slicer avant d’imprimer.")));
         } else {
-            TextView summary = muted(selectedGcode.summaryText());
+            TextView summary = muted(selectedGcode.summaryText()
+                    + (selectedToolChanges >= 0 ? I18n.t("\nChangements d'outil prévus : ") + selectedToolChanges : ""));
             summary.setTextSize(13);
             summary.setPadding(0, dp(6), 0, 0);
             step3.addView(summary);
