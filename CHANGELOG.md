@@ -4,6 +4,13 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.71.2 (21/12/2026)
+- **Bouton ▴ « Enrouler »** dans la ligne du haut du panneau : la colonne se ferme (la vue 3D reprend la place) et le panneau devient une **petite fenêtre flottante** « multiACE mini » avec l'état de la U1 et la barre de progression. ▾, un bouton de la ligne du haut ou le ✕ de la mini-fenêtre remettent le panneau dans la colonne. Le choix est gardé au redémarrage d'OrcaSlicer. (OrcaSlicer ne laisse pas un plugin changer la largeur de sa colonne : d'où la fenêtre flottante.)
+- **Panneau masqué ou fermé** : la notification « Afficher » revient à chaque export ou envoi et à chaque fin d'impression (une fois par minute au plus) ; fermer la colonne avec son ✕ la fait apparaître aussi. Question de Janoh82 sur Orca Cloud.
+- Survol du bouton « Masquer » : explique comment rouvrir le panneau (notification, Fichier › Plugins › multiACE Bridge › « multiACE : panneau ACE », ou redémarrer OrcaSlicer).
+- Écran « Bienvenue » : les nouveautés, dans les 7 langues.
+- Tests : panneau_retour_test (38 vérifications), suites du PC en simulation ; pas de 0.71.1 publique (version privée).
+
 ## 0.71.0 (20/12/2026)
 - **Entretien des têtes** (idée reprise de la carte Home Assistant d'Ironoxx) : la U1 compte elle-même chaque changement de tête réussi ; Bridge lit ces compteurs.
   - **bouton « Entretien »** dans le panneau, à côté de « Erreurs de la U1 » : pour chaque tête, les changements depuis le dernier entretien sur le seuil de la U1 (25 100 par tête et 100 000 au total, ou ceux réglés dans sa config), en barre verte, orange dès 90 %, rouge à 100 % ; total, relances et erreurs comptées par la U1 ;

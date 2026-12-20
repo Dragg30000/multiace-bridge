@@ -162,6 +162,6 @@ for L, want in (("de", "Wartung der Köpfe bald fällig"), ("zh", "即将需要�
     mb._LANG["v"] = L
     check(mb.tr("Entretien des têtes bientôt") == want, "texte en " + L)
 mb._LANG["v"] = "fr"
-check(mb.VERSION == "0.71.0", "version 0.71.0")
+check(tuple(map(int, mb.VERSION.split("."))) >= (0, 71, 0), "version 0.71.0 ou plus")
 print("ECHECS", fails)
 sys.exit(1 if fails else 0)
