@@ -703,6 +703,25 @@ final class PrinterStatus {
         return null;
     }
 
+    /**
+     * Repli chambre (ticket 62) : la U1 n'a pas de capteur de chambre
+     * Klipper d'origine. Comme Bridge (grande caméra), on prend alors
+     * la température du capot donnée par multiACE
+     * (GET /multiace/api/print-control, champ enclosure). Rien si un
+     * capteur Klipper existe déjà, si le capot est absent ou sans mesure.
+     */
+    void applyEnclosureControl(BigCamLogic.Control control) {
+        if (hasChamber || control == null || !control.ok
+                || !control.enclosure || Double.isNaN(control.enclosureTemp)) {
+            return;
+        }
+        chamberTemperature = control.enclosureTemp;
+        chamberTarget = (control.enclosureMode == 1 || control.enclosureMode == 2)
+                && !Double.isNaN(control.desiredTemp) && control.desiredTemp > 0
+                ? control.desiredTemp : Double.NaN;
+        hasChamber = true;
+    }
+
     /** Nom d'objet capteur évoquant la cavité/chambre ? */
     static boolean isChamberName(String lowerCaseName) {
         return lowerCaseName.contains("chamber")
@@ -711,7 +730,10 @@ final class PrinterStatus {
                 || lowerCaseName.contains("ambient")
                 || lowerCaseName.contains("case")
                 || lowerCaseName.contains("box")
-                || lowerCaseName.contains("interior");
+                || lowerCaseName.contains("interior")
+                // Panda Breath (chauffage de chambre ajouté sur la U1).
+                || lowerCaseName.contains("panda")
+                || lowerCaseName.contains("breath");
     }
 
     static boolean isExtruderName(String name) {

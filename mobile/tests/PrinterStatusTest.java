@@ -290,6 +290,34 @@ public final class PrinterStatusTest {
                 && !PrinterStatus.isExtruderName("heater_bed"));
         check("chamber names", PrinterStatus.isChamberName("temperature_sensor chamber")
                 && !PrinterStatus.isChamberName("temperature_sensor mcu"));
+        check("chamber Panda Breath", PrinterStatus.isChamberName("heater_generic panda_breath"));
+        enclosureFallback();
+    }
+
+    /** Ticket 62 : pas de capteur Klipper -> température du capot multiACE. */
+    private static void enclosureFallback() {
+        String noSensor = "{\"result\":{\"status\":{\"heater_bed\":{\"temperature\":60,\"target\":60}}}}";
+        PrinterStatus s = PrinterStatus.fromMoonrakerJson(noSensor);
+        check("sans capteur : pas de chambre", !s.hasChamber);
+        s.applyEnclosureControl(BigCamLogic.parseControl(
+                "{\"state\":\"printing\",\"enclosure\":{\"attached\":true,\"mode\":1,\"temp\":38.2,\"desired_temp\":45}}"));
+        check("capot : chambre", s.hasChamber && Math.abs(s.chamberTemperature - 38.2) < 0.01
+                && Math.abs(s.chamberTarget - 45) < 0.01);
+        PrinterStatus idle = PrinterStatus.fromMoonrakerJson(noSensor);
+        idle.applyEnclosureControl(BigCamLogic.parseControl(
+                "{\"enclosure\":{\"attached\":true,\"mode\":0,\"temp\":24}}"));
+        check("capot au repos : pas de consigne", idle.hasChamber && Double.isNaN(idle.chamberTarget));
+        PrinterStatus noCover = PrinterStatus.fromMoonrakerJson(noSensor);
+        noCover.applyEnclosureControl(BigCamLogic.parseControl(
+                "{\"enclosure\":{\"attached\":false,\"temp\":24}}"));
+        check("sans capot : rien", !noCover.hasChamber);
+        noCover.applyEnclosureControl(null);
+        check("multiACE absent : rien", !noCover.hasChamber);
+        PrinterStatus sensor = PrinterStatus.fromMoonrakerJson(
+                "{\"result\":{\"status\":{\"temperature_sensor chamber\":{\"temperature\":31}}}}");
+        sensor.applyEnclosureControl(BigCamLogic.parseControl(
+                "{\"enclosure\":{\"attached\":true,\"temp\":50}}"));
+        check("capteur Klipper prioritaire", Math.abs(sensor.chamberTemperature - 31) < 0.01);
     }
 
     private static void interpolation() {

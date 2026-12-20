@@ -134,6 +134,10 @@ public class MainActivity extends Activity {
     private long lastAceFetchAt;
     private long aceFetchIntervalMs;
     private volatile String lastAceStateJson;
+    // Capot multiACE (repli température de chambre, ticket 62).
+    private volatile BigCamLogic.Control lastEnclosureControl;
+    private long lastEnclosureFetchAt;
+    private long enclosureFetchIntervalMs;
     private boolean toolheadCommandInFlight;
     private long lastToolheadTapAt;
     private boolean cameraUseFallback;
@@ -2163,6 +2167,7 @@ public class MainActivity extends Activity {
                 status.mergeAceStateJson(lastAceStateJson);
             }
             applyDeclaredToStatus(status);
+            applyEnclosureFallback(status);
             postStatus(generation, status);
             // État MultiACE lu depuis l'Accueil dès l'ouverture, sans
             // passer par l'onglet et sans dépendre de la découverte
@@ -2190,6 +2195,7 @@ public class MainActivity extends Activity {
                         if (aceChanged) {
                             status.mergeAceStateJson(lastAceStateJson);
                             applyDeclaredToStatus(status);
+                            applyEnclosureFallback(status);
                             postStatus(generation, status);
                         }
                     } else {
@@ -2225,6 +2231,38 @@ public class MainActivity extends Activity {
             });
             return false;
         }
+    }
+
+    /**
+     * Température de chambre de secours : sans capteur Klipper, celle
+     * du capot lue chez multiACE 1.90+ (/multiace/api/print-control),
+     * comme la grande caméra et Bridge. Relue au plus toutes les 10 s ;
+     * 404 (multiACE ancien ou absent) : nouvel essai après 60 s.
+     * Ne lève jamais : sans réponse, la case Chambre reste masquée.
+     */
+    private void applyEnclosureFallback(PrinterStatus status) {
+        if (status.hasChamber) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastEnclosureFetchAt >= enclosureFetchIntervalMs) {
+            lastEnclosureFetchAt = now;
+            try {
+                BigCamLogic.Control control = BigCamLogic.parseControl(
+                        httpGetText(ServerConfig.originOf(serverUrl)
+                                + "/multiace/api/print-control", true));
+                lastEnclosureControl = control.ok ? control : null;
+                enclosureFetchIntervalMs = 10000;
+            } catch (Exception e) {
+                String message = e.getMessage() == null ? "" : e.getMessage();
+                enclosureFetchIntervalMs = message.contains("HTTP 404")
+                        ? 60000 : 10000;
+                if (message.contains("HTTP 404")) {
+                    lastEnclosureControl = null;
+                }
+            }
+        }
+        status.applyEnclosureControl(lastEnclosureControl);
     }
 
     /**
