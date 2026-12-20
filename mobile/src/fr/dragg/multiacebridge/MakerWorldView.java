@@ -197,7 +197,8 @@ final class MakerWorldView extends ScrollView {
                 {"MakerWorld", "https://makerworld.com/"},
                 {"Printables", "https://www.printables.com/"},
                 {"Thingiverse", "https://www.thingiverse.com/"},
-                {"Cults3D", "https://cults3d.com/"}};
+                {"Cults3D", "https://cults3d.com/"},
+                {"Snapmaker Space", "https://space.snapmaker.com/"}};
         LinearLayout grid = null;
         for (int i = 0; i < sites.length; i++) {
             if (i % 2 == 0) {
@@ -307,7 +308,7 @@ final class MakerWorldView extends ScrollView {
                 url = "https://makerworld.com/";
             } else {
                 Toast.makeText(getContext(),
-                        I18n.t("Ce lien n’est pas un lien MakerWorld, Printables, Thingiverse ou Cults3D. Laisse le champ vide pour ouvrir la page d’accueil du site."),
+                        I18n.t("Ce lien n’est pas un lien MakerWorld, Printables, Thingiverse, Cults3D ou Snapmaker Space. Laisse le champ vide pour ouvrir la page d’accueil du site."),
                         Toast.LENGTH_LONG).show();
                 return;
             }

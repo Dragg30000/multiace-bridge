@@ -401,7 +401,7 @@ final class BigCamView extends ScrollView {
             chip.setBackground(rounded(COLOR_CARD, 10));
             chip.setTextColor(COLOR_MUTED);
         }
-        temps.setText(c == null ? "" : BigCamLogic.temps(c));
+        temps.setText(c == null ? "" : BigCamLogic.temps(c, lastProgress == null ? -1 : lastProgress.activeToolhead));
         pauseBtn.setEnabled(printing);
         cancelBtn.setEnabled(printing);
         pauseBtn.setText(c != null && "paused".equals(c.state) ? I18n.t("Reprendre") : I18n.t("Pause"));
@@ -455,7 +455,7 @@ final class BigCamView extends ScrollView {
         boolean paused = c != null && "paused".equals(c.state);
         boolean hasLight = c != null && !Double.isNaN(c.light);
         fullscreen.setControl(chip.getText().toString(), paused ? AMBER : TEAL, printing,
-                c == null ? "" : BigCamLogic.temps(c),
+                c == null ? "" : BigCamLogic.temps(c, lastProgress == null ? -1 : lastProgress.activeToolhead),
                 hasLight, hasLight && c.light > 0,
                 hasLight && !c.lightLocked() && !busy("light"));
         fullscreen.setProgress(lastProgress);

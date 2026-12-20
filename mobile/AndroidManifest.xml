@@ -169,6 +169,16 @@
                 <data android:pathPattern="/.*/3d-model/.*" />
                 <data android:pathPattern="/.*/modele-3d/.*" />
             </intent-filter>
+            <!-- Pages de modèles Snapmaker Space (/en/model/1234-…). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="space.snapmaker.com" />
+                <data android:pathPattern="/model/.*" />
+                <data android:pathPattern="/.*/model/.*" />
+            </intent-filter>
         </activity>
 
         <activity

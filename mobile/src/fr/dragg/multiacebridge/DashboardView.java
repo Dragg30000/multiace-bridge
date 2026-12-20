@@ -768,6 +768,10 @@ final class DashboardView extends LinearLayout {
         }
         headSpools.setActive(s.activeToolhead);
         headSpools.commit();
+        // Numéro de la buse active dans le libellé : « Buse T2 ».
+        TextView nozzleLabel = (TextView) ((LinearLayout) commandNozzle.getParent()).getChildAt(0);
+        setTextIfChanged(nozzleLabel, s.activeToolhead >= 0
+                ? I18n.t("Buse") + " T" + (s.activeToolhead + 1) : I18n.t("Buse"));
         setTextIfChanged(commandNozzle,
                 s.activeToolhead >= 0 && s.activeToolhead < s.toolheads.size()
                         ? PrinterStatus.formatTemperature(

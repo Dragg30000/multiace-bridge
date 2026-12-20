@@ -192,9 +192,15 @@ final class BigCamLogic {
     }
 
     static String temps(Control c) {
+        return temps(c, -1);
+    }
+
+    /** Températures, avec le numéro de la buse active (« Buse T2 : … ») quand on le connaît. */
+    static String temps(Control c, int activeHead) {
         StringBuilder sb = new StringBuilder();
         if (!Double.isNaN(c.nozzleTemp)) {
-            sb.append(I18n.t("Buse : ")).append(deg(c.nozzleTemp)).append(" / ").append(deg(c.nozzleTarget)).append(" °C");
+            sb.append(activeHead >= 0 && activeHead < 90
+                    ? I18n.t("Buse") + " T" + (activeHead + 1) + " : " : I18n.t("Buse : ")).append(deg(c.nozzleTemp)).append(" / ").append(deg(c.nozzleTarget)).append(" °C");
         }
         if (!Double.isNaN(c.bedTemp)) {
             sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("Plateau : ")).append(deg(c.bedTemp)).append(" / ")

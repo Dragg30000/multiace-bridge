@@ -310,6 +310,11 @@ public final class AndroidAppTest {
                 && MakerWorldLogic.isMakerWorldModelPage("https://www.printables.com/fr/model/12345-vase")
                 && MakerWorldLogic.isMakerWorldModelPage("https://www.thingiverse.com/thing:4242")
                 && MakerWorldLogic.isMakerWorldModelPage("https://cults3d.com/fr/modele-3d/maison/vase"), "pages Printables, Thingiverse, Cults3D");
+        check(MakerWorldLogic.isMakerWorldModelPage("https://space.snapmaker.com/en/model/5205-snapmaker-u1-maintenance-toolbox-remixed")
+                && "https://space.snapmaker.com/en/model/13708-x".equals(MakerWorldLogic.sharedModelLink("Regarde https://space.snapmaker.com/en/model/13708-x !")), "page Snapmaker Space");
+        BigCamLogic.Control bc = new BigCamLogic.Control();
+        bc.nozzleTemp = 220; bc.nozzleTarget = 220;
+        check(BigCamLogic.temps(bc, 1).startsWith("Buse T2 : 220"), "numéro de buse dans les commandes");
         check("https://www.printables.com/model/1-a".equals(MakerWorldLogic.sharedModelLink("Regarde https://www.printables.com/model/1-a !")), "lien Printables partagé");
         check(!MakerWorldLogic.isMakerWorldModelPage("https://evil.com/printables.com/model/1"), "autre site refusé");
         String f = "https://makerworld.bblmw.com/makerworld/model/x/a%20b.3mf?e=1";

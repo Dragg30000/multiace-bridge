@@ -58,7 +58,8 @@ final class MakerWorldLogic {
                 || lower.endsWith(".makerworld.com")
                 || lower.equals("printables.com") || lower.endsWith(".printables.com")
                 || lower.equals("thingiverse.com") || lower.endsWith(".thingiverse.com")
-                || lower.equals("cults3d.com") || lower.endsWith(".cults3d.com");
+                || lower.equals("cults3d.com") || lower.endsWith(".cults3d.com")
+                || lower.equals("space.snapmaker.com");
     }
 
     /**
@@ -714,7 +715,8 @@ final class MakerWorldLogic {
         return url != null && (url.matches("(?i)https://([a-z0-9-]+\\.)?makerworld\\.com(\\.cn)?/.*models/.*")
                 || url.matches("(?i)https://([a-z0-9-]+\\.)?printables\\.com/(.*/)?model/.*")
                 || url.matches("(?i)https://([a-z0-9-]+\\.)?thingiverse\\.com/thing:.*")
-                || url.matches("(?i)https://([a-z0-9-]+\\.)?cults3d\\.com/.*/(3d-model|modele-3d)/.*"));
+                || url.matches("(?i)https://([a-z0-9-]+\\.)?cults3d\\.com/.*/(3d-model|modele-3d)/.*")
+                || url.matches("(?i)https://space\\.snapmaker\\.com/(.*/)?model/.*"));
     }
 
     /**
@@ -729,7 +731,7 @@ final class MakerWorldLogic {
         if (m.find() && slicerLinkFileUrl(m.group()) != null) {
             return m.group();
         }
-        m = Pattern.compile("(?i)https://[a-z0-9.-]*(?:makerworld\\.com(?:\\.cn)?|printables\\.com|thingiverse\\.com|cults3d\\.com)/[^\\s\"'<>]*").matcher(text);
+        m = Pattern.compile("(?i)https://[a-z0-9.-]*(?:makerworld\\.com(?:\\.cn)?|printables\\.com|thingiverse\\.com|cults3d\\.com|space\\.snapmaker\\.com)/[^\\s\"'<>]*").matcher(text);
         return m.find() ? m.group().replaceAll("[).,;!?]+$", "") : null;
     }
 }
