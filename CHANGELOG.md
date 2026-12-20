@@ -4,6 +4,16 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.71.0 (20/12/2026)
+- **Entretien des têtes** (idée reprise de la carte Home Assistant d'Ironoxx) : la U1 compte elle-même chaque changement de tête réussi ; Bridge lit ces compteurs.
+  - **bouton « Entretien »** dans le panneau, à côté de « Erreurs de la U1 » : pour chaque tête, les changements depuis le dernier entretien sur le seuil de la U1 (25 100 par tête et 100 000 au total, ou ceux réglés dans sa config), en barre verte, orange dès 90 %, rouge à 100 % ; total, relances et erreurs comptées par la U1 ;
+  - **par impression** : le nombre de changements de tête dans le résumé de fin (onglet « U1 ») et dans la fenêtre « Entretien » (8 dernières impressions), compté seulement si OrcaSlicer reste ouvert pendant l'impression ;
+  - **veille** : notification « Entretien des têtes bientôt » à 90 %, « conseillé » à 100 %, une seule fois par palier (case « Me prévenir quand l'entretien approche », cochée par défaut) ;
+  - **« Entretien fait »** (deux clics) : remet à zéro les compteurs d'entretien de la U1 (sa commande RESET_EXTRUDER_MAINTENANCE_COUNT), jamais pendant une impression ;
+  - firmware trop ancien sans ces compteurs : la fenêtre le dit, rien d'autre ne change.
+- Écran « Bienvenue » : la nouveauté annoncée, dans les 7 langues.
+- Tests : entretien_test (36 vérifications, fausse U1), onglet_u1_test, alertes_test, pipeline_test et security_test OK ; fenêtre « Entretien » vue dans Chrome (FR / EN).
+
 ## 0.70.5 (20/12/2026)
 - **Plusieurs OrcaSlicer ouverts en même temps** (par exemple avec le plugin ORCA_PLUS, qui met plusieurs OrcaSlicer en onglets, ou la copie publique et la privée activées ensemble) : chaque OrcaSlicer charge Bridge, et tout partait en double (sons, fenêtres d'alerte, notifications de fin), avec le garde-fou et le séchage long lancés deux fois sur la même U1. Maintenant **une seule fenêtre de Bridge s'en occupe** ; les autres restent utilisables (panneau, fenêtre d'impression, envoi, caméra).
   - si cette fenêtre se ferme (ou plante), une autre prend le relais en quelques secondes ; OrcaSlicer le dit par une notice ;
