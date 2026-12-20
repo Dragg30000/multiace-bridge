@@ -2,7 +2,7 @@
 
 > **multiACE is decay71's project**: his code does all the real work. This plugin is only an interface to it inside OrcaSlicer. All credit goes to him and the multiACE contributors.
 
-> **Requires multiACE (by decay71) on your Snapmaker U1** for the MMUs, the spools and the print window. Tested on **multiACE 1.27b, multiACE+ 1.90, 1.91, 1.94, 1.97 and 1.99**. Without multiACE, Bridge still loads and unloads the heads, prints, and shows the camera, the progress and your recent prints.
+> **Requires multiACE (by decay71) on your Snapmaker U1** for the MMUs, the spools and the print window. Tested on **multiACE 1.27b to 1.99**. Without multiACE, Bridge still loads and unloads the heads, prints, and shows the camera, the progress and your recent prints.
 
 Your whole multiACE **inside OrcaSlicer**: the MMUs (your ACE units) and their spools, drying, the print window and your recent prints, in one interface. No more juggling between Orca, Fluidd and the multiACE web UI.
 
@@ -40,6 +40,10 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 **Since 0.67.10**: drag a filament onto a spool, the **"U1" tab**, Windows notification, top cover fans, MMU / slot, more languages.
 
 ![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
+
+### 🔧 New in 0.71: head maintenance
+
+Head changes **counted by the U1**, per print and in total, with a **reminder**.
 
 ### 📱 New in 0.70.4: an Android app (test)
 
@@ -103,7 +107,7 @@ Orca Cloud's scan flags Bridge because it **runs Python code downloaded from you
 
 ### 🇫🇷 En français
 
-Tout ton multiACE **dans OrcaSlicer**. **Nouveau en 0.69 : une seule interface, simple et complète** : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles (Plateau, Caméra, Bobines, Historique, Séchage, Erreurs) ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre d'impression **« Maintenant | Proposée par la U1 »** ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; bouton **Guide**. Depuis la 0.67.10 : glisser un filament sur une bobine, onglet « U1 », notification Windows, ventilateurs du capot, MMU / slot, espagnol, italien, japonais. « Medium risk » : Bridge exécute le Preflight servi par ta U1 et ne parle qu'à tes U1. Langue : Options → Langue.
+Tout ton multiACE **dans OrcaSlicer**. **Nouveau en 0.69 : une seule interface, simple et complète** : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles (Plateau, Caméra, Bobines, Historique, Séchage, Erreurs) ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre d'impression **« Maintenant | Proposée par la U1 »** ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; bouton **Guide**. Nouveau en 0.71 : **entretien des têtes**. « Medium risk » : Bridge exécute le Preflight servi par ta U1 et ne parle qu'à tes U1. Langue : Options → Langue.
 
 ### Requirements
 
