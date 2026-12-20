@@ -4,6 +4,15 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.70.5 (20/12/2026)
+- **Plusieurs OrcaSlicer ouverts en même temps** (par exemple avec le plugin ORCA_PLUS, qui met plusieurs OrcaSlicer en onglets, ou la copie publique et la privée activées ensemble) : chaque OrcaSlicer charge Bridge, et tout partait en double (sons, fenêtres d'alerte, notifications de fin), avec le garde-fou et le séchage long lancés deux fois sur la même U1. Maintenant **une seule fenêtre de Bridge s'en occupe** ; les autres restent utilisables (panneau, fenêtre d'impression, envoi, caméra).
+  - si cette fenêtre se ferme (ou plante), une autre prend le relais en quelques secondes ; OrcaSlicer le dit par une notice ;
+  - un séchage long lancé ou arrêté dans une fenêtre est vu par les autres ;
+  - « Écouter » et les essais de son marchent dans toutes les fenêtres ;
+  - si Bridge ne peut pas savoir (dossier de réglages illisible), il fait comme avant.
+- Écran « Bienvenue » : la nouveauté annoncée, dans les 7 langues.
+- Tests : 92 suites OK (nouvelle : une_copie_test, deux copies de Bridge et un OrcaSlicer qui plante, en simulation).
+
 ## 0.70.4 (19/12/2026)
 - **Le G-code ne reste plus sur le PC après l'envoi** (demande d'un utilisateur sur Orca Cloud) :
   - toujours : les fichiers de travail de Bridge (le G-code préparé pour la U1) sont effacés dès que l'envoi a réussi ; la copie faite pour la fenêtre « U1 sans multiACE » est effacée quand la fenêtre se ferme ;
