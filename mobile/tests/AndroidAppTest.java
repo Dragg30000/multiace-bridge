@@ -27,6 +27,7 @@ public final class AndroidAppTest {
         printPrefs();
         toolChanges();
         launchMapping();
+        spoolShortage();
         smartSearch();
         slicerLinks();
         System.out.println(checks + " vérifications, " + failures + " échec(s)");
@@ -160,6 +161,12 @@ public final class AndroidAppTest {
         check(noir != null && !noir.inAce() && noir.paMatrix.isEmpty(), "bobine en stock, PA invalides ignorés");
         check(vert != null && vert.aceIndex == 0 && vert.slotIndex == 1 && vert.weightGrams == 95, "bobine sur ACE 1 voie 2");
         check(AceStateParser.parse("{\"aces\":[]}").spools == null, "pas de table : null");
+    }
+
+    static void spoolShortage() {
+        MakerWorldLogic.GcodeSummary g = MakerWorldLogic.analyzeGcode("; filament used [g] = 12.5, 0, 140.2\n");
+        check(g.gramsPerFilament.size() == 3 && Math.abs(g.gramsPerFilament.get(2) - 140.2) < 0.01, "grammes par filament");
+        check(SpoolsLogic.shortages(null, null, g.gramsPerFilament).isEmpty(), "sans état : pas d'alerte");
     }
 
     static void launchMapping() {

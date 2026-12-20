@@ -2029,6 +2029,9 @@ final class MakerWorldView extends ScrollView {
             summary.setTextSize(13);
             summary.setPadding(0, dp(6), 0, 0);
             step3.addView(summary);
+            for (String shortage : spoolShortages()) {
+                step3.addView(banner("⚠️", shortage, COLOR_AMBER), topMargin(matchWrap(), 8));
+            }
             if (selectedGcode.filamentCount > 4) {
                 step3.addView(banner("🔀", I18n.t("Plus de 4 filaments : envoie-le en attente, puis prépare les bobines dans MultiACE (Preflight)."), COLOR_AMBER), topMargin(matchWrap(), 8));
             }
@@ -2215,6 +2218,19 @@ final class MakerWorldView extends ScrollView {
         detailBox.addView(step3, topMargin(matchWrap(), 10));
     }
 
+    /** Bobines qui ne suffiront pas pour ce G-code (poids de « Mes bobines »). */
+    private List<String> spoolShortages() {
+        if (aceStateJson == null || selectedGcode == null) {
+            return new ArrayList<>();
+        }
+        try {
+            return SpoolsLogic.shortages(AceStateParser.parse(aceStateJson),
+                    gcodeWantedHeads, selectedGcode.gramsPerFilament);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+    }
+
     /** Résumé filament → tête → bobine, pour la confirmation. */
     private String gcodeAssignmentSummary() {
         if (gcodeWantedHeads == null || gcodeWantedHeads.length == 0) {
@@ -2273,6 +2289,9 @@ final class MakerWorldView extends ScrollView {
         if (!assignment.isEmpty()) {
             message.append(I18n.t("\n\nCouleurs avant impression :\n"))
                     .append(assignment);
+        }
+        for (String shortage : spoolShortages()) {
+            message.append("\n\n⚠️ ").append(shortage);
         }
         message.append(I18n.t("\n\nPlateau libre et propre ? L’imprimante démarrera immédiatement. Surveille la première couche."));
         new AlertDialog.Builder(getContext())

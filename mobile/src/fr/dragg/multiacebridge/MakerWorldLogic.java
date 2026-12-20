@@ -2,6 +2,7 @@ package fr.dragg.multiacebridge;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -260,6 +261,8 @@ final class MakerWorldLogic {
         double filamentMm;
         double filamentGrams;
         int filamentCount;
+        /** Grammes par filament (« filament used [g] = a, b, … »), vide si absent. */
+        final List<Double> gramsPerFilament = new ArrayList<>();
 
         String summaryText() {
             if (!ok) {
@@ -365,6 +368,12 @@ final class MakerWorldLogic {
             if (grams) {
                 if (summary.filamentGrams <= 0) {
                     summary.filamentGrams = sum;
+                }
+                if (summary.gramsPerFilament.isEmpty()) {
+                    for (String part : used.group(2).split(",")) {
+                        Double value = parseNumber(part);
+                        summary.gramsPerFilament.add(value == null ? 0.0 : value);
+                    }
                 }
             } else if (summary.filamentMm <= 0) {
                 summary.filamentMm = sum;

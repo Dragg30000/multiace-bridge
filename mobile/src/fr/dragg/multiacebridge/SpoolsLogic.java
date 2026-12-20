@@ -393,6 +393,138 @@ final class SpoolsLogic {
         return out;
     }
 
+    // ------------------------------------ Bobine qui ne suffit pas (lancement)
+
+    /** Grammes restants de la bobine qui alimente cette tête ; NaN si inconnus. */
+    static double headRemainingGrams(AceStateParser.State st, int head) {
+        if (st == null) {
+            return Double.NaN;
+        }
+        AceStateParser.Toolhead th = st.toolheadAt(head);
+        if (th == null || th.sourceAce < 0 || th.sourceSlot < 0) {
+            return Double.NaN;
+        }
+        for (AceStateParser.AceUnit ace : st.aces) {
+            for (AceStateParser.Slot sl : ace.slots) {
+                if (sl.aceIndex != th.sourceAce || sl.slotIndex != th.sourceSlot) {
+                    continue;
+                }
+                if (!Double.isNaN(sl.remainingGrams)) {
+                    return sl.remainingGrams;
+                }
+                if (st.spools != null && !sl.spoolId.isEmpty()) {
+                    for (AceStateParser.Spool sp : st.spools) {
+                        if (sp.id.equals(sl.spoolId)) {
+                            return sp.weightGrams;
+                        }
+                    }
+                }
+            }
+        }
+        return Double.NaN;
+    }
+
+    /**
+     * Têtes dont la bobine ne suffit pas pour ce G-code (idée de la carte
+     * Home Assistant Ironoxx/ha-snapmaker-u1-card, MIT), avec une bobine de
+     * rechange proposée dans « Mes bobines ». La consommation, elle, est
+     * déjà comptée par multiACE (et poussée vers Spoolman s'il est lié).
+     */
+    static List<String> shortages(AceStateParser.State st, int[] wantedHeads, List<Double> grams) {
+        List<String> out = new ArrayList<>();
+        if (st == null || grams == null || grams.isEmpty()) {
+            return out;
+        }
+        double[] need = new double[4];
+        String[] material = {"", "", "", ""};
+        for (int f = 0; f < grams.size(); f++) {
+            Double g = grams.get(f);
+            if (g == null || g <= 0) {
+                continue;
+            }
+            int h = wantedHeads != null && f < wantedHeads.length ? wantedHeads[f] : f;
+            if (h < 0 || h > 3) {
+                continue;
+            }
+            need[h] += g;
+        }
+        for (int h = 0; h < 4; h++) {
+            if (need[h] <= 0) {
+                continue;
+            }
+            double left = headRemainingGrams(st, h);
+            if (Double.isNaN(left) || left >= need[h]) {
+                continue;
+            }
+            AceStateParser.Toolhead th = st.toolheadAt(h);
+            if (th != null) {
+                material[h] = th.material;
+            }
+            StringBuilder line = new StringBuilder("T").append(h + 1)
+                    .append(I18n.t(" : il faut ")).append(Math.round(need[h]))
+                    .append(I18n.t(" g, la bobine n'en a plus que ")).append(Math.round(Math.max(0, left))).append(" g.");
+            AceStateParser.Spool spare = spareSpool(st, th, need[h]);
+            if (spare != null) {
+                line.append(I18n.t(" Rechange : ")).append(spoolTitle(spare))
+                        .append(" (").append(placeText(spare)).append(", ")
+                        .append(Math.round(spare.weightGrams)).append(" g).");
+            }
+            out.add(line.toString());
+        }
+        return out;
+    }
+
+    private static AceStateParser.Spool spareSpool(AceStateParser.State st, AceStateParser.Toolhead th, double need) {
+        if (st.spools == null || th == null) {
+            return null;
+        }
+        AceStateParser.Spool best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (AceStateParser.Spool sp : st.spools) {
+            if (Double.isNaN(sp.weightGrams) || sp.weightGrams < need) {
+                continue;
+            }
+            if (sp.inAce() && sp.aceIndex == th.sourceAce && sp.slotIndex == th.sourceSlot) {
+                continue;
+            }
+            if (!th.material.isEmpty() && !ColorAssignmentLogic.materialsMatch(th.material, sp.material)) {
+                continue;
+            }
+            List<String> c = new ArrayList<>();
+            c.add(sp.color);
+            List<String> m = new ArrayList<>();
+            m.add(sp.material);
+            double score = MakerWorldLogic.nearestSpoolIndex(th.color, th.material, c, m) == 0
+                    ? colorDistance(th.color, sp.color) : Double.MAX_VALUE / 2;
+            if (score < bestScore) {
+                bestScore = score;
+                best = sp;
+            }
+        }
+        return best;
+    }
+
+    private static double colorDistance(String a, String b) {
+        try {
+            int x = Integer.parseInt(a.replace("#", ""), 16);
+            int y = Integer.parseInt(b.replace("#", ""), 16);
+            int dr = ((x >> 16) & 255) - ((y >> 16) & 255);
+            int dg = ((x >> 8) & 255) - ((y >> 8) & 255);
+            int db = (x & 255) - (y & 255);
+            return Math.sqrt(dr * dr + dg * dg + db * db);
+        } catch (Exception e) {
+            return 1000;
+        }
+    }
+
+    private static String spoolTitle(AceStateParser.Spool sp) {
+        String t = (sp.material + " " + sp.vendor).trim();
+        if (!sp.name.isEmpty()) {
+            t = sp.name;
+        }
+        return t.isEmpty() ? "#" + sp.id : t;
+    }
+
     /** Où est la bobine : « ACE 2, slot 1 », « chargeur T3 » ou « en stock ». */
     static String placeText(AceStateParser.Spool sp) {
         if (sp.inAce()) {
