@@ -186,8 +186,8 @@ final class MaintenanceStore {
                         .append(")");
             }
             text.append(I18n.t("\nPlus → Entretien, bouton « Fait » quand c'est fait."));
-            Notification notification = new Notification.Builder(
-                    context, PrintMonitorService.CHANNEL_EVENTS)
+            Notification notification = AppBadge.counted(new Notification.Builder(
+                    context, PrintMonitorService.CHANNEL_EVENTS))
                     .setSmallIcon(R.drawable.ic_nav_home)
                     .setContentTitle(due.size() == 1
                             ? I18n.t("Entretien à faire") : I18n.t("Entretiens à faire"))

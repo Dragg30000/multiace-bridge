@@ -72,6 +72,19 @@ final class BigCamView extends ScrollView {
     private boolean shotInFlight;
     private long cancelArmedUntil;
     private int generation;
+    private Bitmap lastBitmap;
+    // Plein écran paysage (comme la fenêtre caméra de Bridge).
+    private BigCamFullscreen fullscreen;
+    private PrinterStatus lastProgress;
+    private String metadataFile;
+    private double metadataEstimate = -1;
+    private boolean progressInFlight;
+    private LinearLayout controlsParent;
+    /** Appelé à la fermeture du plein écran (retour à l'écran d'où il a été ouvert). */
+    Runnable onFullscreenClosed;
+    private int controlsIndex;
+    private String lastAceJson;
+    private long aceAt;
 
     private final Runnable shotTick = new Runnable() {
         @Override public void run() {
@@ -86,6 +99,9 @@ final class BigCamView extends ScrollView {
         @Override public void run() {
             if (running) {
                 fetchControl();
+                if (fullscreen != null && fullscreen.isOpen()) {
+                    fetchProgress();
+                }
                 handler.postDelayed(this, 2000);
             }
         }
@@ -124,6 +140,15 @@ final class BigCamView extends ScrollView {
         content.addView(image, ip);
         camError = small("", AMBER);
         content.addView(camError);
+
+        // Plein écran paysage, infos par-dessus, ✕ pour revenir.
+        Button full = button(I18n.t("⛶ Plein écran (paysage)"), true);
+        content.addView(full, fullWidth(8));
+        OnClickListener openFull = new OnClickListener() {
+            @Override public void onClick(View v) { openFullscreen(); }
+        };
+        full.setOnClickListener(openFull);
+        image.setOnClickListener(openFull);
 
         temps = small("", COLOR_MUTED);
         temps.setTextSize(13);
@@ -292,10 +317,17 @@ final class BigCamView extends ScrollView {
                             return;
                         }
                         if (result != null) {
+                            lastBitmap = result;
                             image.setImageBitmap(result);
                             camError.setText("");
+                            if (fullscreen != null) {
+                                fullscreen.setImage(result);
+                            }
                         } else {
                             camError.setText(I18n.t("Caméra indisponible pour le moment. Nouvel essai automatique."));
+                            if (fullscreen != null) {
+                                fullscreen.setCameraError(I18n.t("Caméra indisponible pour le moment. Nouvel essai automatique."));
+                            }
                         }
                     }
                 });
@@ -411,6 +443,164 @@ final class BigCamView extends ScrollView {
             setSlider("fan", c.fan, false);
             zText.setText(I18n.t("décalage total\n") + BigCamLogic.zText(z));
         }
+        renderFullscreen();
+    }
+
+    private void renderFullscreen() {
+        if (fullscreen == null || !fullscreen.isOpen()) {
+            return;
+        }
+        BigCamLogic.Control c = control;
+        boolean printing = c != null && c.printing();
+        boolean paused = c != null && "paused".equals(c.state);
+        boolean hasLight = c != null && !Double.isNaN(c.light);
+        fullscreen.setControl(chip.getText().toString(), paused ? AMBER : TEAL, printing,
+                c == null ? "" : BigCamLogic.temps(c),
+                hasLight, hasLight && c.light > 0,
+                hasLight && !c.lightLocked() && !busy("light"));
+        fullscreen.setProgress(lastProgress);
+    }
+
+    /** Ouvre la caméra en plein écran paysage. */
+    void openFullscreen() {
+        if (!(getContext() instanceof android.app.Activity)) {
+            return;
+        }
+        if (fullscreen == null) {
+            fullscreen = new BigCamFullscreen((android.app.Activity) getContext(),
+                    new BigCamFullscreen.Listener() {
+                        @Override public void onLightToggle() {
+                            if (control != null && !Double.isNaN(control.light)
+                                    && !control.lightLocked() && !busy("light")) {
+                                send("light", control.light > 0 ? 0 : 100);
+                            }
+                        }
+                        @Override public void onClosed(View panel) {
+                            // Commandes rendues à la caméra en grand, à leur place.
+                            if (panel != null && panel.getParent() == null && controlsParent != null) {
+                                controlsParent.addView(panel, Math.min(controlsIndex, controlsParent.getChildCount()));
+                            }
+                            if (onFullscreenClosed != null) {
+                                onFullscreenClosed.run();
+                            }
+                        }
+                    });
+        }
+        // Commandes de la caméra en grand prêtées au panneau de droite.
+        controlsParent = (LinearLayout) controls.getParent();
+        View panel = null;
+        if (controlsParent != null) {
+            controlsIndex = controlsParent.indexOfChild(controls);
+            controlsParent.removeView(controls);
+            controls.setVisibility(VISIBLE);
+            panel = controls;
+        }
+        fullscreen.open(lastBitmap, panel);
+        renderFullscreen();
+        fetchProgress();
+    }
+
+    /** Retour Android : ferme le plein écran s'il est ouvert. */
+    boolean closeFullscreen() {
+        return fullscreen != null && fullscreen.close();
+    }
+
+    /**
+     * Avancement pour le plein écran (Moonraker, comme l'Accueil) :
+     * progression, couches, restant ancré sur l'estimation du slicer
+     * (métadonnées lues une fois par fichier).
+     */
+    private void fetchProgress() {
+        final String url = serverUrl;
+        if (url == null || progressInFlight) {
+            return;
+        }
+        progressInFlight = true;
+        final int gen = generation;
+        final PrinterStatus previous = lastProgress;
+        final String knownFile = metadataFile;
+        final double knownEstimate = metadataEstimate;
+        final String knownAce = lastAceJson;
+        final long knownAceAt = aceAt;
+        new Thread(new Runnable() {
+            @Override public void run() {
+                PrinterStatus st = null;
+                String aceJson = knownAce;
+                long aceFetchedAt = knownAceAt;
+                String file = knownFile;
+                double estimate = knownEstimate;
+                try {
+                    st = PrinterStatus.fromMoonrakerJson(SpoolsView.httpGet(
+                            ServerConfig.originOf(url) + "/printer/objects/query?"
+                                    + "print_stats=state,filename,print_duration,total_duration,info"
+                                    + "&display_status=progress&virtual_sdcard=progress"
+                                    + "&toolhead=extruder"
+                                    + "&extruder=temperature,target&extruder1=temperature,target"
+                                    + "&extruder2=temperature,target&extruder3=temperature,target"
+                                    + "&print_task_config=filament_exist,filament_type,filament_sub_type,"
+                                    + "filament_vendor,filament_color_rgba,filament_official"));
+                    long now = System.currentTimeMillis();
+                    // État multiACE (têtes, MMU, grammes) relu toutes les 5 s.
+                    if (aceJson == null || now - aceFetchedAt >= 5000) {
+                        try {
+                            String fresh = SpoolsView.httpGet(AceStateParser.cacheBusted(
+                                    ServerConfig.multiaceStateUrl(url), now));
+                            if (AceStateParser.parse(fresh).hasData()) {
+                                aceJson = fresh;
+                            }
+                        } catch (Exception ignored) {
+                            // Pas de multiACE : cartes depuis l'écran de la U1 seul.
+                        }
+                        aceFetchedAt = now;
+                    }
+                    if (aceJson != null) {
+                        st.mergeAceStateJson(aceJson);
+                    }
+                    st.receivedAtMillis = now;
+                    if (st.isActiveJob() && !st.filename.isEmpty()) {
+                        if (!st.filename.equals(file)) {
+                            file = st.filename;
+                            try {
+                                estimate = PrinterStatus.parseEstimatedTimeJson(SpoolsView.httpGet(
+                                        ServerConfig.fileMetadataUrl(url, st.filename)));
+                            } catch (Exception ignored) {
+                                estimate = -1;
+                            }
+                        }
+                        st.estimatedTimeSeconds = estimate;
+                    }
+                    st.anchorRemainingFrom(previous, now);
+                } catch (Exception ignored) {
+                    st = null;
+                }
+                final PrinterStatus result = st;
+                final String rf = file;
+                final double re = estimate;
+                final String ra = aceJson;
+                final long raAt = aceFetchedAt;
+                final AceStateParser.State aceState = aceJson == null ? null : AceStateParser.parse(aceJson);
+                final java.util.List<BigCamLogic.HeadCard> cards = BigCamLogic.headCards(st, aceState);
+                handler.post(new Runnable() {
+                    @Override public void run() {
+                        progressInFlight = false;
+                        if (gen != generation) {
+                            return;
+                        }
+                        if (result != null) {
+                            lastProgress = result;
+                            metadataFile = rf;
+                            metadataEstimate = re;
+                        }
+                        lastAceJson = ra;
+                        aceAt = raAt;
+                        if (fullscreen != null) {
+                            fullscreen.setHeads(cards);
+                        }
+                        renderFullscreen();
+                    }
+                });
+            }
+        }, "bigcam-progress").start();
     }
 
     private boolean busy(String verb) {

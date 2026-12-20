@@ -217,6 +217,157 @@ final class BigCamLogic {
         return t;
     }
 
+    /**
+     * Ligne d'avancement du plein écran : « 37 % · couche 120 / 300 ·
+     * reste 1 h 05 · fin vers 10:42 » (parties absentes omises), ou null
+     * sans impression en cours.
+     */
+    static String progressLine(PrinterStatus s, long nowMillis) {
+        if (s == null || !s.isActiveJob()) {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        if (s.isPaused()) {
+            sb.append(I18n.t("En pause"));
+        }
+        double p = s.progressAt(nowMillis);
+        if (p >= 0) {
+            sb.append(sb.length() > 0 ? " · " : "")
+                    .append(Math.round(Math.max(0, Math.min(1, p)) * 100)).append(" %");
+        }
+        if (s.currentLayer >= 0 && s.totalLayer > 0) {
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("couche")).append(' ')
+                    .append(s.currentLayer).append(" / ").append(s.totalLayer);
+        }
+        double rem = s.remainingSecondsAt(nowMillis);
+        if (rem >= 0) {
+            sb.append(sb.length() > 0 ? " · " : "").append(I18n.t("reste "))
+                    .append(PrinterStatus.formatDuration(rem))
+                    .append(" · ").append(I18n.t("fin vers ")).append(s.estimatedFinishClock(nowMillis));
+        }
+        if (!s.filename.isEmpty()) {
+            String name = s.filename;
+            int slash = name.lastIndexOf('/');
+            if (slash >= 0) {
+                name = name.substring(slash + 1);
+            }
+            sb.append(sb.length() > 0 ? " · " : "").append(name);
+        }
+        return sb.toString();
+    }
+
+    /** Une carte de tête du plein écran (comme l'onglet U1 de Bridge). */
+    static final class HeadCard {
+        String title = "";        // « T1 »
+        String temp = "";         // « 21 °C »
+        String color = "";        // « #RRGGBB » ou ""
+        String name = "";         // « Orange · PLA »
+        String source = "";       // « Anycubic · MMU 1 · slot 1 »
+        String spool = "";        // « PLA GOLD · 341 g restants »
+        double fraction = Double.NaN; // reste de la bobine 0..1, NaN inconnu
+        boolean active;
+        boolean empty;
+    }
+
+    /**
+     * Cartes T1-T4 : couleur, matière, marque, MMU/emplacement, bobine et
+     * grammes restants (état multiACE), température de la buse (Moonraker).
+     * Chaque source peut manquer : on affiche ce qu'on a.
+     */
+    static java.util.List<HeadCard> headCards(PrinterStatus moon, AceStateParser.State ace) {
+        java.util.List<HeadCard> cards = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            HeadCard c = new HeadCard();
+            c.title = "T" + (i + 1);
+            PrinterStatus.Toolhead pt = moon != null && i < moon.toolheads.size()
+                    ? moon.toolheads.get(i) : null;
+            AceStateParser.Toolhead at = ace != null ? ace.toolheadAt(i) : null;
+            if (pt != null) {
+                c.temp = Double.isNaN(pt.temperature) ? "" : deg(pt.temperature) + " °C";
+                c.color = pt.color;
+            }
+            c.active = moon != null && moon.activeToolhead == i;
+            String material = pt != null ? pt.material : "";
+            String brand = pt != null ? pt.vendor : "";
+            AceStateParser.Slot slot = null;
+            if (at != null) {
+                if (!at.color.isEmpty()) {
+                    c.color = at.color;
+                }
+                if (!at.material.isEmpty()) {
+                    material = at.material;
+                }
+                if (!at.brand.isEmpty()) {
+                    brand = at.brand;
+                }
+                slot = AceStateParser.findSlot(ace, at.sourceAce, at.sourceSlot);
+            }
+            if (slot != null) {
+                if (c.color.isEmpty()) {
+                    c.color = slot.color;
+                }
+                if (material.isEmpty()) {
+                    material = slot.material;
+                }
+                if (brand.isEmpty()) {
+                    brand = slot.brand;
+                }
+            }
+            if (c.color.isEmpty() && material.isEmpty() && ace != null && i < 4
+                    && !ace.manualMaterial[i].isEmpty()) {
+                material = ace.manualMaterial[i];
+                c.color = ace.manualColor[i];
+            }
+            String colorName = BridgeColors.name(c.color);
+            c.name = join(" · ", colorName, material);
+            c.empty = c.name.isEmpty() || (pt != null && pt.loadedKnown && !pt.loaded && !pt.aceFed)
+                    || (at != null && at.loadedKnown && !at.loaded);
+            if (c.empty && c.name.isEmpty()) {
+                c.name = I18n.t("vide");
+            }
+            String where = "";
+            if (at != null && at.sourceAce >= 0 && at.sourceSlot >= 0) {
+                where = "MMU " + ace.displayIndex(at.sourceAce) + " · slot " + ace.displayIndex(at.sourceSlot);
+            }
+            c.source = join(" · ", brand, where);
+            String spoolName = "";
+            double grams = slot != null ? slot.remainingGrams : Double.NaN;
+            double initial = Double.NaN;
+            if (slot != null && !slot.spoolId.isEmpty() && ace.spools != null) {
+                for (AceStateParser.Spool sp : ace.spools) {
+                    if (slot.spoolId.equals(sp.id)) {
+                        spoolName = sp.name;
+                        if (Double.isNaN(grams)) {
+                            grams = sp.weightGrams;
+                        }
+                        initial = sp.initialGrams;
+                        break;
+                    }
+                }
+            }
+            c.spool = join(" · ", spoolName,
+                    Double.isNaN(grams) ? "" : Math.round(grams) + " " + I18n.t("g restants"));
+            if (slot != null && !Double.isNaN(slot.remainingPercent)) {
+                c.fraction = Math.max(0, Math.min(1, slot.remainingPercent / 100.0));
+            } else if (!Double.isNaN(grams) && !Double.isNaN(initial) && initial > 0) {
+                c.fraction = Math.max(0, Math.min(1, grams / initial));
+            } else if (!Double.isNaN(grams)) {
+                c.fraction = Math.max(0, Math.min(1, grams / 1000.0));
+            }
+            cards.add(c);
+        }
+        return cards;
+    }
+
+    private static String join(String sep, String a, String b) {
+        a = a == null ? "" : a.trim();
+        b = b == null ? "" : b.trim();
+        if (a.isEmpty()) {
+            return b;
+        }
+        return b.isEmpty() ? a : a + sep + b;
+    }
+
     private static String deg(double v) {
         return Double.isNaN(v) ? "–" : String.valueOf(Math.round(v));
     }

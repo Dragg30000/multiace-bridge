@@ -420,8 +420,8 @@ final class TimelapseManager {
                             | PendingIntent.FLAG_IMMUTABLE);
             String text = session.displayTitle()
                     + I18n.t(" · vidéo dans la galerie (Movies/Bridge Mobile) et dans Plus → Photos et timelapses.");
-            Notification notification = new Notification.Builder(
-                    context, PrintMonitorService.CHANNEL_EVENTS)
+            Notification notification = AppBadge.counted(new Notification.Builder(
+                    context, PrintMonitorService.CHANNEL_EVENTS))
                     .setSmallIcon(R.drawable.ic_nav_camera)
                     .setContentTitle(I18n.t("Timelapse prêt"))
                     .setContentText(text)

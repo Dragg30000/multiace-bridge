@@ -553,7 +553,7 @@ public class PrintMonitorService extends Service {
                 return;
             }
         }
-        Notification notification = new Notification.Builder(this, CHANNEL_EVENTS)
+        Notification notification = AppBadge.counted(new Notification.Builder(this, CHANNEL_EVENTS))
                 .setSmallIcon(R.drawable.ic_nav_home)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -580,7 +580,7 @@ public class PrintMonitorService extends Service {
         int code = 7000 + Math.abs(key % 1000);
         PendingIntent pi = PendingIntent.getActivity(c, code, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification n = new Notification.Builder(c, CHANNEL_ALERTS)
+        Notification n = AppBadge.counted(new Notification.Builder(c, CHANNEL_ALERTS))
                 .setSmallIcon(R.drawable.ic_nav_home)
                 .setContentTitle(title)
                 .setContentText(text)
@@ -698,6 +698,10 @@ public class PrintMonitorService extends Service {
         alerts.setDescription(I18n.t("Fenêtre d'alerte au premier plan : pause, erreur (et fin si tu le demandes). Le son est celui choisi dans Réglages → Alertes et sons."));
         alerts.setSound(null, null);   // l'appli joue elle-même le son choisi
         alerts.enableVibration(true);
+        // Compteur sur l'icône de l'appli (vaut pour les canaux créés à neuf ;
+        // c'est déjà le réglage par défaut d'Android).
+        events.setShowBadge(true);
+        alerts.setShowBadge(true);
         manager.createNotificationChannels(Arrays.asList(monitor, events, alerts));
     }
 

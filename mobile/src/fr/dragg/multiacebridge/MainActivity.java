@@ -134,6 +134,10 @@ public class MainActivity extends Activity {
     private long lastAceFetchAt;
     private long aceFetchIntervalMs;
     private volatile String lastAceStateJson;
+    // Capot multiACE (repli température de chambre, ticket 62).
+    private volatile BigCamLogic.Control lastEnclosureControl;
+    private long lastEnclosureFetchAt;
+    private long enclosureFetchIntervalMs;
     private boolean toolheadCommandInFlight;
     private long lastToolheadTapAt;
     private boolean cameraUseFallback;
@@ -230,7 +234,7 @@ public class MainActivity extends Activity {
         configureWebView();
         if (openCameraWhenReady) {
             openCameraWhenReady = false;
-            goCamera();
+            goBigCamFullscreen();
         } else {
             goHome();
         }
@@ -247,7 +251,7 @@ public class MainActivity extends Activity {
                 && intent.getBooleanExtra(ServerConfig.EXTRA_OPEN_CAMERA, false)) {
             // Tap sur le widget alors que l'application est déjà ouverte.
             if (serverUrl != null && webView != null) {
-                goCamera();
+                goBigCamFullscreen();
             } else {
                 openCameraWhenReady = true;
             }
@@ -302,6 +306,18 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         updateProfileButton();
+        // Raccourci vers l'écran de la U1 (au lieu du miroir permanent
+        // de l'Accueil), à côté de ↻.
+        android.widget.ImageView screenButton = new android.widget.ImageView(this);
+        screenButton.setImageResource(R.drawable.ic_nav_screen);
+        screenButton.setColorFilter(COLOR_MUTED);
+        screenButton.setContentDescription(I18n.t("Écran de la U1"));
+        screenButton.setPadding(dp(12), dp(4), dp(4), dp(4));
+        screenButton.setClickable(true);
+        screenButton.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { goScreen(); }
+        });
+        header.addView(screenButton, new LinearLayout.LayoutParams(dp(40), dp(32)));
         TextView refreshButton = new TextView(this);
         refreshButton.setText("\u21BB");
         refreshButton.setTextColor(COLOR_MUTED);
@@ -383,7 +399,7 @@ public class MainActivity extends Activity {
 
         dashboardView = new DashboardView(this);
         dashboardView.setListener(new DashboardView.Listener() {
-            @Override public void onCameraTap() { goCamera(); }
+            @Override public void onCameraTap() { goBigCamFullscreen(); }
             @Override public void onPhotoTap() { takePhoto(); }
             @Override public void onCommand(String action) { handleCommand(action); }
             @Override public void onToolheadTap(int head) { showToolheadPanel(head); }
@@ -1369,8 +1385,33 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Caméra plein écran paysage avec les infos (cartes T1-T4, commandes,
+     * avancement) et le zoom, comme l'onglet U1 de Bridge : ouverte par la
+     * carte caméra de l'Accueil et le widget. La ✕ ou le retour ramène à
+     * l'écran d'avant.
+     */
+    private void goBigCamFullscreen() {
+        if (serverUrl == null) {
+            return;
+        }
+        final int back = currentTab == TAB_BIGCAM || currentTab == TAB_CAMERA ? TAB_HOME : currentTab;
+        bigCamView.setServerUrl(serverUrl);
+        showTab(TAB_BIGCAM);
+        bigCamView.onFullscreenClosed = new Runnable() {
+            @Override public void run() {
+                bigCamView.onFullscreenClosed = null;
+                if (currentTab == TAB_BIGCAM) {
+                    showTab(back);
+                }
+            }
+        };
+        bigCamView.openFullscreen();
+    }
+
     private void goBigCam() {
         if (serverUrl != null) {
+            bigCamView.onFullscreenClosed = null;
             bigCamView.setServerUrl(serverUrl);
             showTab(TAB_BIGCAM);
         }
@@ -1607,6 +1648,9 @@ public class MainActivity extends Activity {
     private void showTab(int tab) {
         int previous = currentTab;
         currentTab = tab;
+        if (tab != TAB_BIGCAM && bigCamView != null) {
+            bigCamView.closeFullscreen();
+        }
         // Barre du bas v9.8 : Accueil/Fichiers/MultiACE/Trancher/Plus.
         // Les écrans de Plus allument « Plus », la caméra plein
         // écran garde l'Accueil allumé (NavigationLogic).
@@ -1674,7 +1718,8 @@ public class MainActivity extends Activity {
         if (homeVisible) {
             startDashboardPolling();
             startHomeCamera();
-            dashboardView.mirrorView().start();
+            // Écran miroir retiré de l'Accueil : bouton écran de l'en-tête.
+            dashboardView.mirrorView().stop();
             dashboardView.startTicker();
         } else {
             stopDashboardPolling();
@@ -1768,7 +1813,6 @@ public class MainActivity extends Activity {
             // ↻ recharge toujours le WebRTC de l'Accueil en premier,
             // y compris depuis le repli snapshot temporaire.
             startHomeCamera(true);
-            dashboardView.mirrorView().retry();
         } else if (currentTab == TAB_SCREEN) {
             screenView.retry();
         } else if (currentTab == TAB_FILES) {
@@ -2163,6 +2207,7 @@ public class MainActivity extends Activity {
                 status.mergeAceStateJson(lastAceStateJson);
             }
             applyDeclaredToStatus(status);
+            applyEnclosureFallback(status);
             postStatus(generation, status);
             // État MultiACE lu depuis l'Accueil dès l'ouverture, sans
             // passer par l'onglet et sans dépendre de la découverte
@@ -2190,6 +2235,7 @@ public class MainActivity extends Activity {
                         if (aceChanged) {
                             status.mergeAceStateJson(lastAceStateJson);
                             applyDeclaredToStatus(status);
+                            applyEnclosureFallback(status);
                             postStatus(generation, status);
                         }
                     } else {
@@ -2225,6 +2271,38 @@ public class MainActivity extends Activity {
             });
             return false;
         }
+    }
+
+    /**
+     * Température de chambre de secours : sans capteur Klipper, celle
+     * du capot lue chez multiACE 1.90+ (/multiace/api/print-control),
+     * comme la grande caméra et Bridge. Relue au plus toutes les 10 s ;
+     * 404 (multiACE ancien ou absent) : nouvel essai après 60 s.
+     * Ne lève jamais : sans réponse, la case Chambre reste masquée.
+     */
+    private void applyEnclosureFallback(PrinterStatus status) {
+        if (status.hasChamber) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastEnclosureFetchAt >= enclosureFetchIntervalMs) {
+            lastEnclosureFetchAt = now;
+            try {
+                BigCamLogic.Control control = BigCamLogic.parseControl(
+                        httpGetText(ServerConfig.originOf(serverUrl)
+                                + "/multiace/api/print-control", true));
+                lastEnclosureControl = control.ok ? control : null;
+                enclosureFetchIntervalMs = 10000;
+            } catch (Exception e) {
+                String message = e.getMessage() == null ? "" : e.getMessage();
+                enclosureFetchIntervalMs = message.contains("HTTP 404")
+                        ? 60000 : 10000;
+                if (message.contains("HTTP 404")) {
+                    lastEnclosureControl = null;
+                }
+            }
+        }
+        status.applyEnclosureControl(lastEnclosureControl);
     }
 
     /**
@@ -4680,6 +4758,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (bigCamView != null && bigCamView.closeFullscreen()) {
+            // Caméra en grand plein écran paysage : retour = ✕.
+            return;
+        }
         if (currentTab == TAB_CAMERA) {
             // Caméra plein écran : retour à l'onglet précédent.
             showTab(tabBeforeCamera == TAB_CAMERA ? TAB_HOME : tabBeforeCamera);
@@ -4721,6 +4803,8 @@ public class MainActivity extends Activity {
         super.onResume();
         activityResumed = true;
         sForeground = true;
+        // Appli ouverte : notifications vues, compteur de l'icône à zéro.
+        AppBadge.clear(this);
         // Retour des réglages « sources inconnues » (v9.5) :
         // lancer l'installation de la mise à jour téléchargée.
         AppUpdateManager.maybeInstallPending(this);

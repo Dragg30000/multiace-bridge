@@ -299,8 +299,8 @@ final class FirmwareUpdateManager {
                     NOTIFICATION_ID, intent,
                     PendingIntent.FLAG_UPDATE_CURRENT
                             | PendingIntent.FLAG_IMMUTABLE);
-            Notification notification = new Notification.Builder(
-                    context, PrintMonitorService.CHANNEL_EVENTS)
+            Notification notification = AppBadge.counted(new Notification.Builder(
+                    context, PrintMonitorService.CHANNEL_EVENTS))
                     .setSmallIcon(R.drawable.ic_nav_home)
                     .setContentTitle(title)
                     .setContentText(text.toString())

@@ -1318,5 +1318,10 @@
  "Confirmer : compteurs d'entretien à zéro": "Confirm: reset maintenance counters",
  "Compteurs d'entretien des têtes remis à zéro.": "Head maintenance counters reset.",
  "Me prévenir quand l'entretien approche": "Notify me when maintenance is near",
- "Changements de tête des dernières impressions": "Head changes in recent prints"
+ "Changements de tête des dernières impressions": "Head changes in recent prints",
+ "⛶ Plein écran (paysage)": "⛶ Full screen (landscape)",
+ "reste ": "left ",
+ "fin vers ": "ends around ",
+ "Têtes": "Heads",
+ "g restants": "g left"
 }

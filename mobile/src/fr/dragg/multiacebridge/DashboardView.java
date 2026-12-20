@@ -532,13 +532,18 @@ final class DashboardView extends LinearLayout {
         tempCard.setVisibility(GONE);       // remplacé par « Commande ›»
 
         // Écran miroir intégré (tactile fonctionnel, comme l'onglet Écran).
-        addView(sectionTitlePadded(I18n.t("Écran de l'imprimante")));
+        // Plus affiché en permanence (demande de Tommy, 20/12) : bouton
+        // écran en haut, à côté de ↻, qui ouvre l'écran de la U1.
+        TextView mirrorTitle = sectionTitlePadded(I18n.t("Écran de l'imprimante"));
+        addView(mirrorTitle);
+        mirrorTitle.setVisibility(GONE);
         LinearLayout mirrorCard = card();
         mirrorCard.setPadding(dp(6), dp(6), dp(6), dp(2));
         mirrorView = new RemoteScreenView(context, true);
         mirrorCard.addView(mirrorView, new LayoutParams(
                 LayoutParams.MATCH_PARENT, dp(275)));
         addCard(mirrorCard);
+        mirrorCard.setVisibility(GONE);
 
         // Contrôles rapides (lumière, ventilateurs, températures),
         // injectés par MainActivity.
@@ -771,6 +776,14 @@ final class DashboardView extends LinearLayout {
         setTextIfChanged(commandBed, PrinterStatus.formatTemperature(s.bedTemperature));
         setTextIfChanged(commandChamber, s.hasChamber
                 ? PrinterStatus.formatTemperature(s.chamberTemperature) : "—");
+        // Sans aucune mesure de chambre (U1 sans capot ni capteur) : case
+        // masquée, comme Bridge, plutôt qu'un « — » qui fait croire à une
+        // panne (ticket 62).
+        View chamberCell = (View) commandChamber.getParent();
+        int chamberVisibility = s.hasChamber ? VISIBLE : GONE;
+        if (chamberCell.getVisibility() != chamberVisibility) {
+            chamberCell.setVisibility(chamberVisibility);
+        }
 
         if (s.activeToolhead >= 0 && s.activeToolhead < s.toolheads.size()) {
             PrinterStatus.Toolhead activeTool = s.toolheads.get(s.activeToolhead);
