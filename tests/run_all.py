@@ -126,6 +126,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("erreur_muette_test")
     if "def maint_read(" in _src:   # 0.71.0 : entretien des têtes (compteurs de la U1, veille, « Entretien fait »)
         tests.append("entretien_test")
+    if "def remind(self):" in _src:   # 0.71.1 : panneau qui revient, ▴ Enrouler (mini-fenêtre en 0.71.2)
+        tests.append("panneau_retour_test")
     if "def bridge_lead(" in _src:   # 0.70.5 : plusieurs OrcaSlicer ouverts : une seule copie mène
         tests.append("une_copie_test")
         if "def fun_sound_wav(" in _src:   # 0.70.1 : sons rigolos par défaut, liste par ligne dans Options › Alertes

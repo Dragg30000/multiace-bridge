@@ -307,7 +307,7 @@ for lang, exp in (("en", "No G-code kept: the “Delete the G-code from the PC a
     check(got == exp or (lang == "de" and "G-Code" in got and "kept" not in got), lang + " : « renvoyer le dernier G-code » traduit %r" % got)
 code = open("/home/claude/prive/multiace_bridge_any.py", encoding="utf-8").read()
 acc = code.split('<div id="acc" class="acc"', 1)[1][:3500]
-check(mb.VERSION in ("0.70.4", "0.70.5") and "<li>Nouvelle option : effacer le G-code du PC après l’envoi (Options).</li>" in acc, "Bienvenue 0.70.4 : nouvelle option annoncée")
+check(mb.VERSION in ("0.70.4", "0.70.5", "0.71.0", "0.71.1", "0.71.2") and "<li>Nouvelle option : effacer le G-code du PC après l’envoi (Options).</li>" in acc, "Bienvenue 0.70.4 : nouvelle option annoncée")
 part = code.split("# --------------------------------------------------------------------------- 0.70.4 : G-code effacé du PC après l'envoi", 1)[1][:6000]
 for b_ in ("b64decode", "zlib", "marshal", "exec(", "eval(", "shutil.rmtree", "subprocess"):
     check(b_ not in part, "pas de %s dans le nettoyage (rien de caché, pas d'effacement de dossier)" % b_)

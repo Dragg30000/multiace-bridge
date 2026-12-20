@@ -43,7 +43,7 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ### 🔧 New in 0.71: head maintenance
 
-Head changes **counted by the U1**, per print and in total, with a **reminder**.
+Head changes **counted by the U1**, per print and in total, with a **reminder**. 0.71.2: ▴ = **mini floating panel**.
 
 ### 📱 New in 0.70.4: an Android app (test)
 
