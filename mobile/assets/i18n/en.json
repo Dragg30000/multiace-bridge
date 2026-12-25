@@ -1325,5 +1325,15 @@
  "Têtes": "Heads",
  "g restants": "g left",
  "Colle un lien puis touche son site, ou ouvre un site pour chercher. Le fichier téléchargé arrive tout seul dans « Mes modèles ».": "Paste a link then tap its site, or open a site to browse. The downloaded file lands in “My models” by itself.",
- "Ce lien n’est pas un lien MakerWorld, Printables, Thingiverse, Cults3D ou Snapmaker Space. Laisse le champ vide pour ouvrir la page d’accueil du site.": "This isn't a MakerWorld, Printables, Thingiverse, Cults3D or Snapmaker Space link. Leave the field empty to open the site's home page."
+ "Ce lien n’est pas un lien MakerWorld, Printables, Thingiverse, Cults3D ou Snapmaker Space. Laisse le champ vide pour ouvrir la page d’accueil du site.": "This isn't a MakerWorld, Printables, Thingiverse, Cults3D or Snapmaker Space link. Leave the field empty to open the site's home page.",
+ "Vue 3D en direct": "Live 3D view",
+ "Glisse pour tourner, pince pour zoomer, double-tap pour recentrer.": "Drag to rotate, pinch to zoom, double-tap to recenter.",
+ "Lecture du G-code en cours sur la U1…": "Reading the G-code from the U1…",
+ "G-code injoignable pour l’instant, nouvel essai bientôt.": "G-code unreachable for now, retrying soon.",
+ "Préparation de l’impression…": "Preparing the print…",
+ "Plus de changement de tête jusqu’à la fin.": "No more head changes until the end.",
+ "Prochain changement : ": "Next change: ",
+ "couche ": "layer ",
+ "dans cette couche": "in this layer",
+ "dans ~": "in ~"
 }

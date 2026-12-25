@@ -17,11 +17,33 @@ public final class GcodePreviewTest {
         testEmpty();
         testTowerLayers();
         testCamera();
+        testLive();
         System.out.println("GcodePreviewTest: " + checks
                 + " verifications, " + failures + " echec(s)");
         if (failures > 0) {
             System.exit(1);
         }
+    }
+
+    private static void testLive() throws Exception {
+        String g = "M83\nT0\n"
+                + ";LAYER_CHANGE\n;Z:0.2\nG1 X10 Y10\nG1 X50 Y10 E1\n"
+                + ";LAYER_CHANGE\n;Z:0.4\nG1 Z0.4\nG1 X50 Y50 E1\nT1\nG1 X10 Y50 E1\n"
+                + ";LAYER_CHANGE\n;Z:0.6\nG1 Z0.6\nG1 X10 Y10 E1\n"
+                + ";LAYER_CHANGE\n;Z:0.8\nG1 Z0.8\nT2\nG1 X50 Y10 E1\n";
+        GcodePreviewLogic.Preview p = parse(g);
+        check(p.layerCount() == 4, "direct 4 couches: " + p.layerCount());
+        check(GcodePreviewLogic.liveLayerIndex(p, 2, 4) == 1, "couche en direct 2/4");
+        check(GcodePreviewLogic.liveLayerIndex(p, 8, 8) == 3, "couche en direct règle de trois");
+        check(GcodePreviewLogic.liveLayerIndex(p, 0, 4) == -1, "couche inconnue");
+        int[] n = GcodePreviewLogic.nextToolChange(p, 0, 0);
+        check(n != null && n[0] == 1 && n[1] == 1, "prochain changement T2 couche 2");
+        n = GcodePreviewLogic.nextToolChange(p, 2, 1);
+        check(n != null && n[0] == 3 && n[1] == 2, "prochain changement T3 couche 4");
+        check(GcodePreviewLogic.nextToolChange(p, 3, 2) == null, "plus de changement");
+        n = GcodePreviewLogic.nextToolChange(p, 1, -1);
+        check(n != null && n[0] == 3, "sans tête active : après la couche");
+        check(Math.abs(GcodePreviewLogic.secondsUntilLayer(p, 1, 3, 300) - 200) < 0.01, "temps avant changement");
     }
 
     private static GcodePreviewLogic.Preview parse(String gcode)

@@ -71,6 +71,75 @@ final class GcodePreviewLogic {
     private GcodePreviewLogic() {
     }
 
+    /**
+     * Couche de l'aperçu qui correspond à la couche en cours de la U1
+     * (« Couche 147 / 240 »). Si l'aperçu n'a pas le même nombre de
+     * couches que le slicer, on fait une règle de trois. -1 si inconnu.
+     */
+    static int liveLayerIndex(Preview p, int currentLayer, int totalLayer) {
+        if (p == null || !p.ok || p.layerCount() == 0 || currentLayer <= 0) {
+            return -1;
+        }
+        int count = p.layerCount();
+        int total = totalLayer > 0 ? totalLayer
+                : p.declaredLayers > 0 ? p.declaredLayers : count;
+        int index = total == count ? currentLayer - 1
+                : (int) Math.round((currentLayer - 1) * (double) (count - 1)
+                        / Math.max(1, total - 1));
+        return Math.max(0, Math.min(count - 1, index));
+    }
+
+    /**
+     * Prochain changement de tête à partir de la couche fromIndex, la
+     * tête active étant activeTool (0 = T1) : {indice de couche, tête},
+     * ou null s'il n'y en a plus. Sans tête active connue, on part de la
+     * dernière tête de la couche en cours.
+     */
+    static int[] nextToolChange(Preview p, int fromIndex, int activeTool) {
+        if (p == null || !p.ok || fromIndex < 0) {
+            return null;
+        }
+        int current = activeTool;
+        boolean skipCurrentLayer = false;
+        if (current < 0) {
+            if (fromIndex >= p.layerCount()) {
+                return null;
+            }
+            Layer layer = p.layers.get(fromIndex);
+            if (layer.count == 0) {
+                return null;
+            }
+            current = layer.tools[layer.count - 1];
+            skipCurrentLayer = true;
+        }
+        for (int li = skipCurrentLayer ? fromIndex + 1 : fromIndex;
+                li < p.layerCount(); li++) {
+            Layer layer = p.layers.get(li);
+            for (int i = 0; i < layer.count; i++) {
+                if (layer.tools[i] != current) {
+                    return new int[] {li, layer.tools[i]};
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Temps estimé avant la couche target, au prorata des couches qui
+     * restent (secondes, -1 si inconnu).
+     */
+    static double secondsUntilLayer(Preview p, int fromIndex, int target,
+            double remainingSeconds) {
+        if (p == null || remainingSeconds <= 0 || target < fromIndex) {
+            return -1;
+        }
+        int left = p.layerCount() - fromIndex;
+        if (left <= 0) {
+            return -1;
+        }
+        return remainingSeconds * (target - fromIndex) / left;
+    }
+
     static Preview parse(InputStream input) throws Exception {
         return parse(input, MAX_SEGMENTS);
     }

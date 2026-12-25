@@ -29,6 +29,8 @@ final class GcodePreviewView extends View {
             Color.rgb(120, 255, 220), Color.rgb(233, 234, 236)};
 
     private static final int MAX_DRAWN_OLD = 70000;
+    private static final int MAX_DRAWN_GHOST = 30000;
+    private boolean live;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final GcodePreviewLogic.Camera camera =
@@ -87,6 +89,15 @@ final class GcodePreviewView extends View {
                 prefixCounts[i] = sum;
             }
         }
+        invalidate();
+    }
+
+    /**
+     * Mode « en direct » : couches imprimées pleines, couche en cours
+     * vive, et ce qui reste à imprimer en hologramme.
+     */
+    void setLive(boolean value) {
+        live = value;
         invalidate();
     }
 
@@ -302,11 +313,37 @@ final class GcodePreviewView extends View {
                 if (tool != lastTool) {
                     int color = toolColor(tool);
                     paint.setColor(current ? color
-                            : Color.argb(70, Color.red(color),
+                            : Color.argb(live ? 200 : 70, Color.red(color),
                                     Color.green(color),
                                     Color.blue(color)));
                     lastTool = tool;
                 }
+                int o = i * 4;
+                camera.project(layer.segments[o],
+                        layer.segments[o + 1], layer.z, projA);
+                camera.project(layer.segments[o + 2],
+                        layer.segments[o + 3], layer.z, projB);
+                canvas.drawLine(screenX(projA, center, scale),
+                        screenY(projA, center, scale),
+                        screenX(projB, center, scale),
+                        screenY(projB, center, scale), paint);
+            }
+        }
+        if (!live || upTo >= preview.layerCount() - 1) {
+            return;
+        }
+        // Ce qui reste à imprimer : hologramme turquoise très léger,
+        // échantillonné pour rester fluide.
+        int total = prefixCounts.length == 0 ? 0
+                : prefixCounts[prefixCounts.length - 1];
+        int ghostSegments = total - prefixCounts[upTo];
+        int ghostStride = Math.max(1,
+                (ghostSegments + MAX_DRAWN_GHOST - 1) / MAX_DRAWN_GHOST);
+        paint.setStrokeWidth(1.2f);
+        paint.setColor(Color.argb(34, 120, 230, 220));
+        for (int li = upTo + 1; li < preview.layerCount(); li++) {
+            GcodePreviewLogic.Layer layer = preview.layers.get(li);
+            for (int i = 0; i < layer.count; i += ghostStride) {
                 int o = i * 4;
                 camera.project(layer.segments[o],
                         layer.segments[o + 1], layer.z, projA);

@@ -2346,6 +2346,7 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 if (generation == dashboardGeneration && dashboardView != null) {
+                    dashboardView.setServerUrl(serverUrl);
                     dashboardView.update(status, true, null);
                 }
             }

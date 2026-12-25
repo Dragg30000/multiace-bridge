@@ -100,6 +100,7 @@ final class DashboardView extends LinearLayout {
     private final TextView printerName;
     private final GradientDrawable stateBg = new GradientDrawable();
     private final TextView commandNozzle;
+    private final LivePreviewCard livePreview;
     private final TextView commandBed;
     private final TextView commandChamber;
     private final HeadSpoolsView headSpools;
@@ -384,6 +385,9 @@ final class DashboardView extends LinearLayout {
         printButtons.addView(cancelButton, cancelParams);
         printCard.addView(printButtons);
         addCard(printCard);
+        // Vue 3D de l'impression en cours (couches faites + hologramme).
+        livePreview = new LivePreviewCard(context);
+        addCard(livePreview);
 
         Button printModel = new Button(context);
         printModel.setText("＋  " + I18n.t("Imprimer un modèle"));
@@ -602,6 +606,10 @@ final class DashboardView extends LinearLayout {
         return v;
     }
 
+    void setServerUrl(String url) {
+        livePreview.setServerUrl(url);
+    }
+
     void setQuickControlsView(View view) {
         quickControlsSlot.removeAllViews();
         if (view != null) {
@@ -657,6 +665,7 @@ final class DashboardView extends LinearLayout {
             lastStatus = status;
         }
         if (!isOnline || lastStatus == null) {
+            livePreview.update(null);
             stateText.setText(I18n.t("Hors ligne"));
             stateBg.setColor(COLOR_RED);
             printTitle.setText(I18n.t("Imprimante injoignable"));
@@ -675,6 +684,7 @@ final class DashboardView extends LinearLayout {
         }
 
         PrinterStatus s = lastStatus;
+        livePreview.update(s);
         stateText.setText(s.stateLabel());
         stateBg.setColor(s.isPrinting() ? COLOR_ORANGE
                 : s.isPaused() ? Color.rgb(240, 167, 60)
