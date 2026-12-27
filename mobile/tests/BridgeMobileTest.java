@@ -345,7 +345,7 @@ public final class BridgeMobileTest {
         check(!AppUpdateLogic.isNewer("mobile-v1.0.2", "1.0.2.6") && AppUpdateLogic.isNewer("mobile-v1.1.0", "1.0.2.6"),
                 "une vraie 1.0.2 ne remplace pas l'essai 1.0.2.6 ; une 1.1.0, si");
         check(AppUpdateLogic.LATEST_RELEASE_URL.equals(
-                "https://api.github.com/repos/Dragg30000/multiace-bridge/releases?per_page=30"), "adresse des releases");
+                "https://api.github.com/repos/Dragg30000/bridge-android/releases?per_page=30"), "adresse des releases");
     }
 
     /** Noms de couleur : même calcul que multiACE Bridge ; la palette du choix de couleur porte ces noms. */
@@ -375,9 +375,9 @@ public final class BridgeMobileTest {
 
     static String rel(String tag, String asset, boolean draft, boolean pre) {
         return "{\"tag_name\":\"" + tag + "\",\"name\":\"" + tag + "\",\"body\":\"notes\","
-                + "\"html_url\":\"https://github.com/Dragg30000/multiace-bridge/releases/tag/" + tag + "\","
+                + "\"html_url\":\"https://github.com/Dragg30000/bridge-android/releases/tag/" + tag + "\","
                 + "\"draft\":" + draft + ",\"prerelease\":" + pre + ",\"assets\":[{\"name\":\"" + asset
-                + "\",\"size\":123,\"browser_download_url\":\"https://github.com/Dragg30000/multiace-bridge/releases/download/"
+                + "\",\"size\":123,\"browser_download_url\":\"https://github.com/Dragg30000/bridge-android/releases/download/"
                 + tag + "/" + asset + "\"}]}";
     }
 }
