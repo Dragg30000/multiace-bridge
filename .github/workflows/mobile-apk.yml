@@ -77,7 +77,7 @@ jobs:
             echo "L'appli Bridge Android la propose toute seule à l'ouverture."
             echo
             echo "Dernière modification :"
-            git log -1 --format=%B | head -c 3000
+            git log -1 --format=%B | grep -viE '^(Co-Authored-By|Claude-Session):' | head -c 3000
           } > "$RUNNER_TEMP/notes.md"
           gh release create "$tag" "$apk" \
             --repo "$GITHUB_REPOSITORY" \
