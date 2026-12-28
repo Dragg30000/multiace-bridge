@@ -60,12 +60,12 @@ def check(c, m):
     global fails
     print(("PASS " if c else "FAIL ") + m, flush=True)
     fails += 0 if c else 1
-DATA = re.compile(r"^@?(?:[\w .-]+\.gcode|192\.168\.1\.50|7f0d3455ab|PLA|PETG|ABS|ASA|TPU|Basic|Matte|Silk|PLA Generic Basic|MMU \d|"
+DATA = re.compile(r"^@?(?:[\w .-]+\.gcode|192\.168\.1\.50|7f0d3455ab|PLA|Spoolman|PETG|ABS|ASA|TPU|Basic|Matte|Silk|PLA Generic Basic|MMU \d|"
                   r"PLA, 500 g|filament \d|Guide|(?:PLA|PETG)(?: · [\d.]+ (?:g|%))+)$")
 SAME = {"en": {"Pause", "Purge", "Standard", "Type", "MMU 1, slot 2", "PLA · 500 g · 50 %", "· 5 filaments · 15 g", "PLA · 3 g"},
         "de": {"Pause", "Purge", "Standard"}, "es": {"Timelapse", "libre", "Auto-refill de la U1", "MMU 1, slot 2"},
         "it": {"Timelapse", "Standard", "MMU 1, slot 2"}, "zh": set(), "ja": set()}
-LATIN_OK = re.compile(r"^(PLA|PETG|ABS|ASA|TPU|MMU|U1|gcode|Basic|Matte|Silk|Generic|SUNLU|multiACE|Bridge|Orca|Cloud|Preflight|envoyer|Black|"
+LATIN_OK = re.compile(r"^(PLA|Spoolman|PETG|ABS|ASA|TPU|MMU|U1|gcode|Basic|Matte|Silk|Generic|SUNLU|multiACE|Bridge|Orca|Cloud|Preflight|envoyer|Black|"
                       r"RFID|FLOW_CALIBRATE|AUTO_BED_MESH_CALIBRATE|MESH_MIN|MESH_MAX|test|Rouge|head|filament|filaments|slot|Timelapse|"
                       r"Snapmaker|Klipper|Fluidd|Moonraker|GitHub|SnapSpeed|OrcaSlicer|Windows|code)$", re.I)      # 0.70.0 : Windows (sons de Windows) ; 0.70.4 : « G-code » (écrit ainsi dans les 42 textes chinois et japonais)
 with sync_playwright() as pw:

@@ -39,5 +39,5 @@ check(j_.startswith("Piece_12345678_PLA_1h2m_multiACE_2026-12-07_"), "0.67.8 : u
 now = UN("x.gcode")
 check(re.fullmatch(r"x_multiACE_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d(-\d+)?\.gcode", now) and time.strftime("%Y-%m-%d") in now, "sans heure donnée : heure du PC (%s)" % now)
 src = inspect.getsource(mb)
-check(src.count('target = upload_name(job["name"])') == 2 and 'target = base + "_multiACE"' not in src, "envoi multi et tête : le nouveau nom partout")
+check(src.count('upload_name(job["name"])') == 2 and src.count('target = sched_name(upload_name(job["name"]), prefs)') == 2 and 'target = base + "_multiACE"' not in src, "envoi multi et tête : le nouveau nom partout")
 print("\nÉCHECS : %d" % fails)

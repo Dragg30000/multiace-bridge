@@ -4,6 +4,20 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.72.1 (28/12/2026)
+- **Départ à une heure choisie** (fenêtre d'impression, « Au départ ») : 24 h au plus. L'attente est écrite dans le fichier : la U1 attend, chauffe coupée, et le PC peut être éteint une fois le fichier envoyé. « Arrêter » répond en 5 secondes environ. L'heure est affichée sur l'écran de la U1, dans le panneau et dans le nom du fichier. Heure déjà passée : rien n'est lancé. Pas disponible avec la file de multiACE ni avec « Envoyer sans lancer ».
+- **« Mes bobines » avec Spoolman** : la fenêtre dit d'où vient la liste (« Source : Spoolman », avec son adresse, ou la table de multiACE). Quand multiACE est réglé sur Spoolman, elle montre tout le stock de Spoolman, même les bobines pas encore posées, avec leur numéro (SM12) et leur poids.
+  - les anciennes bobines locales sont masquées, comme dans multiACE, jamais supprimées ; une bobine locale encore dans un MMU reste visible, marquée « pas dans Spoolman » ;
+  - nom, couleur, poids et ajout se font dans Spoolman (un bouton ouvre la bonne page) ; le slot se choisit toujours dans Bridge ;
+  - même choix dans la fiche d'un slot ;
+  - sans Spoolman, rien ne change.
+- **Reste et coût Spoolman dans la fenêtre d'impression** : besoin, reste, reste après l'impression et coût de chaque bobine, coût total. L'adresse vient de multiACE : rien à régler. Bridge ne fait que lire Spoolman, multiACE retire déjà le poids consommé.
+- **Remplir « Préparer »** (bouton du panneau) : met les bobines de la U1 dans les filaments d'OrcaSlicer, après un aperçu. Même matière : ton profil et ses réglages restent. Autre matière : Bridge propose un de tes profils et tu valides. Bridge n'écrit jamais dans un profil.
+  - limite d'OrcaSlicer 2.5 : un plugin ne peut pas changer la couleur d'un filament. La fenêtre liste les couleurs à mettre à la main et coche chacune toute seule.
+- 7 langues.
+- Tests : bobines_spoolman_test, depart_programme_test, preparer_test (nouveaux) ; série complète : 98 suites OK, en simulation. **Le départ programmé, Spoolman et « Préparer » n'ont pas encore été essayés sur une vraie U1.**
+- Pas de 0.72.0 publique (version privée).
+
 ## 0.71.3 (28/12/2026)
 - **La bobine chargée au départ est toujours celle du plan** (ticket 66, merci à joebednar4) : la fenêtre montrait MMU 2 slot 1, la U1 chargeait MMU 1 slot 1. Sur sa U1, le code qui prépare le fichier date de multiACE 1.27b ou d'avant : pour une impression à un seul filament, il charge toujours la voie par défaut de la tête. Bridge compare maintenant le chargement de départ avec le plan, le corrige s'il n'y a qu'une bobine possible pour la tête, et refuse l'envoi sinon.
 - Même correction pour une ligne « T0 » écrite avec des espaces ou un commentaire (mal reconnue par toutes les versions de multiACE essayées, jusqu'à la 2.01.1).
