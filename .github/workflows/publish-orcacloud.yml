@@ -7,13 +7,6 @@ name: Publish to OrcaCloud
 on:
   release:
     types: [published]
-  # Relance à la main (Actions › Publish to OrcaCloud › Run workflow) si Orca Cloud a refusé une release :
-  # le fichier et la description viennent de main, la version et les notes de la release.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag to publish, e.g. v0.72.1"
-        required: true
 
 permissions:
   id-token: write
@@ -22,13 +15,12 @@ permissions:
 env:
   PLUGIN_FILES: "multiace_bridge_any.py"
   PUBLISH_URL: "https://api.orcaslicer.com/api/v1/plugin-publish/plugins/3e04fba9-887d-4edf-b77a-e38a4bd4fc3d/releases"
-  TAG: ${{ inputs.tag || github.ref_name }}
   DESCRIPTION_FILE: "presentation/orca_cloud/DESCRIPTION_ORCA_CLOUD.md"
 
 jobs:
   publish:
     # Une pré-version (case « pre-release » de GitHub) reste sur GitHub.
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    if: ${{ !github.event.release.prerelease }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +29,7 @@ jobs:
       - name: Check version and description
         run: |
           set -euo pipefail
-          version="${TAG#v}"
+          version="${GITHUB_REF_NAME#v}"
           file_version="$(sed -n 's/^VERSION = "\([^"]*\)".*/\1/p' multiace_bridge_any.py | head -n 1)"
           if [ "$file_version" != "$version" ]; then
             echo "The tag says $version but multiace_bridge_any.py is $file_version: nothing published." >&2
@@ -56,16 +48,13 @@ jobs:
           echo "Version $version, description $chars characters."
 
       - name: Publish release to OrcaCloud
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           oidc_token="$(curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orcacloud" | jq -r .value)"
-          version="${TAG#v}"
+          version="${GITHUB_REF_NAME#v}"
           # 4000 caractères (et non octets) : un accent n'est jamais coupé en deux.
-          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
-          changelog="$(jq -r '(.body // "")[0:4000]' <<<"$release")"
+          changelog="$(jq -r '(.release.body // "")[0:4000]' "$GITHUB_EVENT_PATH")"
           metadata="$(jq -cn --arg version "$version" --arg changelog "$changelog" \
             --rawfile description "$DESCRIPTION_FILE" --arg description_path "$DESCRIPTION_FILE" \
             '{version: $version, description: $description, description_path: $description_path}
