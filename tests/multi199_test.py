@@ -71,8 +71,11 @@ f_cr = bridge("loadout", FORCE)
 check(ids2["1"] == "slot-0-2" and f_cr == browser("loadout", ids2, {}) and f_cr != f_lo,
       "Comme chargé avec la Crème imposée au filament 2 : fichier identique au Preflight web")
 if (rep.get("plans_reorder") or {}).get("optimize", {}).get("feasible"):
-    check(bridge("optimize", scope="reorder") == browser("optimize", scope="reorder"),
-          "Optimisé sur les bobines chargées : fichier identique au Preflight web")
+    # 0.71.3 : à égalité, l'aperçu montre les bobines en place ; Bridge envoie ce plan-là (la U1 en recalcule un autre)
+    head = {"plan": "optimize", "assignment": None, "scope": "reorder"}
+    tie = mb.as_loaded(rep, head) is not head
+    check(bridge("optimize", scope="reorder") == (browser("loadout", ids, rep.get("copies") or {}) if tie else browser("optimize", scope="reorder")),
+          "Optimisé sur les bobines chargées : fichier identique au Preflight web%s" % (" (Comme chargé, égalité)" if tie else ""))
 tmpf = os.path.join(TMP, "cr.gcode"); open(tmpf, "wb").write(f_cr)
 check(mb.gcode_facts(tmpf)["processed"], "fichier marqué multiACE (reconnu comme préparé)")
 
