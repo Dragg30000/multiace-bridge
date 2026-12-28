@@ -518,7 +518,7 @@ MA1.posted.clear(); MA1.follow(HA)
 check(MA1.posted == [], "une seule U1 : ne suit pas (la page a déjà quitté Bridge)")
 s = mb.load_settings(); s["printers"] = prs; mb.save_settings(s)
 
-# caméras en pause pendant l'envoi d'un fichier à cette U1 (Tommy, 23 h 07 : « c'est quoi cette lenteur ? »)
+# caméras en pause pendant l'envoi d'un fichier à cette U1 (Dragg, 23 h 07 : « c'est quoi cette lenteur ? »)
 FEED_POSTS.clear()
 mb._U1PF = types.SimpleNamespace(_busy=True, _stage="upload", job={"host": mb.load_settings()["host"]})
 TAB._mb_feed.tick()

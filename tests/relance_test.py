@@ -1,5 +1,5 @@
 """0.70.0 (relance_sechage.py) : la relance du séchage est vérifiée avant d'être annoncée, et réessayée.
-Tommy, 14/12 à 5 h 24 : « MMU 1 revenu : séchage relancé (45 °C, 94 min restantes) », « pourquoi il ne l'a pas
+Dragg, 14/12 à 5 h 24 : « MMU 1 revenu : séchage relancé (45 °C, 94 min restantes) », « pourquoi il ne l'a pas
 relancé ? », « c'est moi qui l'ai relancé ».
 1. Logique du garde-fou (sans réseau) : vérification après 1 min, essais toutes les 2 min, 5 en tout, puis échec ;
    l'ACE qui sèche -> « séchage relancé » ; « Arrêter » ; reste trop court.

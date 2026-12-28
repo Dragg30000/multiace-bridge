@@ -66,7 +66,7 @@ for ref in ("v1.94", "v1.97"):
           "%s : l'or vient de la voie 4 (bobine or), le jaune de la voie 3 : %s" % (ref, got))
     if mbo:
         old = rows(mbo, pp_, core_, r1)
-        check(old == {(0, 0, 0): (False, 0, 2), (1, 0, 1): (False, 0, 3)}, "%s : la 0.58.2 les inversait (bug de Tommy) : %s" % (ref, old))
+        check(old == {(0, 0, 0): (False, 0, 2), (1, 0, 1): (False, 0, 3)}, "%s : la 0.58.2 les inversait (bug de Dragg) : %s" % (ref, old))
     # voie de l'or occupée par la bobine jaune, bobine or ailleurs : pas « en place »
     r2 = rep_of([(0, GOLD)], [(0, 0, 0, "planned")], [(0, 0, YEL), (0, 3, GOLD)])
     got = rows(mb, pp_, core_, r2)

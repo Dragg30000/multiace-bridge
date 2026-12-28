@@ -1,4 +1,4 @@
-"""0.69.0 : matrice de simulations demandée par Tommy (8/12/2026, 23 h 14) : « fais toutes les simulations avec
+"""0.69.0 : matrice de simulations demandée par Dragg (8/12/2026, 23 h 14) : « fais toutes les simulations avec
 1/2/3/4 ACE dans les 2 modes / idem simulation mode SANS ACE / avec un gros fichier et des petits / 4 couleurs, 8, 16,
 20 ». Vrai code multiACE de la U1 (clone, v1.99) servi par une fausse U1 ; rien n'est envoyé à une vraie U1.
 

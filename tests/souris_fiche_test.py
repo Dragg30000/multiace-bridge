@@ -1,6 +1,6 @@
 """0.69.2 : filaments sans tête (plan impossible) à glisser, matière manquante dite, comparaison ouverte (souris_fiche.py)."""
 """0.67.11 : glisser la pastille d'un filament sur une bobine de la carte (glisser_bobine.py), vrai code multiACE (fausse U1).
-Cas de Tommy (8/12) en mode multi : filament 1 Blanc, 2 Beige, 3 Orange ; ACE 1 Orange, Jaune, Crème, Blanc ; ACE 2 Marron,
+Cas de Dragg (8/12) en mode multi : filament 1 Blanc, 2 Beige, 3 Orange ; ACE 1 Orange, Jaune, Crème, Blanc ; ACE 2 Marron,
 Vert, Bleu foncé. La Crème (voie 3 → T3) est très proche du Beige. Puis le mode tête (head_scenario)."""
    # 0.69.0 : interface unifiée
 import copy, json, os, random, tempfile
@@ -35,7 +35,7 @@ def make3(path, layers=40, seed=3):
     open(path, "w").write("\n".join(L) + "\n")
 gpath = tempfile.mktemp(suffix=".gcode"); make3(gpath)
 d_tom = run([P(0, 0, "#F5A524"), P(0, 1, "#F2C230"), P(0, 2, "#F0E2B8"), P(0, 3, "#F4F4F4"),
-             P(1, 0, "#6B4A2E"), P(1, 1, "#1F8A3A"), P(1, 2, "#1E3A8A")], [0, 1], "tommy_beige.gcode")
+             P(1, 0, "#6B4A2E"), P(1, 1, "#1F8A3A"), P(1, 2, "#1E3A8A")], [0, 1], "dragg_beige.gcode")
 
 
 
@@ -60,7 +60,7 @@ def mdrag(pg, a, b):
     return g, hv, pg.evaluate("String(window.getSelection())")
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
-    # ---------------------------------------------------------------- 1. filament 3 en PETG, bobines en PLA (cas de Tommy, 9/12)
+    # ---------------------------------------------------------------- 1. filament 3 en PETG, bobines en PLA (cas de Dragg, 9/12)
     d = copy.deepcopy(d_tom); d["view"] = "pro"
     pls = {k: v.get("feasible") for k, v in (d["report"].get("plans") or {}).items()}
     check(not pls.get("loadout"), "U1 : « Comme chargé » impossible avec le filament 3 en PETG %s" % pls)

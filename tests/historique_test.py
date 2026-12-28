@@ -58,7 +58,7 @@ FILES = [{"path": p, "modified": NOW - a, "size": 1000} for p, a in (
     (F_NEW, 2 * 3600), ("multiace_queue/abc123_queued.gcode", 3600), (".hidden/x.gcode", 3600), ("notes.txt", 10))]
 STATE = json.load(open("/home/claude/src/multiACE/tests/fixtures/mock_state.json"))
 STATE["printer_state"] = "ready"
-if len(STATE["aces"]) < 2:                      # la fixture de multiACE n'a qu'un ACE ; Tommy en a deux
+if len(STATE["aces"]) < 2:                      # la fixture de multiACE n'a qu'un ACE ; Dragg en a deux
     a2 = copy.deepcopy(STATE["aces"][0]); a2["idx"] = 1; a2["serial_path"] = "/dev/serial/by-path/mock-usb-0:1:1.1"
     STATE["aces"].append(a2)
 COLS = {0: ["#FFFFFF", "#C0392B", "#1E88E5", None], 1: ["#2E7D32", "#F1C40F", "#8E44AD", "#000000"]}

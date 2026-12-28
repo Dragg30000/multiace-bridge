@@ -1,5 +1,5 @@
 """0.68.0 : image animée du glisser-déposer (description Orca Cloud, README) : la fenêtre d'impression en anglais
-(et en français), cas de Tommy : deux bobines crème (MMU 1 et MMU 2, slot 3) : la pastille du filament 2 glisse sur celle que Bridge n'a pas prise.
+(et en français), cas de Dragg : deux bobines crème (MMU 1 et MMU 2, slot 3) : la pastille du filament 2 glisse sur celle que Bridge n'a pas prise.
 Images faites dans Chrome avec le vrai code de la fenêtre ; curseur dessiné par-dessus. Sortie : test/shots/drag_<lang>.gif"""
 import copy, json, os, sys, tempfile
 sys.argv = [sys.argv[0]]
