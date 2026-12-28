@@ -173,8 +173,8 @@ check(not W._cancel.is_set(), "nouvel envoi par la fenêtre : annulation remise 
 H.do_POST = _post0
 
 # ---------------------------------------------------------------- 3. panneau : U1 lente ≠ mauvaise adresse
-E = lambda t: mb.MultiAceError("U1 injoignable a 192.168.1.96 (%s)" % t)
-h = "192.168.1.96"; mb._CONTACT.clear()
+E = lambda t: mb.MultiAceError("U1 injoignable a 192.168.1.50 (%s)" % t)
+h = "192.168.1.50"; mb._CONTACT.clear()
 m = mb.state_error(h, E("timed out"))
 check(m.get("unreachable") is True and not m.get("slow"), "jamais vue : comme avant (hors ligne + adresse)")
 mb.contact_ok(h)
@@ -257,23 +257,23 @@ with sync_playwright() as pw:
         pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(url(mb.PANEL.replace("__VERSION__", mb.VERSION), None, "annuler_panel_" + lang, lang)); pg.wait_for_timeout(150)
         send = lambda m: pg.evaluate("m=>window.__h.forEach(f=>f(m))", m)
-        send({"command": "prefs", "host": "192.168.1.96", "screen": "off", "camera": "off", "compact": False, "auto_home": True, "folds": {}, "progress": True})
-        send({"command": "state", "state": {"display_index_base": 1, "mode": "multi", "printer_state": "ready", "aces": [], "toolheads": []}, "host": "192.168.1.96"})
+        send({"command": "prefs", "host": "192.168.1.50", "screen": "off", "camera": "off", "compact": False, "auto_home": True, "folds": {}, "progress": True})
+        send({"command": "state", "state": {"display_index_base": 1, "mode": "multi", "printer_state": "ready", "aces": [], "toolheads": []}, "host": "192.168.1.50"})
         PR_ = """()=>({led:document.getElementById('led').className,st:document.getElementById('st').textContent,
           msg:document.getElementById('msg').textContent,box:!document.getElementById('hostbox').hidden})"""
-        send({"command": "state", "slow": True, "host": "192.168.1.96", "error": "La U1 met du temps à répondre (Wi-Fi faible ou U1 occupée) : nouvel essai automatique."})
+        send({"command": "state", "slow": True, "host": "192.168.1.50", "error": "La U1 met du temps à répondre (Wi-Fi faible ou U1 occupée) : nouvel essai automatique."})
         pg.wait_for_timeout(80); a = pg.evaluate(PR_)
         check(a["led"] == "led warn" and a["st"] == t["slow"] and not a["box"] and a["msg"].startswith("La U1 met du temps" if lang == "fr" else "The U1 is slow"),
               lang + " : panneau : U1 lente : voyant orange « %s », message, pas d'encadré de l'adresse" % a["st"])
         if lang == "fr":
             pg.screenshot(path="/home/claude/prive/test/shots/v0698_panneau_lent_fr.png", clip={"x": 0, "y": 0, "width": 340, "height": 260})
         pg.evaluate("document.getElementById('msg').textContent='autre'")
-        send({"command": "state", "slow": True, "host": "192.168.1.96", "error": "La U1 met du temps à répondre (Wi-Fi faible ou U1 occupée) : nouvel essai automatique."})
+        send({"command": "state", "slow": True, "host": "192.168.1.50", "error": "La U1 met du temps à répondre (Wi-Fi faible ou U1 occupée) : nouvel essai automatique."})
         pg.wait_for_timeout(80); b = pg.evaluate(PR_)
         check(b["msg"] == "autre", lang + " : même message : dit une seule fois")
-        send({"command": "state", "slow": True, "sending": True, "host": "192.168.1.96"}); pg.wait_for_timeout(80); c_ = pg.evaluate(PR_)
+        send({"command": "state", "slow": True, "sending": True, "host": "192.168.1.50"}); pg.wait_for_timeout(80); c_ = pg.evaluate(PR_)
         check(c_["led"] == "led warn" and c_["st"] == t["sending"] and c_["msg"] == "autre" and not c_["box"], lang + " : envoi en cours : « %s », rien d'autre" % c_["st"])
-        send({"command": "state", "error": "U1 injoignable a 192.168.1.96 (timed out)", "unreachable": True, "host": "192.168.1.96"}); pg.wait_for_timeout(80)
+        send({"command": "state", "error": "U1 injoignable a 192.168.1.50 (timed out)", "unreachable": True, "host": "192.168.1.50"}); pg.wait_for_timeout(80)
         d_ = pg.evaluate(PR_)
         check(d_["led"] == "led bad" and d_["box"], lang + " : vraie erreur (plus d'une minute) : hors ligne + encadré de l'adresse, comme avant")
         check(not errs, lang + " : panneau sans erreur JS %s" % errs[:2])

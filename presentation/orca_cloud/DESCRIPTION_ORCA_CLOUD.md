@@ -41,9 +41,9 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
 
-### 🔧 New in 0.71: head maintenance
+### 🕒 New in 0.72: scheduled start, Spoolman
 
-Head changes **counted by the U1**, per print and in total, with a **reminder**. 0.71.2: ▴ = **mini floating panel**.
+**Start at a chosen time** (PC off), **Spoolman** stock, weight and cost. 0.71: head **maintenance** reminder, mini panel.
 
 ### 📱 New in 0.70.4: an Android app (test)
 
