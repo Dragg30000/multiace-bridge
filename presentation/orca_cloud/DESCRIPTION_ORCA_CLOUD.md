@@ -4,7 +4,7 @@
 
 > **Requires multiACE (by decay71) on your Snapmaker U1** for the MMUs, the spools and the print window. Tested on **multiACE 1.27b to 1.99**. Without multiACE, Bridge still loads and unloads the heads, prints, and shows the camera, the progress and your recent prints.
 
-Your whole multiACE **inside OrcaSlicer**: the MMUs (your ACE units) and their spools, drying, the print window and your recent prints, in one interface. No more juggling between Orca, Fluidd and the multiACE web UI.
+Your whole multiACE **inside OrcaSlicer**: the MMUs (your ACE units) and their spools, drying, the print window and your recent prints, in one interface.
 
 ### ▶ The tour (1 min 15)
 
@@ -22,7 +22,6 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 
 ### ✨ New in 0.69: one interface, simple and complete
 
-- **No more Simple / Full switch**: one panel and one print window, the essentials at a glance, everything else one click away.
 - **Filament left in colour** on every spool (the used part is greyed, you still see the colour), the **slot number**, and **"T2" on the spool that is in a head**.
 - **Click a spool to edit it**: colour in one click, material and type as buttons, a **"Filament left" slider**, and a **smart search** in your spool table (colour, brand, #43, "mmu 1 slot 2", "more than 500 g").
 
@@ -31,13 +30,12 @@ Using **decay71's multiACE+ plugin** too? Turn on only one send step per process
 - **Six tiles** with icons: Bed, Camera, Spools, History, Drying, Errors. **Head mode**: one column per head with its source.
 - **Print window**: **"Now | Proposed by the U1"** on the same map, the plan the U1 picked, **"Compare the plans"** in one click.
 - **U1 without multiACE**: **load / unload a head** and **Bridge's print window** (head of each filament, calibrations, time-lapse, unload at the end, printer settings).
-- And when you start a print, the U1 eats the G-code. **Bon appétit!**
 
 ![Click a spool to edit it](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/02_spool_editor_en.jpg){align=center}
 
 ![The U1 eats the G-code](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.69/multiACE_Bridge_0.69_crunch_EN.gif){align=center}
 
-**Since 0.67.10**: drag a filament onto a spool, the **"U1" tab**, Windows notification, top cover fans, MMU / slot, more languages.
+**Drag a filament onto a spool**, the **"U1" tab**, Windows notification, top cover fans.
 
 ![Drag a filament onto the spool you want](https://raw.githubusercontent.com/Dragg30000/multiace-bridge/main/presentation/0.68/drag_en.gif){align=center}
 
@@ -107,7 +105,7 @@ Orca Cloud's scan flags Bridge because it **runs Python code downloaded from you
 
 ### 🇫🇷 En français
 
-Tout ton multiACE **dans OrcaSlicer**. **Nouveau en 0.69 : une seule interface, simple et complète** : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles (Plateau, Caméra, Bobines, Historique, Séchage, Erreurs) ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre d'impression **« Maintenant | Proposée par la U1 »** ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; bouton **Guide**. Nouveau en 0.71 : **entretien des têtes**. « Medium risk » : Bridge exécute le Preflight servi par ta U1 et ne parle qu'à tes U1. Langue : Options → Langue.
+Tout ton multiACE **dans OrcaSlicer**. **Nouveau en 0.69 : une seule interface, simple et complète** : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles (Plateau, Caméra, Bobines, Historique, Séchage, Erreurs) ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre d'impression **« Maintenant | Proposée par la U1 »** ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; bouton **Guide**. Nouveau en 0.72 : **départ à une heure choisie**, **Spoolman**. « Medium risk » : Bridge exécute le Preflight servi par ta U1 et ne parle qu'à tes U1. Langue : Options → Langue.
 
 ### Requirements
 
