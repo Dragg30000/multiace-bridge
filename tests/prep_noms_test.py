@@ -22,7 +22,7 @@ with sync_playwright() as pw:
 diff = [(c, n, mb._fr_colour_name(c)) for c, n in zip(cols, names) if mb._fr_colour_name(c) != n]
 check(not diff, "même nom que la page sur %d couleurs %s" % (len(cols), diff[:5]))
 
-# 2. Avant de trancher : la capture de Tommy (Orca Marron / Vert / Rouge loin des codes des bobines, mêmes noms)
+# 2. Avant de trancher : la capture de Dragg (Orca Marron / Vert / Rouge loin des codes des bobines, mêmes noms)
 def state(slots):
     return {"aces": [{"idx": a, "slots": [{"idx": s, "state": "ready", "source": "rfid", "material": "PLA", "color": c} for s, c in ss]} for a, ss in slots]}
 st = state([(0, [(0, "#101010"), (1, "#f2d21b"), (2, "#e8291c"), (3, "#ffffff")]), (1, [(0, "#6b4226"), (1, "#1f9e3a")])])

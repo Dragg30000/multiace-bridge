@@ -47,7 +47,7 @@ Toutes les versions précédentes sont dans `versions\` : pour revenir en arriè
 - **Plus de message « Erreur Orca Slicer » quand Bridge prend la main** : après « Imprimer » → « Envoyer » ou « Envoyer & Imprimer », OrcaSlicer affichait « Échec du plugin… envoi direct d'OrcaSlicer annulé, c'est normal ». C'est la seule façon d'arrêter l'envoi d'OrcaSlicer, mais Bridge ferme maintenant cette fenêtre tout de suite (Windows). Une vraie erreur reste affichée.
 - **Appli Android (essai)** : ta U1 et multiACE sur ton téléphone, au style de Bridge, basée sur U1 Home de Fabrice (AGPL-3.0). APK dans les pré-versions « 📱 Appli Android … (essai) » du dépôt (ce n'est pas le plugin, rien ne part sur Orca Cloud) ; présentée dans le README et la description Orca Cloud.
 - Écran « Bienvenue » : la nouvelle option annoncée.
-- Tests : 89 suites OK (nouvelle : nettoyage_test), plus les deux nouvelles doublon_test et erreur_muette_test (OK ; Windows simulé pour la fermeture de la fenêtre, vérifiée ensuite chez Tommy).
+- Tests : 89 suites OK (nouvelle : nettoyage_test), plus les deux nouvelles doublon_test et erreur_muette_test (OK ; Windows simulé pour la fermeture de la fenêtre, vérifiée ensuite chez Dragg).
 
 ## 0.70.3 (18/12/2026)
 - **« Avant de trancher » et « Dernières impressions » se déplient de nouveau en vue réduite** : un panneau resté en vue réduite (réglage d'avant la 0.69.0, quand il y avait le bouton « Réduire / Agrandir ») cachait toujours le contenu de ces deux cartes : le clic tournait la flèche, mais rien ne s'affichait. En vue réduite, elles sont maintenant repliées au départ et un clic les déplie. Vue normale : inchangée.

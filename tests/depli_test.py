@@ -1,5 +1,5 @@
 """0.70.3 : « Avant de trancher » et « Dernières impressions » se déplient en vue réduite et en mode Simple (depli_compact.py).
-Capture de Tommy (18/12) : « Avant de trancher 2 » en vue réduite, flèche ▸ puis ▾, rien dessous : « ça ne se déplie pas ».
+Capture de Dragg (18/12) : « Avant de trancher 2 » en vue réduite, flèche ▸ puis ▾, rien dessous : « ça ne se déplie pas ».
 Panneau dans Chrome (faux OrcaSlicer) :
 1. vue réduite : carte repliée au départ, un clic la déplie VRAIMENT (contenu visible), un autre la replie ; rien gardé dans les réglages ;
 2. mode Simple (qui active aussi la vue réduite) : pareil ;
@@ -61,7 +61,7 @@ PF = lambda pg: [m for m in pg.evaluate("window.__p") if m.get("command") == "pr
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
-    # ---- 1. vue réduite (bouton « Réduire ») : la situation de Tommy
+    # ---- 1. vue réduite (bouton « Réduire ») : la situation de Dragg
     pg, send, err = page(br, "fr", compact=True)
     check(pg.evaluate("document.body.classList.contains('compact')") and pg.evaluate(VIS, "#prep .ah") and "Avant de trancher" in pg.inner_text("#prep .ah")
           and pg.inner_text("#prep .ah .cnt") == "2", "vue réduite (réglage d'avant la 0.69.0, bouton caché) : carte « Avant de trancher 2 » en bas, comme sur la capture")

@@ -1,5 +1,5 @@
 """0.67.11 : glisser la pastille d'un filament sur une bobine de la carte (glisser_bobine.py), vrai code multiACE (fausse U1).
-Cas de Tommy (8/12) en mode multi : filament 1 Blanc, 2 Beige, 3 Orange ; ACE 1 Orange, Jaune, Crème, Blanc ; ACE 2 Marron,
+Cas de Dragg (8/12) en mode multi : filament 1 Blanc, 2 Beige, 3 Orange ; ACE 1 Orange, Jaune, Crème, Blanc ; ACE 2 Marron,
 Vert, Bleu foncé. La Crème (voie 3 → T3) est très proche du Beige. Puis le mode tête (head_scenario)."""
 exec(open("/home/claude/prive/test/compat069.py").read())   # 0.69.0 : interface unifiée
 import copy, json, os, random, tempfile
@@ -34,7 +34,7 @@ def make3(path, layers=40, seed=3):
     open(path, "w").write("\n".join(L) + "\n")
 gpath = tempfile.mktemp(suffix=".gcode"); make3(gpath)
 d_tom = run([P(0, 0, "#F5A524"), P(0, 1, "#F2C230"), P(0, 2, "#F0E2B8"), P(0, 3, "#F4F4F4"),
-             P(1, 0, "#6B4A2E"), P(1, 1, "#1F8A3A"), P(1, 2, "#1E3A8A")], [0, 1], "tommy_beige.gcode")
+             P(1, 0, "#6B4A2E"), P(1, 1, "#1F8A3A"), P(1, 2, "#1E3A8A")], [0, 1], "dragg_beige.gcode")
 
 FAKE = """<script>window.__h=[];window.__p=[];window.orca={postMessage:function(m){window.__p.push(typeof m==="string"?JSON.parse(m):m)},onMessage:function(f){window.__h.push(f)}};</script>"""
 os.makedirs("/home/claude/testdata", exist_ok=True); os.makedirs("/home/claude/prive/test/shots", exist_ok=True)
@@ -71,8 +71,8 @@ def mdrag(pg, a, b):
 
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path="/usr/bin/google-chrome")
-    # ---------------------------------------------------------------- 1. mode multi, cas de Tommy
-    check(d_tom.get("can_force"), "cas de Tommy : la U1 accepte les bobines imposées")
+    # ---------------------------------------------------------------- 1. mode multi, cas de Dragg
+    check(d_tom.get("can_force"), "cas de Dragg : la U1 accepte les bobines imposées")
     FORCED_CREME = forced_for(d_tom["report"], {"1": 2})     # multiACE 1.99 : cible « slot-0-2 » (planificateur par tête)
     for light in (False, True):
         tag = "multi/" + ("light" if light else "complet")

@@ -1,5 +1,5 @@
 """0.70.1 (sons_rigolos.py) : sons rigolos par défaut, choix par ligne dans Options › Alertes.
-1. Synthé : les 4 WAV du plugin sont exactement ceux que Tommy a écoutés (sons_0.70.1), format, durée, fondu.
+1. Synthé : les 4 WAV du plugin sont exactement ceux que Dragg a écoutés (sons_0.70.1), format, durée, fondu.
 2. Fichiers : écrits dans « sons » la première fois, réutilisés, réécrits s'ils sont abîmés, rien si le dossier est
    impossible, pas de .tmp oublié.
 3. Choix : défauts (fanfare / trombone), réglage nettoyé, liste, fichier choisi (et fichier de la 0.70.0 gardé),
@@ -13,7 +13,7 @@
 import ctypes, hashlib, http.server, importlib.util, io, json, os, sys, tempfile, threading, time, types, wave
 S0 = tempfile.mkdtemp()
 NOTES, WINS = [], []
-# md5 des WAV envoyés à Tommy le 14/12 et écoutés (copie : prive\sons_0.70.1 sur le PC)
+# md5 des WAV envoyés à Dragg le 14/12 et écoutés (copie : prive\sons_0.70.1 sur le PC)
 REF_MD5 = {"fanfare": "bdff8954d2a3f46d30c5d4754aebdd9a", "tada": "2f7308b41d0dc7a8a1c460621fe8a587",
            "trombone": "872957c9d09850a485ae37fa09b7d425", "boing": "4ecff6adf70541b0407c3c54c2ae9032"}
 
@@ -80,7 +80,7 @@ for n in mb.FUN_SOUNDS:
     raw = mb.fun_sound_wav(n)
     dt = time.time() - t0
     WAVS[n] = raw
-    check(hashlib.md5(raw).hexdigest() == REF_MD5[n], "%s : le WAV du plugin est exactement celui écouté par Tommy (%d octets)" % (n, len(raw)))
+    check(hashlib.md5(raw).hexdigest() == REF_MD5[n], "%s : le WAV du plugin est exactement celui écouté par Dragg (%d octets)" % (n, len(raw)))
     w = wave.open(io.BytesIO(raw))
     fr = w.readframes(w.getnframes())
     smp = [int.from_bytes(fr[i:i + 2], "little", signed=True) for i in range(0, len(fr), 2)]

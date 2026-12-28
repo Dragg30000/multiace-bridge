@@ -1649,7 +1649,7 @@ ICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="
 <rect x="2" y="15.5" width="7.5" height="5.5" rx="1.6"/>
 <rect x="13" y="11.5" width="9" height="9.5" rx="2.4"/>
 <circle cx="15.9" cy="15" r=".95" fill="#FEFEFE" stroke="none"/><circle cx="19.1" cy="15" r=".95" fill="#FEFEFE" stroke="none"/>
-<path d="M15.9 18.3h3.2"/></svg>"""     # 0.55.0 : le logo (l'ACE, le pont de filament double, Munch — choix B de Tommy)
+<path d="M15.9 18.3h3.2"/></svg>"""     # 0.55.0 : le logo (l'ACE, le pont de filament double, Munch — choix B de Dragg)
 
 # Page de lancement : demande l'adresse au plugin, verifie que multiACE repond,
 # puis remplace l'onglet par l'interface web de multiACE.
@@ -10293,7 +10293,7 @@ class AcePanelController:
         if tok is not getattr(self, "_tok", None):  # 0.71.2 : l'ancien panneau, fermé par _roll
             return
         if getattr(self, "_mini", False) and not _STOP.is_set():
-            # ✕ de la mini-fenêtre : le panneau reprend sa place dans la colonne, déroulé (Tommy, 21/12 0 h 36)
+            # ✕ de la mini-fenêtre : le panneau reprend sa place dans la colonne, déroulé (Dragg, 21/12 0 h 36)
             try:
                 st = load_settings()
                 st["rolled"] = False
@@ -13856,7 +13856,7 @@ def sound_reset(kind):
 
 FUN_SOUNDS = ("fanfare", "tada", "trombone", "boing")
 SOUND_SRCS = FUN_SOUNDS + ("windows", "file", "none")
-SOUND_DEF = {"done": "fanfare", "err": "trombone"}       # Tommy, 14/12 : fanfare à la fin, trombone pour les erreurs
+SOUND_DEF = {"done": "fanfare", "err": "trombone"}       # Dragg, 14/12 : fanfare à la fin, trombone pour les erreurs
 FUN_VER = 1                                             # change le nom des fichiers si les sons changent
 _FS_SR = 22050
 _FS_SQUARE = (1.0, 0, 1 / 3, 0, 1 / 5, 0, 1 / 7, 0, 1 / 9)

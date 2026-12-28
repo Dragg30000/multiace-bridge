@@ -42,7 +42,7 @@ with sync_playwright() as pw:
                 pg = br.new_page(viewport={"width": 1220, "height": 1600}); errs = []
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 pg.goto(url(d, "id_%s_%d_%s" % (nm, light, lang), lang)); pg.wait_for_selector(".pr[data-plan]", timeout=8000); pg.wait_for_timeout(200)
-                if two:     # portée « Bobines chargées » d'abord (comme sur la capture de Tommy)
+                if two:     # portée « Bobines chargées » d'abord (comme sur la capture de Dragg)
                     if pg.query_selector('[data-scope="reorder"]'):
                         pg.locator('[data-scope="reorder"]').dispatch_event("click"); pg.wait_for_timeout(200)
                 plans = pg.evaluate("()=>Array.prototype.map.call(document.querySelectorAll('.pr[data-plan]:not(.off)'),function(e){return e.dataset.plan})")

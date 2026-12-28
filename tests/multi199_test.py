@@ -1,4 +1,4 @@
-"""0.68.0 : multiACE 1.99 en mode multi, cas de Tommy (2 ACE Pro ; projet Blanc, Beige, Orange ; ACE 1 Orange, Jaune,
+"""0.68.0 : multiACE 1.99 en mode multi, cas de Dragg (2 ACE Pro ; projet Blanc, Beige, Orange ; ACE 1 Orange, Jaune,
 Crème, Blanc ; ACE 2 Marron, Vert, Bleu). En 1.99, le code de la U1 passe le mode multi par le planificateur « par tête » :
 plans Comme chargé / Optimisé / Par couche / Moins de mélange, cibles « slot-a-v », portée « bobines chargées » ou
 « toutes les voies », marques de restauration. Vérifié avec le vrai code de la U1 (clone multiACE en v1.99) :
@@ -58,7 +58,7 @@ def bridge(plan, forced=None, scope=None):
     head = {"plan": plan, "assignment": {str(t): v for t, v in ids.items()} if ids else None}
     if scope:
         head["scope"] = scope
-    return open(mb.u1_prepare(c, gpath, "tommy.gcode", plan, PREFS, mb._signature(LIVE), report=rep, head=head), "rb").read()
+    return open(mb.u1_prepare(c, gpath, "dragg.gcode", plan, PREFS, mb._signature(LIVE), report=rep, head=head), "rb").read()
 
 
 ids = {str(t): v for t, v in mb.head_ids(rep).items()}
@@ -81,7 +81,7 @@ check(mb.gcode_facts(tmpf)["processed"], "fichier marqué multiACE (reconnu comm
 
 # ---------------------------------------------------------------- 3. fenêtre : imprimer, envoyer, file, placement
 W.report, W.info, W.live_sig = rep, d_tom["info"], mb._signature(LIVE)
-W.job = {"path": gpath, "name": "tommy.gcode", "host": host, "id": 7}
+W.job = {"path": gpath, "name": "dragg.gcode", "host": host, "id": 7}
 replies = []
 W._reply = lambda ok_, text, final=False, step=None: replies.append((ok_, text))
 UP.clear(); W._print("loadout", dict(PREFS, bed=True), FORCE, "print")

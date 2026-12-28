@@ -88,7 +88,7 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("onglet_u1_test")
     if "def noma_payload(" in _src:         # 0.68.0 : U1 sans multiACE
         tests.append("u1_seule_test")
-        tests.append("multi199_test")       # 0.68.0 : multiACE 1.99 en mode multi (cas de Tommy, planificateur par tête)
+        tests.append("multi199_test")       # 0.68.0 : multiACE 1.99 en mode multi (cas de Dragg, planificateur par tête)
     if "def _terms_js(" in _src:            # 0.68.0 : ACE → MMU, voie → slot ; es / it / ja
         tests.append("mmu_slot_test")
     if "function uniCols(" in _src:         # 0.69.0 : une seule interface, U1 sans multiACE, matrice de simulations

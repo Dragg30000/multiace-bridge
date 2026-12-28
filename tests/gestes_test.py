@@ -171,7 +171,7 @@ with sync_playwright() as p:
     check(not errs, "mode multi : aucune erreur JS : %s" % errs)
     pg.close()
 
-    # ------------------------------------------------------------ 1 b. déchargement dans le pas à pas (question de Tommy)
+    # ------------------------------------------------------------ 1 b. déchargement dans le pas à pas (question de Dragg)
     # T1 chargée depuis ACE 1 v1 (le Bleu foncé à déplacer, geste 1), T2 depuis ACE 1 v2 (le Vert à sortir, geste 3)
     dl = data(); dl["load"]["heads"] = [{"idx": 0, "ace": 0, "slot": 0, "loaded": True, "manual": False},
                                         {"idx": 1, "ace": 0, "slot": 1, "loaded": True, "manual": False},
