@@ -4,6 +4,13 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.71.3 (28/12/2026)
+- **La bobine chargée au départ est toujours celle du plan** (ticket 66, merci à joebednar4) : la fenêtre montrait MMU 2 slot 1, la U1 chargeait MMU 1 slot 1. Sur sa U1, le code qui prépare le fichier date de multiACE 1.27b ou d'avant : pour une impression à un seul filament, il charge toujours la voie par défaut de la tête. Bridge compare maintenant le chargement de départ avec le plan, le corrige s'il n'y a qu'une bobine possible pour la tête, et refuse l'envoi sinon.
+- Même correction pour une ligne « T0 » écrite avec des espaces ou un commentaire (mal reconnue par toutes les versions de multiACE essayées, jusqu'à la 2.01.1).
+- **« Optimisé », « Par couche », « Moins de mélange »** (multiACE 1.99 et plus) : quand ces plans ne font pas mieux que les bobines en place, la fenêtre montre les bobines en place, mais le code de la U1 en chargeait d'autres. Bridge envoie maintenant le plan montré.
+- Écran « Bienvenue » : la nouveauté annoncée, dans les 7 langues.
+- Tests : bonne_bobine_test (43 vérifications avec le vrai code de multiACE 1.27b, 1.91, 1.97, 1.99, 2.00 et 2.01.1, et le G-code du ticket).
+
 ## 0.71.2 (21/12/2026)
 - **Bouton ▴ « Enrouler »** dans la ligne du haut du panneau : la colonne se ferme (la vue 3D reprend la place) et le panneau devient une **petite fenêtre flottante** « multiACE mini » avec l'état de la U1 et la barre de progression. ▾, un bouton de la ligne du haut ou le ✕ de la mini-fenêtre remettent le panneau dans la colonne. Le choix est gardé au redémarrage d'OrcaSlicer. (OrcaSlicer ne laisse pas un plugin changer la largeur de sa colonne : d'où la fenêtre flottante.)
 - **Panneau masqué ou fermé** : la notification « Afficher » revient à chaque export ou envoi et à chaque fin d'impression (une fois par minute au plus) ; fermer la colonne avec son ✕ la fait apparaître aussi. Question de Janoh82 sur Orca Cloud.

@@ -128,6 +128,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests.append("entretien_test")
     if "def remind(self):" in _src:   # 0.71.1 : panneau qui revient, ▴ Enrouler (mini-fenêtre en 0.71.2)
         tests.append("panneau_retour_test")
+    if "def check_autoload(" in _src:   # 0.71.3 : la bobine chargée au départ est celle du plan (ticket 66)
+        tests.append("bonne_bobine_test")
     if "def bridge_lead(" in _src:   # 0.70.5 : plusieurs OrcaSlicer ouverts : une seule copie mène
         tests.append("une_copie_test")
         if "def fun_sound_wav(" in _src:   # 0.70.1 : sons rigolos par défaut, liste par ligne dans Options › Alertes
@@ -136,7 +138,7 @@ except OSError:
     pass
 env = dict(os.environ, PYTHONPATH=os.path.dirname(here))  # le moteur multiace_engine_127.py est a cote du plugin
 # 0.68.0 : les suites d'avant gardent les mots d'origine (ACE, voie) ; celles-ci testent les nouveaux (MMU, slot)
-NEW_TERMS = ("onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test", "unifie_test", "matrice_test", "guide_langues_test", "souris_fiche_test", "correctifs_0693_test", "menu_icones_test", "pa_couleur_test", "nettoyage_prise_test")
+NEW_TERMS = ("bonne_bobine_test", "onglet_u1_test", "u1_seule_test", "mmu_slot_test", "multi199_test", "unifie_test", "matrice_test", "guide_langues_test", "souris_fiche_test", "correctifs_0693_test", "menu_icones_test", "pa_couleur_test", "nettoyage_prise_test")
 # 0.68.0 : clone multiACE en v1.99 (dernière version). En 1.99, le mode multi passe par le planificateur « par tête »
 # (multi199_test, head_test, glisser_bobine_test, decharge_test le vérifient). Ces suites-ci testent le mode multi
 # d'avant 1.99 (plan « Comme tranché », bobines imposées en ace*4+voie) : la fausse U1 sert le code de multiACE 1.91.
