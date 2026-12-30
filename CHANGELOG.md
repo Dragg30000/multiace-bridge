@@ -4,6 +4,12 @@ Plugin OrcaSlicer 2.5 pour Snapmaker U1 + multiACE (1 à 4 ACE).
 Fichier à installer : `multiace_bridge_any.py` (Fichier → Plugins → désinstaller l'ancien → *Install local plugin* → redémarrer Orca).
 Toutes les versions précédentes sont dans `versions\` : pour revenir en arrière, installe l'une d'elles à la place.
 
+## 0.72.2 (30/12/2026)
+- **« Déverrouiller » une bobine** (ticket 73, merci à juampe389) : Bridge montrait le cadenas des bobines verrouillées contre l'éjection dans multiACE, sans dire comment l'enlever. Panneau, clic sur la bobine, « Déverrouiller », puis confirmer. Même commande que multiACE : la bobine ne bouge pas et n'est pas éjectée. Marche aussi sur un slot vide resté verrouillé, et pendant une impression.
+- Fenêtre d'impression : sous « Ne pas déplacer les bobines verrouillées », une ligne dit où déverrouiller.
+- multiACE d'avant la 1.97 (sans verrou) : rien ne change. 7 langues.
+- Test : deverrouiller_test (nouveau), en simulation. **Pas encore essayé sur une vraie U1.**
+
 ## 0.72.1 (28/12/2026)
 - **Départ à une heure choisie** (fenêtre d'impression, « Au départ ») : 24 h au plus. L'attente est écrite dans le fichier : la U1 attend, chauffe coupée, et le PC peut être éteint une fois le fichier envoyé. « Arrêter » répond en 5 secondes environ. L'heure est affichée sur l'écran de la U1, dans le panneau et dans le nom du fichier. Heure déjà passée : rien n'est lancé. Pas disponible avec la file de multiACE ni avec « Envoyer sans lancer ».
 - **« Mes bobines » avec Spoolman** : la fenêtre dit d'où vient la liste (« Source : Spoolman », avec son adresse, ou la table de multiACE). Quand multiACE est réglé sur Spoolman, elle montre tout le stock de Spoolman, même les bobines pas encore posées, avec leur numéro (SM12) et leur poids.
