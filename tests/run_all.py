@@ -130,6 +130,8 @@ try:        # 0.53.0 : fenêtre « Options » flottante, testée seulement dans 
         tests += ["preparer_test", "depart_programme_test"]
     if "def sm_world(" in _src:   # 0.72.1 : « Mes bobines » avec Spoolman
         tests.append("bobines_spoolman_test")
+    if '"ACE_SET_EJECT_LOCK"' in _src:   # 0.72.2 : « Déverrouiller » (ticket 73)
+        tests.append("deverrouiller_test")
     if "def check_autoload(" in _src:   # 0.71.3 / 0.72.1 : bonne bobine au départ (ticket 66)
         tests.append("bonne_bobine_test")
     if "def remind(self):" in _src:   # 0.71.1 : panneau qui revient, ▴ Enrouler
