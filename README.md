@@ -49,11 +49,11 @@
 
 **En français :** un seul panneau et une seule fenêtre : le reste de chaque bobine en couleur, le numéro du slot, « T2 » sur la bobine qui est dans une tête, six tuiles ; **un clic sur une bobine pour la modifier** (couleur, matière, type, reste, recherche intelligente) ; fenêtre **« Maintenant | Proposée par la U1 »** et « Comparer les plans » ; **U1 sans multiACE** : charger / décharger une tête et imprimer depuis Bridge ; onglet « U1 », notification Windows, ventilateurs du capot, MMU / slot, espagnol, italien, japonais, multiACE 1.99. Images : [interface](presentation/0.69/01_unified_fr.jpg), [fiche bobine](presentation/0.69/02_spool_editor_fr.jpg), [la U1 croque le G-code](presentation/0.69/multiACE_Bridge_0.69_crunch_FR.gif).
 
-## 📱 Android app (test) / Appli Android (essai)
+## 📱 Android app / Appli Android
 
-**Your U1 and multiACE on your phone, in Bridge's look**: the 4 heads and the MMUs with their spools, drying, compressed upload (.ufp) and multiACE's Preflight, several printers. It is **based on Fabrice's [U1 Home](https://github.com/fustvmax-png/u1-home)** (AGPL-3.0), reworked in Bridge's style; full credit to him for the base. Test APKs are on the [Releases page](https://github.com/Dragg30000/multiace-bridge/releases) (pre-releases named “📱 Appli Android … (essai)”, they are **not** the plugin and never go to Orca Cloud). Bridge's improvements will come to the app too.
+**Bridge Android**, your U1 and multiACE on your phone in Bridge's look (live 3D view of the print, MakerWorld / Printables / Thingiverse / Cults3D / Snapmaker Space → U1 in 3 steps, all MMUs and their spools, head maintenance), now lives in its own repository: **[Dragg30000/bridge-android](https://github.com/Dragg30000/bridge-android)**. It is **based on Fabrice's [U1 Home](https://github.com/fustvmax-png/u1-home)** (AGPL-3.0). It is **not** the plugin and never goes to Orca Cloud.
 
-**En français :** ta U1 et multiACE sur ton téléphone, au style de Bridge (têtes, MMU, bobines, séchage, envoi compressé, Preflight de multiACE, plusieurs imprimantes). **Basée sur [U1 Home](https://github.com/fustvmax-png/u1-home) de Fabrice** (AGPL-3.0), mise au goût de Bridge. APK d'essai dans les [Releases](https://github.com/Dragg30000/multiace-bridge/releases) (pré-versions « 📱 Appli Android … (essai) », ce n'est pas le plugin). Les améliorations de Bridge y arriveront aussi.
+**En français :** **Bridge Android**, ta U1 et multiACE sur ton téléphone au style de Bridge, a maintenant son propre dépôt : **[Dragg30000/bridge-android](https://github.com/Dragg30000/bridge-android)** (APK, nouveautés, tickets). **Basée sur [U1 Home](https://github.com/fustvmax-png/u1-home) de Fabrice** (AGPL-3.0). Ce n'est pas le plugin. L'appli déjà installée passe toute seule sur le nouveau dépôt.
 
 ## Features / Fonctions
 
